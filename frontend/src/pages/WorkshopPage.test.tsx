@@ -6,6 +6,10 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { api, ApiClientError } from "../api/client";
 import type { CaseStudyDetail } from "../api/types";
 import { WorkshopPage } from "./WorkshopPage";
+import {
+  notificationDetail,
+  urlShortenerDetail,
+} from "../features/workshop/workshopTestFixtures";
 vi.mock("../api/client", async (original) => ({
   ...(await original<typeof import("../api/client")>()),
   api: { caseStudy: vi.fn() },
@@ -15,6 +19,7 @@ const detail: CaseStudyDetail = {
     (entry) => entry.id === "url-shortener",
   )! as CaseStudyDetail["entry"],
   workshop: workshopFixture as CaseStudyDetail["workshop"],
+  experimentDestinations: urlShortenerDetail.experimentDestinations,
 };
 function view(id = "url-shortener") {
   return render(
@@ -69,4 +74,70 @@ it("rejects a content-version mismatch before an answer can be changed", async (
   view();
   expect(await screen.findByRole("alert")).toHaveTextContent("incompatible");
   expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+});
+
+it("opens the notification workshop with supplied draft experiment routes and one available stage", async () => {
+  vi.mocked(api.caseStudy).mockResolvedValue(notificationDetail);
+  view("notification-service");
+  expect(
+    await screen.findByRole("heading", {
+      name: notificationDetail.entry.title,
+      level: 1,
+    }),
+  ).toBeVisible();
+  expect(screen.getAllByRole("tab")).toHaveLength(1);
+  expect(
+    screen.getByRole("region", { name: "Draft workshop" }),
+  ).toHaveTextContent("1 authored stage");
+  expect(screen.getByRole("button", { name: "Next stage" })).toBeDisabled();
+  expect(
+    screen
+      .getAllByRole("link", { name: /Draft.*→/ })
+      .map((link) => link.getAttribute("href")),
+  ).toEqual([
+    "/draft/topics/queues-delivery",
+    "/draft/topics/idempotency",
+    "/draft/topics/timeouts-retries",
+  ]);
+  expect(api.caseStudy).toHaveBeenCalledExactlyOnceWith("notification-service");
+});
+
+it("keeps an API compatibility failure visible and retries without presenting editable content first", async () => {
+  vi.mocked(api.caseStudy)
+    .mockRejectedValueOnce(
+      new Error(
+        "This workshop response is incompatible with this app. Refresh and try again.",
+      ),
+    )
+    .mockResolvedValueOnce(notificationDetail);
+  view("notification-service");
+  expect(await screen.findByRole("alert")).toHaveTextContent("incompatible");
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /try again/i }));
+  expect(
+    await screen.findByRole("heading", {
+      name: notificationDetail.entry.title,
+      level: 1,
+    }),
+  ).toBeVisible();
+  expect(api.caseStudy).toHaveBeenCalledTimes(2);
+});
+
+it("does not label a published workshop as a draft or alter its experiment paths", async () => {
+  vi.mocked(api.caseStudy).mockResolvedValue({
+    ...detail,
+    entry: { ...detail.entry, status: "published" },
+  });
+  view();
+  expect(
+    await screen.findByRole("heading", { name: detail.entry.title, level: 1 }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole("region", { name: "Draft workshop" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("link", {
+      name: "Estimate the stated workload →",
+    }),
+  ).toHaveAttribute("href", "/topics/capacity-estimation");
 });

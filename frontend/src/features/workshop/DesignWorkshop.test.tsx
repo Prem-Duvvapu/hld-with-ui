@@ -1,14 +1,15 @@
 import workshopFixture from "../../../../content/case-studies/url-shortener/workshop.json";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Workshop } from "../../api/types";
+import type { ExperimentDestination, Workshop } from "../../api/types";
 import {
   createPracticeStore,
   serializeAnswers,
   type PracticeAnswer,
 } from "../learning/practiceStorage";
 import { DesignWorkshop } from "./DesignWorkshop";
+import { notificationDetail, urlShortenerDetail } from "./workshopTestFixtures";
 
 let store: ReturnType<typeof createPracticeStore>;
 let raw: string | null;
@@ -31,11 +32,20 @@ function Location() {
   const location = useLocation();
   return <output aria-label="Current route">{location.search}</output>;
 }
-function view(route = "/case-studies/url-shortener") {
+function view(
+  route = "/case-studies/url-shortener",
+  content: Workshop = workshop,
+  experimentDestinations: readonly ExperimentDestination[] = urlShortenerDetail.experimentDestinations,
+) {
   return render(
     <MemoryRouter initialEntries={[route]}>
       <Location />
-      <DesignWorkshop workshop={workshop} title="URL Shortener" draft />
+      <DesignWorkshop
+        workshop={content}
+        title="URL Shortener"
+        draft
+        experimentDestinations={experimentDestinations}
+      />
     </MemoryRouter>,
   );
 }
@@ -287,4 +297,127 @@ describe("Design workshop", () => {
       store.getSnapshot().answers.map((answer) => answer.activityId),
     ).toContain("estimates-attempt");
   });
+});
+
+it("describes actual authored stages without promising unimplemented stages or a short-link service", () => {
+  view();
+  const banner = screen.getByRole("region", { name: "Draft workshop" });
+  expect(banner).toHaveTextContent("10 authored stages");
+  expect(banner).toHaveTextContent("not a live service");
+  expect(banner).not.toHaveTextContent("still being built");
+  expect(banner).not.toHaveTextContent("does not create short links");
+});
+
+it("keeps URL-shortener experiment destinations on their supplied published routes", () => {
+  view();
+  const related = screen.getByRole("complementary", {
+    name: "Related experiments",
+  });
+  for (const experiment of workshop.stages[0]!.experimentLinks) {
+    const link = within(related).getByRole("link", {
+      name: `${experiment.label} →`,
+    });
+    expect(link).toHaveAttribute("href", `/topics/${experiment.topicId}`);
+    expect(link).not.toHaveTextContent("Draft");
+  }
+});
+
+it("uses Java-supplied draft destinations and marks them without relabeling published experiments", () => {
+  view(
+    "/case-studies/notification-service",
+    notificationDetail.workshop,
+    notificationDetail.experimentDestinations,
+  );
+  const related = screen.getByRole("complementary", {
+    name: "Related experiments",
+  });
+  for (const experiment of notificationDetail.workshop.stages[0]!
+    .experimentLinks) {
+    const link = within(related).getByRole("link", {
+      name: new RegExp(experiment.label),
+    });
+    const destination = notificationDetail.experimentDestinations.find(
+      (item) => item.topicId === experiment.topicId,
+    )!;
+    expect(link).toHaveAttribute("href", destination.path);
+    if (destination.status === "draft") expect(link).toHaveTextContent("Draft");
+    else expect(link).not.toHaveTextContent("Draft");
+  }
+  expect(within(related).getAllByRole("link")).toHaveLength(4);
+  const draftLinks = within(related).getAllByRole("link", { name: /Draft.*→/ });
+  expect(draftLinks).toHaveLength(3);
+  for (const link of draftLinks)
+    expect(link.getAttribute("href")).toMatch(/^\/draft\/topics\//);
+});
+
+it("shows unavailable guidance instead of guessing a route when destination metadata is absent", () => {
+  view("/case-studies/url-shortener", workshop, []);
+  const related = screen.getByRole("complementary", {
+    name: "Related experiments",
+  });
+  expect(within(related).queryByRole("link")).not.toBeInTheDocument();
+  expect(within(related).getAllByRole("status")).toHaveLength(
+    workshop.stages[0]!.experimentLinks.length,
+  );
+  expect(related).toHaveTextContent("is unavailable. Reopen this workshop");
+});
+
+it("renders the actual notification reference as a semantic keyboard-scrollable GFM table", () => {
+  view(
+    "/case-studies/notification-service",
+    notificationDetail.workshop,
+    notificationDetail.experimentDestinations,
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "Reveal reference answer" }),
+  );
+  const region = screen.getByRole("region", {
+    name: "Scrollable workshop reference table",
+  });
+  expect(region).toHaveAttribute("tabindex", "0");
+  const table = within(region).getByRole("table");
+  const header = within(table).getByRole("columnheader", {
+    name: "What it does not prove",
+  });
+  expect(header).toHaveAttribute("scope", "col");
+  expect(within(table).getAllByRole("row").length).toBeGreaterThan(1);
+  region.focus();
+  expect(region).toHaveFocus();
+});
+
+it("keeps identical Requirements activity IDs separate for two workshops", () => {
+  const first = view();
+  fireEvent.change(
+    screen.getByRole("textbox", { name: "Your original answer" }),
+    { target: { value: "My URL-shortener requirements." } },
+  );
+  first.unmount();
+  const notification = view(
+    "/case-studies/notification-service",
+    notificationDetail.workshop,
+    notificationDetail.experimentDestinations,
+  );
+  expect(
+    screen.getByRole("textbox", { name: "Your original answer" }),
+  ).toHaveValue("");
+  fireEvent.change(
+    screen.getByRole("textbox", { name: "Your original answer" }),
+    {
+      target: {
+        value: "Provider acceptance is separate from recipient delivery.",
+      },
+    },
+  );
+  notification.unmount();
+  view();
+  expect(
+    screen.getByRole("textbox", { name: "Your original answer" }),
+  ).toHaveValue("My URL-shortener requirements.");
+  expect(
+    store
+      .getSnapshot()
+      .answers.filter((answer) => answer.activityId === "requirements-attempt")
+      .map((answer) => answer.topicId)
+      .sort(),
+  ).toEqual(["notification-service", "url-shortener"]);
 });

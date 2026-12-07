@@ -1,7 +1,12 @@
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { Link, useSearchParams } from "react-router-dom";
-import type { Workshop, WorkshopStage } from "../../api/types";
+import type {
+  ExperimentDestination,
+  Workshop,
+  WorkshopStage,
+} from "../../api/types";
 import { AnswerStorageControls } from "../learning/AnswerStorageControls";
 import {
   getPracticeStore,
@@ -11,14 +16,49 @@ import {
 import { WorkshopWalkthrough } from "./WorkshopWalkthrough";
 import "./DesignWorkshop.css";
 
+function WorkshopMarkdown({
+  children,
+  tableLabel,
+}: {
+  children: string;
+  tableLabel: string;
+}) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      components={{
+        table: ({ children }) => (
+          <div
+            className="workshop-table-scroll"
+            role="region"
+            aria-label={tableLabel}
+            tabIndex={0}
+          >
+            <table>{children}</table>
+          </div>
+        ),
+        th: ({ children, style }) => (
+          <th scope="col" style={style}>
+            {children}
+          </th>
+        ),
+      }}
+    >
+      {children}
+    </ReactMarkdown>
+  );
+}
+
 function Stage({
   stage,
   workshop,
   index,
+  experimentDestinations,
 }: {
   stage: WorkshopStage;
   workshop: Workshop;
   index: number;
+  experimentDestinations: readonly ExperimentDestination[];
 }) {
   const store = getPracticeStore();
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
@@ -96,7 +136,9 @@ function Stage({
       <section className="workshop-step">
         <h3>1. Write your first attempt</h3>
         <div className="prose">
-          <ReactMarkdown>{stage.prompt}</ReactMarkdown>
+          <WorkshopMarkdown tableLabel="Scrollable workshop prompt table">
+            {stage.prompt}
+          </WorkshopMarkdown>
         </div>
         <label className="workshop-answer">
           <span>Your original answer</span>
@@ -145,7 +187,9 @@ function Stage({
               <WorkshopWalkthrough walkthroughs={stage.walkthroughs} />
             )}
             <div className="prose">
-              <ReactMarkdown>{stage.reference}</ReactMarkdown>
+              <WorkshopMarkdown tableLabel="Scrollable workshop reference table">
+                {stage.reference}
+              </WorkshopMarkdown>
             </div>
             <p className="workshop-hint">
               This is a design example under stated assumptions. Other choices
@@ -243,14 +287,30 @@ function Stage({
             These modules open separately. Your notes are saved locally; no
             assumptions are transferred automatically.
           </p>
-          {stage.experimentLinks.map((experiment) => (
-            <div key={experiment.topicId}>
-              <Link to={`/topics/${experiment.topicId}`}>
-                {experiment.label} →
-              </Link>
-              <p>{experiment.instruction}</p>
-            </div>
-          ))}
+          {stage.experimentLinks.map((experiment) => {
+            const destination = experimentDestinations.find(
+              (item) => item.topicId === experiment.topicId,
+            );
+            return (
+              <div key={experiment.topicId}>
+                {destination ? (
+                  <Link to={destination.path}>
+                    {experiment.label}{" "}
+                    {destination.status === "draft" && (
+                      <span className="workshop-experiment-status">Draft</span>
+                    )}{" "}
+                    →
+                  </Link>
+                ) : (
+                  <p className="workshop-experiment-unavailable" role="status">
+                    {experiment.label} is unavailable. Reopen this workshop to
+                    check its learning destination.
+                  </p>
+                )}
+                <p>{experiment.instruction}</p>
+              </div>
+            );
+          })}
         </aside>
       )}
     </article>
@@ -261,10 +321,12 @@ export function DesignWorkshop({
   workshop,
   title,
   draft,
+  experimentDestinations,
 }: {
   workshop: Workshop;
   title: string;
   draft: boolean;
+  experimentDestinations: readonly ExperimentDestination[];
 }) {
   const [params, setParams] = useSearchParams();
   const requested = params.get("stage");
@@ -309,15 +371,17 @@ export function DesignWorkshop({
           <h2>Start with the problem you are solving.</h2>
           <p>
             This draft includes{" "}
-            {workshop.stages.map((stage) => stage.title).join(", ")}. Remaining
-            design stages are still being built. This is a learning exercise; it
-            does not create short links.
+            {workshop.stages.map((stage) => stage.title).join(", ")}. This is an
+            authored learning exercise, not a live service. Review and
+            publication remain pending.
           </p>
         </section>
       )}
       <div className="workshop-orientation">
         <div className="prose">
-          <ReactMarkdown>{workshop.introduction}</ReactMarkdown>
+          <WorkshopMarkdown tableLabel="Scrollable workshop introduction table">
+            {workshop.introduction}
+          </WorkshopMarkdown>
         </div>
         <aside>
           <p className="eyebrow">Keep this true</p>
@@ -358,7 +422,12 @@ export function DesignWorkshop({
       <div ref={stagePanels}>
         {workshop.stages.map((stage, index) => (
           <div key={stage.id} hidden={index !== activeIndex}>
-            <Stage stage={stage} workshop={workshop} index={index} />
+            <Stage
+              stage={stage}
+              workshop={workshop}
+              index={index}
+              experimentDestinations={experimentDestinations}
+            />
           </div>
         ))}
       </div>

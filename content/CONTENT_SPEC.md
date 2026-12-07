@@ -25,7 +25,10 @@ checkpoint simulationId resolves its actual model capabilities in content valida
 is rejected even if the stepId family itself permits it. Reservation and atomicity share one canonical
 transaction topic with distinct checkpoint IDs and independently cached Guided adapters. No timed event is invented for analysis. Exactly one family is required; both delivery IDs must agree. Delivery targets use actual attempt-bearing event capabilities, so pure consumer/enqueue events cannot claim this pair. Array indexes and narration are not identifiers. A Java test runs every preset and checks that the target exists and that the numbers in the explanation match the returned Java evidence.
 
-Case studies use `content/case-studies/<case-id>/workshop.json` and `resources.json`. A draft can contain one working stage; its full design journey remains unpublished. `contracts/workshop.schema.json` and OpenAPI define the typed resource. Each ordered stage contains `id`, `title`, `prompt`, `reference`, `rubric`, `experimentLinks`, and `sourceIds`; links name a published experiment topic and explicit input instructions. Case metadata uses `workshopPath`, not placeholder lesson/question paths.
+Case studies use `content/case-studies/<case-id>/workshop.json` and `resources.json`. A draft can contain one working stage; its full design journey remains unpublished. `contracts/workshop.schema.json` and OpenAPI define the typed resource. Each ordered stage contains `id`, `title`, `prompt`, `reference`, `rubric`, `experimentLinks`, and `sourceIds`; links name an available experiment topic and explicit input instructions. Published cases
+require published targets; draft cases may reference implemented draft or published targets.
+The delivered case detail includes catalog-derived `experimentDestinations`; authors do not
+copy publication status or routes into Workshop resources. Case metadata uses `workshopPath`, not placeholder lesson/question paths.
 
 Add its metadata to the canonical `content/catalog.json`. Simulation presets and model fixtures live with the contracts/models, not as duplicate executable logic embedded in prose.
 

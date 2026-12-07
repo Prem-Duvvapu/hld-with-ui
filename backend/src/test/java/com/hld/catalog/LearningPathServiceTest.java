@@ -80,7 +80,7 @@ class LearningPathServiceTest {
         entries.replaceAll(entry -> entry.id().equals(published.id()) ? published : entry);
         when(fake.entriesForLearningPaths()).thenReturn(entries);
         when(fake.topic(anyString())).thenAnswer(invocation -> catalog.topic(invocation.getArgument(0)));
-        when(fake.caseStudy("url-shortener")).thenReturn(new CaseStudyDetail(published, draft.workshop()));
+        when(fake.caseStudy("url-shortener")).thenReturn(new CaseStudyDetail(published, draft.workshop(), draft.experimentDestinations()));
         var step = new LearningPathService(definitions(), fake).path("first-system-design").steps().get(3);
         assertThat(step.available()).isTrue(); assertThat(step.entry()).isEqualTo(published);
         for (var stage : draft.workshop().stages()) {

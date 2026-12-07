@@ -5,6 +5,7 @@ import catalog from "../../../../content/catalog.json";
 import questions from "../../../../content/topics/request-flow/questions.json";
 import queueQuestions from "../../../../content/topics/queues-tail-latency/questions.json";
 import workshop from "../../../../content/case-studies/url-shortener/workshop.json";
+import { urlShortenerDetail } from "../workshop/workshopTestFixtures";
 import type {
   CaseStudyDetail,
   CatalogEntry,
@@ -34,6 +35,7 @@ const topic = {
 const caseStudy = {
   entry: entries.find((entry) => entry.id === "url-shortener")!,
   workshop,
+  experimentDestinations: urlShortenerDetail.experimentDestinations,
 } as CaseStudyDetail;
 const queue = {
   topic: entries.find((entry) => entry.id === "queues-tail-latency")!,

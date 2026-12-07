@@ -9,7 +9,7 @@ Learn high-level system design by reading, experimenting, diagnosing failures, a
 
 The idea is simple: **see a system work, change one condition, explain what happened, then choose a design.** Each module will help you answer both “How does this work?” and “How would I explain it to my team or in an interview?”
 
-**Status: four published modules, six draft topics and one draft workshop.** The application includes a React/TypeScript learning shell, a Java/Spring Boot API, Request Flow & Load Balancing, Capacity Estimation, a deterministic Distributed Rate Limiter module, and a deterministic Cache-Aside module. A draft URL-shortener workshop offers ten authored stages from Requirements through Defense by direct link; publication checks and later roadmap modules remain pending.
+**Status: four published modules, six draft topics and two draft workshops.** The application includes a React/TypeScript learning shell, a Java/Spring Boot API, Request Flow & Load Balancing, Capacity Estimation, a deterministic Distributed Rate Limiter module, and a deterministic Cache-Aside module. A draft URL-shortener workshop offers ten authored stages from Requirements through Defense by direct link; publication checks and later roadmap modules remain pending.
 
 A draft **Queues & Tail Latency** module is available at
 `/draft/topics/queues-tail-latency`. It connects a strict Java API to editable worker/buffer/job
@@ -80,6 +80,17 @@ the work item for actual verification status. Four modules
 remain published; this draft stays outside discovery. The
 [idempotency plan](docs/IDEMPOTENCY_IMPLEMENTATION_PLAN.md) defines the model boundary.
 No actual database, provider, durability or universal exactly-once guarantee is modeled.
+
+## Notification Service draft
+
+The direct draft `/case-studies/notification-service` starts with one authored **Requirements**
+stage. Define intent, preferences and success evidence, then compare and revise a saved answer.
+Its related experiments open the real delivery, idempotency, retry and rate-limiter routes;
+draft destinations are labeled. Java resolves those links from the canonical catalog.
+[HLD-20A](docs/work-items/HLD-20A.md) records actual checks. Estimates through Defense remain
+planned in the [notification handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md).
+No notifications are sent and no combined notification simulator or provider guarantee is
+implemented. Four topics remain published; both workshops stay outside discovery.
 
 ## Record your learning
 

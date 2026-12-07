@@ -288,3 +288,12 @@ content/client checks resolve model-specific capabilities. Eight new checkpoint 
 use content 1.1.0. The model pairs and reachable lazy descriptor schema remain unchanged.
 See [HLD-19C](../docs/work-items/HLD-19C.md) for actual Guided/design verification.
 Human/hosted/prerequisite release review and publication remain pending.
+
+## Workshop experiment destinations
+
+HTTP 1.15.0 adds a required immutable `experimentDestinations` array beside case entry and
+workshop. Each closed row supplies `topicId`, `status` and the exact matching local topic
+route. Java resolves canonical references; the lazy detail schema and client guard check
+shape, coverage, uniqueness and status/path identity. Canonical Workshop schema 1, existing
+URL-shortener content/version and simulation contracts remain unchanged. Draft eligibility
+is separate from published workshop/prerequisite gates. See [HLD-20A](../docs/work-items/HLD-20A.md).

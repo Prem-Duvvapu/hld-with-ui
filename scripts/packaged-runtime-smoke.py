@@ -97,6 +97,20 @@ def verify_draft_model(base, model_id):
         print(f"PASS packaged draft {fixture} {variant} model", flush=True)
 
 
+def verify_workshop_destinations(base, catalog, authored, detail):
+    targets = {topic["id"]: topic for topic in catalog}
+    ids = list(dict.fromkeys(link["topicId"] for stage in authored["stages"] for link in stage["experimentLinks"]))
+    expected_destinations = [{"topicId": identifier, "status": targets[identifier]["status"],
+                              "path": ("/draft/topics/" if targets[identifier]["status"] == "draft" else "/topics/") + identifier}
+                             for identifier in ids]
+    check(detail.get("experimentDestinations") == expected_destinations, "Workshop destinations differ from canonical targets")
+    for destination in expected_destinations:
+        prefix = "/api/v1/draft/topics/" if destination["status"] == "draft" else "/api/v1/topics/"
+        topic = api(base, prefix + quote(destination["topicId"], safe=""))
+        check(topic["topic"]["id"] == destination["topicId"] and topic["topic"]["status"] == destination["status"],
+              "Workshop experiment target is unavailable or mismatched")
+
+
 def verify(base):
     catalog = source_json("catalog.json")
     draft_topic_ids = {entry["id"] for entry in catalog if entry["kind"] == "topic" and entry["status"] == "draft"}
@@ -158,6 +172,7 @@ def verify(base):
         check(detail["workshop"]["contentVersion"] == authored["contentVersion"] == entry["contentVersion"], "Workshop version differs")
         check([stage["id"] for stage in detail["workshop"]["stages"]] == [stage["id"] for stage in authored["stages"]], "Workshop stages missing")
         check(normalized(detail["workshop"]) == normalized(authored), "Workshop content differs")
+        verify_workshop_destinations(base, catalog, authored, detail)
         print(f"PASS packaged case {entry['id']} status={entry['status']} stages={len(authored['stages'])}", flush=True)
     by_id = {entry["id"]: entry for entry in catalog}
     for authored in source_json("learning-paths.json"):

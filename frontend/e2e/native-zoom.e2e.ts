@@ -1163,3 +1163,115 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 }
+
+for (const theme of ["light", "dark"] as const) {
+  test(`native 200% zoom keeps notification workshop reasoning and draft links usable in ${theme}`, async ({
+    baseURL,
+  }, info) => {
+    test.setTimeout(90_000);
+    const profile = await mkdtemp(join(tmpdir(), "hld-notification-zoom-"));
+    const extension = resolve(
+      dirname(fileURLToPath(import.meta.url)),
+      "fixtures/native-zoom",
+    );
+    let context: BrowserContext | undefined;
+    try {
+      context = await chromium.launchPersistentContext(profile, {
+        baseURL,
+        channel: "chromium",
+        headless: true,
+        viewport: null,
+        args: [
+          `--disable-extensions-except=${extension}`,
+          `--load-extension=${extension}`,
+          "--window-size=1440,1000",
+        ],
+      });
+      const worker =
+        context.serviceWorkers()[0] ??
+        (await context.waitForEvent("serviceworker"));
+      const page = await context.newPage();
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.addInitScript(() =>
+        localStorage.removeItem("hld-practice-v1"),
+      );
+      const cdp = await context.newCDPSession(page);
+      const { windowId } = await cdp.send("Browser.getWindowForTarget");
+      const observations: unknown[] = [];
+      for (const pixels of [1440, 640]) {
+        await page.goto(
+          "/case-studies/notification-service?stage=requirements",
+        );
+        await nativeZoom(page, worker, 1);
+        await cdp.send("Browser.setWindowBounds", {
+          windowId,
+          bounds: { width: pixels, height: 1000 },
+        });
+        await expect.poll(() => page.evaluate(() => innerWidth)).toBe(pixels);
+        const dpr = await page.evaluate(() => devicePixelRatio);
+        await nativeZoom(page, worker, 2);
+        await expect
+          .poll(() => page.evaluate(() => innerWidth))
+          .toBe(pixels / 2);
+        await expect
+          .poll(() => page.evaluate(() => devicePixelRatio))
+          .toBe(dpr * 2);
+        await page
+          .getByRole("textbox", { name: "Your original answer", exact: true })
+          .fill(
+            "An accepted notification can still have an unknown provider outcome.",
+          );
+        const reveal = page.getByRole("button", {
+          name: "Reveal reference answer",
+          exact: true,
+        });
+        await reveal.focus();
+        await page.keyboard.press("Enter");
+        await expect(
+          page.getByRole("region", {
+            name: "2. Compare with the reference",
+            exact: true,
+          }),
+        ).toBeFocused();
+        await expect(page.getByRole("table")).toBeVisible();
+        await expect
+          .poll(() =>
+            page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth + 1,
+            ),
+          )
+          .toBe(true);
+        const link = page
+          .getByRole("complementary", {
+            name: "Related experiments",
+            exact: true,
+          })
+          .locator('a[href="/draft/topics/idempotency"]');
+        await expect(link).toContainText("Draft");
+        await link.focus();
+        await expect(link).toBeFocused();
+        observations.push({
+          theme,
+          physicalWidth: pixels,
+          zoom: 2,
+          cssWidth: await page.evaluate(() => innerWidth),
+          dpr: await page.evaluate(() => devicePixelRatio),
+        });
+        await info.attach(`notification-native-${pixels}-${theme}`, {
+          body: await page.screenshot(),
+          contentType: "image/png",
+        });
+      }
+      await info.attach("notification-native-observations", {
+        body: JSON.stringify(observations, null, 2),
+        contentType: "application/json",
+      });
+    } finally {
+      try {
+        await context?.close();
+      } finally {
+        await rm(profile, { recursive: true, force: true });
+      }
+    }
+  });
+}

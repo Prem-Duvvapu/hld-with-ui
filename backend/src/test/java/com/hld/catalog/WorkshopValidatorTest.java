@@ -102,7 +102,7 @@ class WorkshopValidatorTest {
     }
 
     @Test
-    void requiresSourcesDeclaredByTheCatalogAndUniquePublishedTopicLinks() {
+    void requiresSourcesDeclaredByTheCatalogAndUniqueAvailableTopicLinks() {
         var link = stage.experimentLinks().get(0);
         for (var invalid : List.of(
                 changedStage("requirements", stage.rubric(), List.of(link), List.of("unlisted-source")),
@@ -112,11 +112,49 @@ class WorkshopValidatorTest {
             assertThatThrownBy(() -> WorkshopValidator.validate(draft, workshop(List.of(invalid)), List.of(draft, topic)))
                     .isInstanceOf(IllegalStateException.class);
         }
-        for (String status : List.of("draft", "planned")) {
-            assertThatThrownBy(() -> WorkshopValidator.validate(draft, workshop(List.of(stage)),
-                    List.of(entry("cache-aside", "topic", status))))
-                    .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> WorkshopValidator.validate(draft, workshop(List.of(stage)),
+                List.of(entry("cache-aside", "topic", "planned"))))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void draftWorkshopsMayUseBothDraftAndPublishedExecutableTopics() {
+        for (String status : List.of("draft", "published")) {
+            for (String capability : List.of("simulation", "estimator")) {
+                CatalogEntry available = entry("cache-aside", "topic", status, List.of("study", capability));
+                assertThatCode(() -> WorkshopValidator.validate(draft, workshop(List.of(stage)), List.of(available)))
+                        .doesNotThrowAnyException();
+            }
         }
+    }
+
+    @Test
+    void draftWorkshopsStillRejectUnknownPlannedCaseAndTheoryTargets() {
+        for (List<CatalogEntry> catalog : List.of(
+                List.<CatalogEntry>of(),
+                List.of(entry("cache-aside", "topic", "planned")),
+                List.of(entry("cache-aside", "case-study", "draft", List.of("simulation"))),
+                List.of(entry("cache-aside", "case-study", "published", List.of("simulation"))),
+                List.of(entry("cache-aside", "topic", "draft", List.of("study"))),
+                List.of(entry("cache-aside", "topic", "published", List.of("practice"))))) {
+            assertThatThrownBy(() -> WorkshopValidator.validate(draft, workshop(List.of(stage)), catalog))
+                    .isInstanceOf(IllegalStateException.class).hasMessageContaining("simulation or estimator");
+        }
+    }
+
+    @Test
+    void completedPublishedWorkshopCannotUseDraftOrPlannedExperimentTargets() {
+        CatalogEntry published = entry("url-shortener", "case-study", "published");
+        var complete = List.of("requirements", "estimates", "api", "data", "baseline", "flows",
+                "evolution", "failures", "operations", "defense").stream()
+                .map(id -> changedStage(id, stage.rubric(), stage.experimentLinks(), SOURCES)).toList();
+        for (String status : List.of("draft", "planned")) {
+            assertThatThrownBy(() -> WorkshopValidator.validate(published, workshop(complete),
+                    List.of(entry("cache-aside", "topic", status))))
+                    .isInstanceOf(IllegalStateException.class).hasMessageContaining("published targets");
+        }
+        assertThatCode(() -> WorkshopValidator.validate(published, workshop(complete), List.of(topic)))
+                .doesNotThrowAnyException();
     }
 
     @Test

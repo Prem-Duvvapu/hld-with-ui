@@ -60,6 +60,54 @@ class CaseStudyCatalogTest {
         CatalogService service = new CatalogService(mapper);
         assertThat(service.publishedCaseStudies()).isEmpty();
         assertThat(service.caseStudy("url-shortener").workshop()).isEqualTo(workshop);
+        assertThat(service.caseStudy("url-shortener").experimentDestinations()).isEmpty();
+    }
+
+    private static CatalogEntry experiment(String id, String status, String capability) {
+        return new CatalogEntry(id, "topic", "Title", "Summary", "Foundations", "Beginner", 1,
+                status, List.of(), List.of("Explain"), List.of("study", capability), null, null, null, null, null,
+                List.of(), List.of(), "1.0.0", "2026-12-07", List.of());
+    }
+
+    private static Workshop.WorkshopStage linkedStage(String id, List<String> topics) {
+        return new Workshop.WorkshopStage(id, "Title", "Prompt", "Reference",
+                List.of(new Workshop.RubricCriterion("explain", "Explain")),
+                topics.stream().map(topic -> new Workshop.ExperimentLink(topic, "Experiment", "Inspect its evidence")).toList(),
+                List.of("http-semantics"));
+    }
+
+    @Test
+    void destinationsFollowFirstReferenceOrderAcrossStagesAndDeduplicateByCanonicalTopic() throws Exception {
+        CatalogEntry draft = entry("draft", "case-studies/url-shortener/workshop.json");
+        var first = linkedStage("requirements", List.of("idempotency", "cache-aside"));
+        var second = linkedStage("api", List.of("cache-aside", "capacity-estimation", "idempotency"));
+        var authored = new Workshop(1, "url-shortener", "1.0.0", "Introduction", "Invariant", List.of(first, second));
+        ObjectMapper mapper = mock(ObjectMapper.class);
+        doReturn(List.of(draft, experiment("capacity-estimation", "published", "estimator"),
+                experiment("cache-aside", "published", "simulation"), experiment("idempotency", "draft", "simulation")), authored)
+                .when(mapper).readValue(any(InputStream.class), ArgumentMatchers.<TypeReference<Object>>any());
+        var detail = new CatalogService(mapper).caseStudy("url-shortener");
+        assertThat(detail.workshop()).isEqualTo(authored);
+        assertThat(detail.experimentDestinations()).containsExactly(
+                new ExperimentDestination("idempotency", "draft", "/draft/topics/idempotency"),
+                new ExperimentDestination("cache-aside", "published", "/topics/cache-aside"),
+                new ExperimentDestination("capacity-estimation", "published", "/topics/capacity-estimation"));
+    }
+
+    @Test
+    void changingOnlyCatalogPublicationResolvesADifferentRouteWithoutChangingAuthoredLinks() throws Exception {
+        CatalogEntry draft = entry("draft", "case-studies/url-shortener/workshop.json");
+        var authored = new Workshop(1, "url-shortener", "1.0.0", "Introduction", "Invariant",
+                List.of(linkedStage("requirements", List.of("cache-aside"))));
+        for (String status : List.of("published", "draft")) {
+            ObjectMapper mapper = mock(ObjectMapper.class);
+            doReturn(List.of(draft, experiment("cache-aside", status, "simulation")), authored)
+                    .when(mapper).readValue(any(InputStream.class), ArgumentMatchers.<TypeReference<Object>>any());
+            var detail = new CatalogService(mapper).caseStudy("url-shortener");
+            assertThat(detail.workshop()).isEqualTo(authored);
+            assertThat(detail.experimentDestinations()).containsExactly(new ExperimentDestination("cache-aside", status,
+                    status.equals("published") ? "/topics/cache-aside" : "/draft/topics/cache-aside"));
+        }
     }
 
     @Test

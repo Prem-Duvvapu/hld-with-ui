@@ -49,7 +49,7 @@ function WorkshopLoader({ id }: { id: string }) {
           setMissing(true);
         else
           setError(
-            cause instanceof ApiClientError
+            cause instanceof Error
               ? cause.message
               : "This workshop could not be loaded. Try again.",
           );
@@ -82,6 +82,7 @@ function WorkshopLoader({ id }: { id: string }) {
             workshop={data.workshop}
             title={data.entry.title}
             draft={data.entry.status !== "published"}
+            experimentDestinations={data.experimentDestinations}
           />
         ),
       }}

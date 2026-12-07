@@ -5,6 +5,7 @@ import retryCheckpoints from "../../../../content/topics/timeouts-retries/checkp
 import reservationCheckpoints from "../../../../content/topics/transactions-isolation/checkpoints.json";
 import reservationQuestions from "../../../../content/topics/transactions-isolation/questions.json";
 import { describe, expect, it } from "vitest";
+import { urlShortenerDetail } from "../workshop/workshopTestFixtures";
 import catalog from "../../../../content/catalog.json";
 import questions from "../../../../content/topics/request-flow/questions.json";
 import checkpoints from "../../../../content/topics/cache-aside/checkpoints.json";
@@ -49,6 +50,7 @@ const queue = {
 export const caseStudy = {
   entry: entries.find((entry) => entry.id === "url-shortener")!,
   workshop,
+  experimentDestinations: urlShortenerDetail.experimentDestinations,
 } as CaseStudyDetail;
 const saved: PracticeAnswer = {
   topicId: "request-flow",

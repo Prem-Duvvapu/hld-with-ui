@@ -160,6 +160,37 @@
   font-size: 13px;
   font-weight: 700;
 }
+.workshop-experiment-status {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+.workshop-experiment-unavailable {
+  color: var(--muted);
+  font-weight: 600;
+}
+.workshop-table-scroll {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  overflow-x: auto;
+  margin-block: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.workshop-table-scroll:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+.workshop-table-scroll table {
+  min-width: 28rem;
+  width: 100%;
+  font-size: inherit;
+}
 @media (max-width: 767px) {
   .workshop-orientation {
     grid-template-columns: minmax(0, 1fr);

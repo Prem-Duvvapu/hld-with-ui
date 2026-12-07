@@ -356,5 +356,38 @@
     "contentVersion": "1.1.0",
     "reviewedAt": "2026-11-19",
     "sourceIds": ["aws-safe-idempotent-apis", "stripe-idempotent-requests"]
+  },
+  {
+    "id": "notification-service",
+    "kind": "case-study",
+    "title": "Notification Service",
+    "summary": "Define notification intent, channel eligibility and what success means when a provider response is lost.",
+    "category": "Case Studies",
+    "level": "Intermediate",
+    "order": 12,
+    "status": "draft",
+    "prerequisites": [
+      "queues-delivery",
+      "idempotency",
+      "distributed-rate-limiter"
+    ],
+    "outcomes": [
+      "Separate service acceptance, provider acceptance and recipient delivery evidence.",
+      "Define notification intent and attempt identities with an explicit preference policy.",
+      "Explain bounded retries, provider isolation and an uncertain send without promising exactly-once delivery."
+    ],
+    "capabilities": ["case-study"],
+    "workshopPath": "case-studies/notification-service/workshop.json",
+    "resourcesPath": "case-studies/notification-service/resources.json",
+    "simulationIds": [],
+    "estimatorIds": [],
+    "contentVersion": "1.0.0",
+    "reviewedAt": "2026-12-07",
+    "sourceIds": [
+      "rfc-9110-http-semantics",
+      "aws-sqs-at-least-once",
+      "aws-ses-send-email",
+      "aws-safe-idempotent-apis"
+    ]
   }
 ]
