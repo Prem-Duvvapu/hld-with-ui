@@ -83,14 +83,21 @@ No actual database, provider, durability or universal exactly-once guarantee is 
 
 ## Notification Service draft
 
-The direct draft `/case-studies/notification-service` starts with one authored **Requirements**
-stage. Define intent, preferences and success evidence, then compare and revise a saved answer.
-Its related experiments open the real delivery, idempotency, retry and rate-limiter routes;
-draft destinations are labeled. Java resolves those links from the canonical catalog.
-[HLD-20A](docs/work-items/HLD-20A.md) records actual checks. Estimates through Defense remain
-planned in the [notification handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md).
-No notifications are sent and no combined notification simulator or provider guarantee is
-implemented. Four topics remain published; both workshops stay outside discovery.
+The direct draft `/case-studies/notification-service` offers **Requirements, Estimates, API
+and Data**. Separate intake events, channel intents and provider attempts; reproduce an
+intent-row budget in the Java Capacity Calculator; then define acceptance, replay, retention
+and access keys. Each stage keeps an original answer, reference comparison, self-checks
+and a separate revision. Content 1.1.0 preserves older notes while asking for fresh review.
+
+Related links open the actual delivery, idempotency, retry, rate-limiter, capacity, queue
+capacity and data-access experiences. Java resolves destinations from the canonical catalog;
+draft links are labeled. [HLD-20A](docs/work-items/HLD-20A.md) records the foundation and
+[HLD-20B](docs/work-items/HLD-20B.md) records the next three stages and actual checks.
+The API/data contracts are illustrative design choices, not notification endpoints. No
+notifications are sent and no combined pipeline, physical database or provider guarantee is
+implemented. Baseline through Defense and publication review remain pending in
+[the handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md). Four topics remain published;
+both workshops stay outside discovery.
 
 ## Record your learning
 
