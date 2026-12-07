@@ -1,9 +1,9 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { memo, useId, useLayoutEffect, useRef, useState } from "react";
 import type { WorkshopWalkthrough as Walkthrough } from "../../api/types";
 import "./WorkshopWalkthrough.css";
 
 /** Inspect authored causal paths. This viewer never executes or computes outcomes. */
-export function WorkshopWalkthrough({
+export const WorkshopWalkthrough = memo(function WorkshopWalkthrough({
   walkthroughs,
 }: {
   walkthroughs: Walkthrough[];
@@ -220,4 +220,4 @@ export function WorkshopWalkthrough({
       </details>
     </section>
   );
-}
+});

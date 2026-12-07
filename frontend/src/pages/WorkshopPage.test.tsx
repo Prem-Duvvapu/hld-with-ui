@@ -76,7 +76,7 @@ it("rejects a content-version mismatch before an answer can be changed", async (
   expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 });
 
-it("opens four authored notification stages with supplied draft experiment routes", async () => {
+it("opens six authored notification stages with supplied draft experiment routes", async () => {
   vi.mocked(api.caseStudy).mockResolvedValue(notificationDetail);
   view("notification-service");
   expect(
@@ -88,7 +88,7 @@ it("opens four authored notification stages with supplied draft experiment route
   expect(screen.getAllByRole("tab")).toHaveLength(1);
   expect(
     screen.getByRole("region", { name: "Draft workshop" }),
-  ).toHaveTextContent("4 authored stages");
+  ).toHaveTextContent("6 authored stages");
   expect(screen.getByRole("button", { name: "Next stage" })).toBeEnabled();
   expect(screen.getByRole("button", { name: "Previous stage" })).toBeDisabled();
   expect(notificationDetail.workshop.stages.map((stage) => stage.id)).toEqual([
@@ -96,6 +96,8 @@ it("opens four authored notification stages with supplied draft experiment route
     "estimates",
     "api",
     "data",
+    "baseline",
+    "flows",
   ]);
   fireEvent.click(screen.getByRole("button", { name: "Next stage" }));
   expect(

@@ -361,7 +361,7 @@
     "id": "notification-service",
     "kind": "case-study",
     "title": "Notification Service",
-    "summary": "Size notification intent and retry demand, then define acceptance, replay, access keys and uncertain provider outcomes.",
+    "summary": "Trace notification work, current send decisions and uncertain provider outcomes; defend the intent, retry and storage boundaries.",
     "category": "Case Studies",
     "level": "Intermediate",
     "order": 12,
@@ -375,14 +375,15 @@
       "Separate service acceptance, provider acceptance and recipient delivery evidence.",
       "Define notification intent and attempt identities with an explicit preference policy.",
       "Explain bounded retries, provider isolation and an uncertain send without promising exactly-once delivery.",
-      "Derive event, intent and attempt demand and defend bounded intake, retention and access paths."
+      "Derive event, intent and attempt demand and defend bounded intake, retention and access paths.",
+      "Trace normal, suppressed and unknown sends while separating work authority, local authorization and provider evidence."
     ],
     "capabilities": ["case-study"],
     "workshopPath": "case-studies/notification-service/workshop.json",
     "resourcesPath": "case-studies/notification-service/resources.json",
     "simulationIds": [],
     "estimatorIds": [],
-    "contentVersion": "1.1.0",
+    "contentVersion": "1.2.0",
     "reviewedAt": "2026-12-07",
     "sourceIds": [
       "rfc-9110-http-semantics",
@@ -391,7 +392,8 @@
       "aws-safe-idempotent-apis",
       "little-law",
       "aws-performance-efficiency",
-      "postgresql-19-unique-constraints"
+      "postgresql-19-unique-constraints",
+      "chubby-locks-sequencers"
     ]
   }
 ]

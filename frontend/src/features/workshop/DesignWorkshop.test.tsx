@@ -422,13 +422,15 @@ it("keeps identical Requirements activity IDs separate for two workshops", () =>
   ).toEqual(["notification-service", "url-shortener"]);
 });
 
-it("keeps four notification stages independently editable and preserves reviewed answers when navigating back", () => {
+it("keeps six notification stages independently editable and preserves reviewed answers when navigating back", () => {
   const content = notificationDetail.workshop;
   expect(content.stages.map((stage) => stage.id)).toEqual([
     "requirements",
     "estimates",
     "api",
     "data",
+    "baseline",
+    "flows",
   ]);
   view(
     "/case-studies/notification-service?stage=requirements",
@@ -437,7 +439,7 @@ it("keeps four notification stages independently editable and preserves reviewed
   );
   expect(
     screen.getByRole("region", { name: "Draft workshop" }),
-  ).toHaveTextContent("4 authored stages");
+  ).toHaveTextContent("6 authored stages");
   const navigation = screen.getByRole("navigation", {
     name: "Workshop stages",
   });
@@ -445,26 +447,29 @@ it("keeps four notification stages independently editable and preserves reviewed
     fireEvent.click(
       within(navigation).getByRole("button", { name: new RegExp(stage.title) }),
     );
+    const heading = screen.getByRole("heading", {
+      name: stage.title,
+      level: 2,
+    });
+    expect(heading).toHaveFocus();
+    const currentStage = within(heading.closest("article")!);
     expect(
-      screen.getByRole("heading", { name: stage.title, level: 2 }),
-    ).toHaveFocus();
-    expect(
-      screen.getByRole("textbox", { name: "Your original answer" }),
+      currentStage.getByRole("textbox", { name: "Your original answer" }),
     ).toHaveValue("");
     fireEvent.change(
-      screen.getByRole("textbox", { name: "Your original answer" }),
+      currentStage.getByRole("textbox", { name: "Your original answer" }),
       {
         target: { value: `Original ${stage.id}: explain the boundary.` },
       },
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "Reveal reference answer" }),
+      currentStage.getByRole("button", { name: "Reveal reference answer" }),
     );
     fireEvent.click(
-      screen.getAllByRole("radio", { name: "Covered in my answer" })[0]!,
+      currentStage.getAllByRole("radio", { name: "Covered in my answer" })[0]!,
     );
     fireEvent.change(
-      screen.getByRole("textbox", { name: "Your revised answer" }),
+      currentStage.getByRole("textbox", { name: "Your revised answer" }),
       {
         target: { value: `Revision ${stage.id}: state a changed condition.` },
       },
@@ -475,26 +480,31 @@ it("keeps four notification stages independently editable and preserves reviewed
     fireEvent.click(
       within(navigation).getByRole("button", { name: new RegExp(stage.title) }),
     );
+    const currentStage = within(
+      screen
+        .getByRole("heading", { name: stage.title, level: 2 })
+        .closest("article")!,
+    );
     expect(
-      screen.getByRole("textbox", { name: "Your original answer" }),
+      currentStage.getByRole("textbox", { name: "Your original answer" }),
     ).toHaveValue(`Original ${stage.id}: explain the boundary.`);
     expect(
-      screen.getByRole("textbox", { name: "Your revised answer" }),
+      currentStage.getByRole("textbox", { name: "Your revised answer" }),
     ).toHaveValue(`Revision ${stage.id}: state a changed condition.`);
     expect(
-      screen.getAllByRole("radio", { name: "Covered in my answer" })[0],
+      currentStage.getAllByRole("radio", { name: "Covered in my answer" })[0],
     ).toBeChecked();
   }
-  expect(store.getSnapshot().answers).toHaveLength(12);
+  expect(store.getSnapshot().answers).toHaveLength(18);
   expect(
     new Set(store.getSnapshot().answers.map((answer) => answer.activityId))
       .size,
-  ).toBe(12);
+  ).toBe(18);
 });
 
 it("preserves foundation notification reasoning while requiring current reference and self-check review", () => {
   const content = notificationDetail.workshop;
-  expect(content.contentVersion).toBe("1.1.0");
+  expect(content.contentVersion).toBe("1.2.0");
   const record = (
     activityId: string,
     answer: PracticeAnswer["answer"],

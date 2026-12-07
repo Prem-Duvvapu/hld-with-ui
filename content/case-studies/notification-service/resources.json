@@ -77,5 +77,17 @@
     "supports": "A unique constraint can cover a group of columns; explicit non-null key parts avoid the default null-distinct behavior. This is one illustrative expression of a business key, not an implemented PostgreSQL database or isolation guarantee.",
     "reviewedAt": "2026-12-07",
     "accessStatus": "available"
+  },
+  {
+    "id": "chubby-locks-sequencers",
+    "title": "The Chubby lock service for loosely-coupled distributed systems",
+    "author": "Mike Burrows",
+    "organization": "Google Inc. / USENIX OSDI 2006",
+    "url": "https://static.usenix.org/events/osdi06/tech/full_papers/burrows/burrows_html/",
+    "sourceType": "paper",
+    "relevantSections": "2.4 Locks and sequencers (OSDI 2006)",
+    "supports": "The protected recipient must check a sequencer for validity. Application-local ownership or fencing alone does not make an unrelated provider reject an old call. This is a narrow boundary illustration, not a Chubby, lease or consensus implementation.",
+    "reviewedAt": "2026-12-07",
+    "accessStatus": "available"
   }
 ]

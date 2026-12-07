@@ -12,17 +12,21 @@ scenarios and initial/post-step snapshots separate private work, ledger effects,
 key history, original receipts and caller observations. [HLD-19C](docs/work-items/HLD-19C.md) adds eight Java-targeted Guided checkpoints, inspectable Architecture and three manual Call sequences. Consult its work item for actual checks; human/hosted/prerequisite/publication gates remain pending. Four modules remain published. Physical durability, SQL isolation and external provider guarantees remain unmodeled. Follow [the idempotency handoff](docs/IDEMPOTENCY_IMPLEMENTATION_PLAN.md) for the bounded model and subsequent composition work.
 
 [HLD-20A](docs/work-items/HLD-20A.md) establishes the Notification Service workshop and
-catalog-derived draft/published experiment destinations. [HLD-20B](docs/work-items/HLD-20B.md)
-extends `/case-studies/notification-service` to Requirements, Estimates, API and Data,
-content 1.1.0. Java verifies the intent estimate and separate idempotency/access examples;
-proposed intake/data contracts are authored designs, not implemented notification endpoints.
-Older Requirements notes and stable activity IDs remain; current reference/check review is
-required. Existing URL-shortener content and answer identities remain unchanged. Four topics
-remain published; six draft topics and two draft workshops stay outside discovery.
-Baseline through Defense and human/hosted/prerequisite/publication review remain pending;
-consult the work item for actual checks and [the handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md).
-No notification provider, pipeline simulator, authentication, physical database or external-effect
-guarantee is added.
+catalog-derived experiment destinations. [HLD-20B](docs/work-items/HLD-20B.md) adds
+Estimates/API/Data. [HLD-20C](docs/work-items/HLD-20C.md) extends the draft at
+`/case-studies/notification-service` to six stages with Baseline ownership and three manual
+Flows paths, content 1.2.0. Paths are authored illustrations with complete text equivalents;
+independent Java examples do not execute the proposed notification protocol. The store is
+the proposed work authority, queue hints are advisory, and a local BEGIN_SEND marker means
+a provider call may have started. Default unknown hold can omit a pre-call-crash send;
+authorization is not provider fencing or recipient evidence. Older notes/IDs remain while
+current reference/check review is required. Evolution, Failures, Operations, Defense and
+human/hosted/prerequisite/publication gates remain pending; consult actual checks in the
+work item, [decision 0044](docs/decisions/0044-notification-work-list-and-send-cutoff.md) and
+[the handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md). Four topics remain published;
+six draft topics and two draft workshops stay outside discovery. Existing URL-shortener
+content/IDs and all model versions/examples remain unchanged. No notification provider,
+pipeline simulator, authentication, physical database or external-effect guarantee is added.
 
 The owner considers **lld-with-ui the best existing project**. Use it as the primary product reference: shared module shell, hands-on operations, guided simulation, architecture/sequence diagrams, and design details. Other sibling repositories are secondary references. Their repository-specific agent rules do not automatically govern this repository.
 

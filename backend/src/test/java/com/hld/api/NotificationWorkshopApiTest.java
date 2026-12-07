@@ -36,14 +36,14 @@ class NotificationWorkshopApiTest {
         return mapper.readTree(response.getContentAsByteArray());
     }
 
-    @Test void deliversFourAuthoredStagesAndTheirCurrentMetadataWithoutAdvertisingAPipeline() throws Exception {
+    @Test void deliversSixAuthoredStagesAndTheirCurrentMetadataWithoutAdvertisingAPipeline() throws Exception {
         var body = read("/api/v1/case-studies/notification-service");
         assertThat(body.propertyNames()).containsExactlyInAnyOrder("entry", "workshop", "experimentDestinations");
         var detail = mapper.treeToValue(body, CaseStudyDetail.class);
         assertThat(detail.entry().id()).isEqualTo("notification-service");
         assertThat(detail.entry().kind()).isEqualTo("case-study");
         assertThat(detail.entry().status()).isEqualTo("draft");
-        assertThat(detail.entry().contentVersion()).isEqualTo("1.1.0");
+        assertThat(detail.entry().contentVersion()).isEqualTo("1.2.0");
         assertThat(detail.entry().capabilities()).containsExactly("case-study");
         assertThat(detail.entry().prerequisites()).containsExactly("queues-delivery", "idempotency", "distributed-rate-limiter");
         assertThat(detail.entry().simulationIds()).isEmpty();
@@ -52,7 +52,7 @@ class NotificationWorkshopApiTest {
         assertThat(detail.workshop().id()).isEqualTo(detail.entry().id());
         assertThat(detail.workshop().contentVersion()).isEqualTo(detail.entry().contentVersion());
         assertThat(detail.workshop().stages()).extracting(Workshop.WorkshopStage::id)
-                .containsExactly("requirements", "estimates", "api", "data");
+                .containsExactly("requirements", "estimates", "api", "data", "baseline", "flows");
         var stage = detail.workshop().stages().get(0);
         assertThat(stage.id()).isEqualTo("requirements");
         assertThat(stage.rubric()).extracting(criterion -> criterion.id())
