@@ -1,4 +1,10 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  memo,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Link, useSearchParams } from "react-router-dom";
@@ -16,7 +22,7 @@ import {
 import { WorkshopWalkthrough } from "./WorkshopWalkthrough";
 import "./DesignWorkshop.css";
 
-function WorkshopMarkdown({
+const WorkshopMarkdown = memo(function WorkshopMarkdown({
   children,
   tableLabel,
 }: {
@@ -47,7 +53,7 @@ function WorkshopMarkdown({
       {children}
     </ReactMarkdown>
   );
-}
+});
 
 function Stage({
   stage,

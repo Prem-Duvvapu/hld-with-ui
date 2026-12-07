@@ -7,6 +7,13 @@ import type {
   CapacityEstimateResult,
   CaseStudyDetail,
 } from "../src/api/types";
+import {
+  inspectNotificationWalkthroughs,
+  resetLocalScroll,
+  selectAuthoredDecision,
+  selectAuthoredPath,
+  settleDocumentTop,
+} from "./notificationWorkshopHelpers";
 
 const route = "/case-studies/notification-service";
 const endpoint = "/api/v1/case-studies/notification-service";
@@ -69,7 +76,8 @@ async function checkBoundedReference(page: Page, stage: Stage, width: number) {
     exact: true,
   });
   const tables = reference.getByRole("table");
-  expect(await tables.count()).toBeGreaterThan(0);
+  const tableCount = await tables.count();
+  if (!stage.walkthroughs?.length) expect(tableCount).toBeGreaterThan(0);
   const regions = reference.getByRole("region", {
     name: "Scrollable workshop reference table",
     exact: true,
@@ -77,25 +85,17 @@ async function checkBoundedReference(page: Page, stage: Stage, width: number) {
   expect(await regions.count()).toBe(await tables.count());
   for (const region of await regions.all())
     await expect(region).toHaveAttribute("tabindex", "0");
-  const scroll = regions.first();
-  await scroll.focus();
-  await expect(scroll).toBeFocused();
-  if (width === 320) {
-    await page.keyboard.press("ArrowRight");
-    await expect
-      .poll(() => scroll.evaluate((element) => element.scrollLeft))
-      .toBeGreaterThan(0);
-    await expect
-      .poll(() =>
-        scroll.evaluate(async (element) => {
-          element.scrollTo({ left: 0, behavior: "instant" });
-          await new Promise<void>((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-          );
-          return element.scrollLeft;
-        }),
-      )
-      .toBe(0);
+  if (tableCount > 0) {
+    const scroll = regions.first();
+    await scroll.focus();
+    await expect(scroll).toBeFocused();
+    if (width === 320) {
+      await page.keyboard.press("ArrowRight");
+      await expect
+        .poll(() => scroll.evaluate((element) => element.scrollLeft))
+        .toBeGreaterThan(0);
+      await resetLocalScroll(scroll);
+    }
   }
   if (stage.id === "api") {
     const blocks = reference.locator("pre");
@@ -125,13 +125,15 @@ test("notification Java detail reconciles canonical content and draft destinatio
   const detail = (await response.json()) as CaseStudyDetail;
   expect(valid(detail), JSON.stringify(valid.errors)).toBe(true);
   expect(detail.workshop).toEqual(content);
-  expect(detail.workshop.contentVersion).toBe("1.1.0");
+  expect(detail.workshop.contentVersion).toBe("1.2.0");
   expect(detail.entry.contentVersion).toBe(detail.workshop.contentVersion);
   expect(detail.workshop.stages.map((stage) => stage.id)).toEqual([
     "requirements",
     "estimates",
     "api",
     "data",
+    "baseline",
+    "flows",
   ]);
   expect(
     detail.workshop.stages[0]!.rubric.map((criterion) => criterion.id),
@@ -207,7 +209,7 @@ test("notification Java detail reconciles canonical content and draft destinatio
   await page.goto(route);
   await expect(
     page.getByRole("region", { name: "Draft workshop", exact: true }),
-  ).toContainText("4 authored stages");
+  ).toContainText("6 authored stages");
   await expect(
     page.getByRole("button", { name: "Next stage", exact: true }),
   ).toBeEnabled();
@@ -272,7 +274,7 @@ test("notification related links open all seven actual renderers and history ret
   expect(posts).toHaveLength(0);
 });
 
-test("all four notification stages preserve independent reasoning and self-checks through backup, reset, import and Home resume", async ({
+test("all six notification stages preserve independent reasoning and self-checks through backup, reset, import and Home resume", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -325,10 +327,10 @@ test("all four notification stages preserve independent reasoning and self-check
   }
   await page.reload();
   await expect(original(page)).toHaveValue(
-    "Original data: name the boundary and assumptions.",
+    "Original flows: name the boundary and assumptions.",
   );
   await expect(revision(page)).toHaveValue(
-    "Revision data: explain the failure and one alternative.",
+    "Revision flows: explain the failure and one alternative.",
   );
   const pending = page.waitForEvent("download");
   await page
@@ -392,10 +394,10 @@ test("all four notification stages preserve independent reasoning and self-check
     .getByRole("link", { name: "Continue saved work", exact: true })
     .click();
   await expect(page).toHaveURL(
-    /\/case-studies\/notification-service\?stage=data$/,
+    /\/case-studies\/notification-service\?stage=flows$/,
   );
   await expect(original(page)).toHaveValue(
-    "Original data: name the boundary and assumptions.",
+    "Original flows: name the boundary and assumptions.",
   );
   await page.goto("/case-studies/url-shortener?stage=requirements");
   await expect(original(page)).toHaveValue(/ownership and expiry/);
@@ -434,7 +436,29 @@ test("notification stage deep links and keyboard history retain distinct drafts 
   await chooseStage(page, content.stages[3]!);
   await expect(page).toHaveURL(/stage=data$/);
   await expect(original(page)).toHaveValue("");
-  await page.goto(`${route}?stage=baseline`);
+  await chooseStage(
+    page,
+    content.stages.find((stage) => stage.id === "baseline")!,
+  );
+  await original(page).fill(
+    "The record store owns pending work; the broker offers advisory hints.",
+  );
+  await chooseStage(
+    page,
+    content.stages.find((stage) => stage.id === "flows")!,
+  );
+  await original(page).fill(
+    "A committed send marker keeps an uncertain provider call on hold.",
+  );
+  await page.goBack();
+  await expect(page).toHaveURL(/stage=baseline$/);
+  await expect(original(page)).toHaveValue(/advisory hints/);
+  await page.goForward();
+  await expect(page).toHaveURL(/stage=flows$/);
+  await expect(original(page)).toHaveValue(/provider call on hold/);
+  await page.reload();
+  await expect(original(page)).toHaveValue(/provider call on hold/);
+  await page.goto(`${route}?stage=evolution`);
   await expect(
     page
       .getByRole("status")
@@ -530,6 +554,307 @@ test("notification 1.0.0 requirements reasoning survives while earlier reference
         .getByRole("group", { name: criterion.prompt, exact: true })
         .getByRole("radio", { name: "Covered in my answer", exact: true }),
     ).not.toBeChecked();
+  expect(posts).toHaveLength(0);
+});
+
+test("notification 1.1.0 notes stay on their four stable stages while current walkthrough material requires fresh review", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const posts = observe(page);
+  const legacy = [
+    {
+      id: "requirements",
+      checks: [
+        "meaning",
+        "identity",
+        "preferences",
+        "limits",
+        "objectives",
+        "explain",
+      ],
+    },
+    {
+      id: "estimates",
+      checks: [
+        "populations",
+        "calculator",
+        "storage",
+        "boundary",
+        "recovery",
+        "explain",
+      ],
+    },
+    {
+      id: "api",
+      checks: [
+        "acceptance",
+        "identity",
+        "conflicts",
+        "validation",
+        "retention",
+        "explain",
+      ],
+    },
+    {
+      id: "data",
+      checks: [
+        "records",
+        "uniqueness",
+        "access",
+        "atomicity",
+        "retention",
+        "explain",
+      ],
+    },
+  ];
+  const record = (
+    activityId: string,
+    answer:
+      { kind: "text"; text: string } | { kind: "choice"; optionId: "yes" },
+  ) => ({
+    topicId: "notification-service",
+    activityId,
+    contentVersion: "1.1.0",
+    updatedAt: "2026-12-07T00:00:00.000Z",
+    referenceViewed: true,
+    answer,
+  });
+  const answers = legacy.flatMap((stage) => [
+    record(`${stage.id}-attempt`, {
+      kind: "text",
+      text: `Earlier ${stage.id}: keep my original reasoning.`,
+    }),
+    record(`${stage.id}-revision`, {
+      kind: "text",
+      text: `Earlier ${stage.id}: keep my revised reasoning.`,
+    }),
+    ...stage.checks.map((id) =>
+      record(`${stage.id}-check-${id}`, { kind: "choice", optionId: "yes" }),
+    ),
+  ]);
+  const seed = JSON.stringify({
+    app: "hld-with-ui",
+    schemaVersion: 1,
+    answers,
+  });
+  await page.addInitScript(
+    ({ storageKey, seed }) => {
+      if (localStorage.getItem(storageKey) === null)
+        localStorage.setItem(storageKey, seed);
+    },
+    { storageKey, seed },
+  );
+  await page.goto(`${route}?stage=requirements`);
+  for (const previous of legacy) {
+    const stage = content.stages.find(
+      (candidate) => candidate.id === previous.id,
+    )!;
+    expect(stage.rubric.map((criterion) => criterion.id)).toEqual(
+      previous.checks,
+    );
+    await chooseStage(page, stage);
+    await expect(original(page)).toHaveValue(
+      `Earlier ${stage.id}: keep my original reasoning.`,
+    );
+    await expect(page.getByRole("note")).toContainText("older lesson");
+    await expect(revision(page)).toHaveCount(0);
+  }
+  expect(
+    await page.evaluate((key) => localStorage.getItem(key), storageKey),
+  ).toBe(seed);
+  for (const previous of legacy) {
+    const stage = content.stages.find(
+      (candidate) => candidate.id === previous.id,
+    )!;
+    await chooseStage(page, stage);
+    await page
+      .getByRole("button", {
+        name: "Review the current reference",
+        exact: true,
+      })
+      .focus();
+    await page.keyboard.press("Enter");
+    await expect(revision(page)).toHaveValue(
+      `Earlier ${stage.id}: keep my revised reasoning.`,
+    );
+    for (const criterion of stage.rubric)
+      await expect(
+        page
+          .getByRole("group", { name: criterion.prompt, exact: true })
+          .getByRole("radio", { name: "Covered in my answer", exact: true }),
+      ).not.toBeChecked();
+  }
+  for (const id of ["baseline", "flows"]) {
+    await chooseStage(
+      page,
+      content.stages.find((stage) => stage.id === id)!,
+    );
+    await expect(original(page)).toHaveValue("");
+    await expect(
+      page.getByRole("button", {
+        name: "Reveal reference answer",
+        exact: true,
+      }),
+    ).toBeVisible();
+  }
+  const stored = (await page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)!).answers,
+    storageKey,
+  )) as Array<ReturnType<typeof record>>;
+  expect(stored).toHaveLength(answers.length);
+  for (const previous of answers.filter(
+    (answer) => !answer.activityId.endsWith("-attempt"),
+  ))
+    expect(stored).toContainEqual(previous);
+  for (const previous of legacy)
+    expect(stored).toContainEqual(
+      expect.objectContaining({
+        activityId: `${previous.id}-attempt`,
+        contentVersion: "1.2.0",
+        answer: {
+          kind: "text",
+          text: `Earlier ${previous.id}: keep my original reasoning.`,
+        },
+        referenceViewed: true,
+      }),
+    );
+  expect(posts).toHaveLength(0);
+});
+
+test("notification manual paths expose every causal decision and participant with independent retained positions and no model requests", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const posts = observe(page);
+  const stages = [
+    content.stages.find((stage) => stage.id === "baseline")!,
+    content.stages.find((stage) => stage.id === "flows")!,
+  ];
+  expect(stages[0]!.walkthroughs!.map((path) => path.id)).toEqual([
+    "state-and-hints",
+  ]);
+  expect(stages[1]!.walkthroughs!.map((path) => path.id)).toEqual([
+    "normal-send",
+    "preference-suppressed",
+    "provider-response-lost",
+  ]);
+  await page.goto(`${route}?stage=baseline`);
+  for (const stage of stages) {
+    await chooseStage(page, stage);
+    await original(page).fill(
+      `Inspect ${stage.id}: local authorization stays separate from an external provider outcome.`,
+    );
+    await reveal(page);
+    const viewer = page
+      .getByRole("region", {
+        name: "2. Compare with the reference",
+        exact: true,
+      })
+      .locator(".workshop-walkthrough");
+    const paths = stage.walkthroughs!;
+    await expect(viewer.getByText(/Illustrative, no execution/)).toBeVisible();
+    await expect(
+      viewer.getByRole("combobox", {
+        name: "Choose a walkthrough",
+        exact: true,
+      }),
+    ).toHaveCount(paths.length === 1 ? 0 : 1);
+    for (const [pathIndex, path] of paths.map(
+      (path, index) => [index, path] as const,
+    )) {
+      await selectAuthoredPath(viewer, path);
+      await expect(
+        viewer.getByRole("button", { name: "Previous decision", exact: true }),
+      ).toBeDisabled();
+      await viewer
+        .getByRole("button", { name: "Next decision", exact: true })
+        .focus();
+      await page.keyboard.press("Enter");
+      await expect(
+        viewer.getByLabel("Selected decision", { exact: true }),
+      ).toContainText(path.steps[1]!.detail);
+      await viewer
+        .getByRole("button", { name: "Previous decision", exact: true })
+        .focus();
+      await page.keyboard.press("Enter");
+      await expect(
+        viewer.getByLabel("Selected decision", { exact: true }),
+      ).toContainText(path.steps[0]!.detail);
+      const transcript = viewer.locator(".walkthrough-transcript");
+      if ((await transcript.getAttribute("open")) === null) {
+        await transcript.locator("summary").focus();
+        await page.keyboard.press("Enter");
+      }
+      await expect(transcript).toHaveAttribute("open", "");
+      await expect(transcript.locator("dl > div")).toHaveCount(
+        path.nodes.length,
+      );
+      for (const node of path.nodes) {
+        await expect(
+          transcript.getByText(node.title, { exact: true }),
+        ).toBeVisible();
+        await expect(
+          transcript.getByText(node.detail, { exact: true }),
+        ).toBeVisible();
+      }
+      await expect(transcript.locator("ol > li")).toHaveCount(
+        path.steps.length,
+      );
+      for (const [index, step] of path.steps.map(
+        (step, index) => [index, step] as const,
+      )) {
+        await selectAuthoredDecision(page, viewer, path, index);
+        const from = path.nodes.find((node) => node.id === step.from)!;
+        const to = path.nodes.find((node) => node.id === step.to)!;
+        await expect(
+          viewer.getByLabel("Selected decision", { exact: true }),
+        ).toContainText(
+          from.id === to.id
+            ? `${from.title} · Internal decision`
+            : `${from.title} → ${to.title}`,
+        );
+        expect(
+          await viewer
+            .locator(".walkthrough-node.active text")
+            .allTextContents(),
+        ).toEqual(
+          path.nodes
+            .filter((node) => node.id === step.from || node.id === step.to)
+            .map((node) => node.title),
+        );
+        await expect(transcript.locator("ol > li").nth(index)).toContainText(
+          step.title,
+        );
+        await expect(transcript.locator("ol > li").nth(index)).toContainText(
+          `${from.title} → ${to.title}. ${step.detail}`,
+        );
+      }
+      await expect(
+        viewer.getByRole("button", { name: "Next decision", exact: true }),
+      ).toBeDisabled();
+      await selectAuthoredDecision(page, viewer, path, pathIndex + 1);
+    }
+    for (const [pathIndex, path] of paths.map(
+      (path, index) => [index, path] as const,
+    )) {
+      await selectAuthoredPath(viewer, path);
+      await expect(viewer.getByRole("status")).toContainText(
+        `Step ${pathIndex + 2} of ${path.steps.length}`,
+      );
+      await expect(
+        viewer.getByLabel("Selected decision", { exact: true }),
+      ).toContainText(path.steps[pathIndex + 1]!.detail);
+    }
+  }
+  await chooseStage(page, stages[0]!);
+  await expect(
+    page.locator(".workshop-walkthrough:visible").getByRole("status"),
+  ).toContainText("Step 2 of 8");
+  await chooseStage(page, stages[1]!);
+  await expect(
+    page.locator(".workshop-walkthrough:visible").getByRole("status"),
+  ).toContainText("Step 4 of 15");
   expect(posts).toHaveLength(0);
 });
 
@@ -680,7 +1005,7 @@ test("invalid notification destination metadata fails visibly, preserves answers
 });
 
 for (const theme of ["light", "dark"] as const) {
-  test(`all four notification stages fit mobile tablet desktop with reduced motion in ${theme}`, async ({
+  test(`all six notification stages fit mobile tablet desktop with reduced motion in ${theme}`, async ({
     page,
   }, info) => {
     test.setTimeout(120_000);
@@ -697,6 +1022,17 @@ for (const theme of ["light", "dark"] as const) {
         );
         await reveal(page);
         await checkBoundedReference(page, stage, width);
+        await inspectNotificationWalkthroughs(page, stage, async (path) => {
+          if (width !== 768) {
+            await settleDocumentTop(page);
+            await page.screenshot({
+              path: info.outputPath(
+                `notification-${stage.id}-${path.id}-${width}-${theme}.png`,
+              ),
+              fullPage: true,
+            });
+          }
+        });
         const link = page
           .getByRole("complementary", {
             name: "Related experiments",
@@ -706,8 +1042,8 @@ for (const theme of ["light", "dark"] as const) {
           .first();
         await link.focus();
         await expect(link).toBeFocused();
-        if (width !== 768) {
-          await page.evaluate(() => window.scrollTo(0, 0));
+        if (width !== 768 && !stage.walkthroughs?.length) {
+          await settleDocumentTop(page);
           await page.screenshot({
             path: info.outputPath(
               `notification-${stage.id}-${width}-${theme}.png`,

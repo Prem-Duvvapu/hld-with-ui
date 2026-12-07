@@ -71,7 +71,10 @@ Physical durability, SQL isolation, external providers and publication remain se
 Requirements stage and Java-resolved experiment destinations. [The handoff](NOTIFICATION_IMPLEMENTATION_PLAN.md)
 retains the full ten-stage goal. [HLD-20B](work-items/HLD-20B.md) adds Estimates/API/Data,
 with a Java-checked intent-operation estimate, separate replay/uniqueness experiments and
-bounded proposed intake/data contracts. Next complete Baseline/Flows, then
+bounded proposed intake/data contracts. [HLD-20C](work-items/HLD-20C.md) adds Baseline/Flows
+with an inspectable ownership path and normal/suppressed/unknown-provider illustrations.
+The proposed record store owns work, hints are advisory and the local send marker preserves
+external uncertainty; default hold can sacrifice delivery. Next complete
 Evolution/Failures/Operations/Defense. Actual verification belongs in each work item/PR;
 human/hosted/prerequisite publication gates remain open. No actual notification endpoints,
 provider, physical database or combined pipeline simulator are introduced by these stages.

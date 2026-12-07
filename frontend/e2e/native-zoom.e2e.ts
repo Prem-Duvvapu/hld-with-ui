@@ -13,6 +13,11 @@ import {
   type Worker,
 } from "@playwright/test";
 import type { CaseStudyDetail } from "../src/api/types";
+import {
+  inspectNotificationWalkthroughs,
+  resetLocalScroll,
+  settleDocumentTop,
+} from "./notificationWorkshopHelpers";
 
 const notificationWorkshop = JSON.parse(
   readFileSync(
@@ -1176,7 +1181,7 @@ for (const theme of ["light", "dark"] as const) {
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test(`native 200% zoom keeps all four notification stages and related links usable in ${theme}`, async ({
+  test(`native 200% zoom keeps all six notification stages and related links usable in ${theme}`, async ({
     baseURL,
   }, info) => {
     test.setTimeout(120_000);
@@ -1261,23 +1266,26 @@ for (const theme of ["light", "dark"] as const) {
             exact: true,
           });
           await expect(reference).toBeFocused();
-          await expect(reference.getByRole("table").first()).toBeVisible();
-          const table = reference
-            .getByRole("region", {
-              name: "Scrollable workshop reference table",
-              exact: true,
-            })
-            .first();
-          await table.focus();
-          await expect(table).toBeFocused();
-          if (pixels === 640) {
-            await page.keyboard.press("ArrowRight");
-            await expect
-              .poll(() => table.evaluate((element) => element.scrollLeft))
-              .toBeGreaterThan(0);
-            await table.evaluate((element) => {
-              element.scrollLeft = 0;
-            });
+          const tableCount = await reference.getByRole("table").count();
+          if (!stage.walkthroughs?.length)
+            expect(tableCount).toBeGreaterThan(0);
+          if (tableCount > 0) {
+            await expect(reference.getByRole("table").first()).toBeVisible();
+            const table = reference
+              .getByRole("region", {
+                name: "Scrollable workshop reference table",
+                exact: true,
+              })
+              .first();
+            await table.focus();
+            await expect(table).toBeFocused();
+            if (pixels === 640) {
+              await page.keyboard.press("ArrowRight");
+              await expect
+                .poll(() => table.evaluate((element) => element.scrollLeft))
+                .toBeGreaterThan(0);
+              await resetLocalScroll(table);
+            }
           }
           if (stage.id === "api") {
             const blocks = reference.locator("pre");
@@ -1296,6 +1304,16 @@ for (const theme of ["light", "dark"] as const) {
               ),
             )
             .toBe(true);
+          await inspectNotificationWalkthroughs(page, stage, async (path) => {
+            await settleDocumentTop(page);
+            await info.attach(
+              `notification-${stage.id}-${path.id}-native-${pixels}-${theme}`,
+              {
+                body: await page.screenshot(),
+                contentType: "image/png",
+              },
+            );
+          });
           const link = page
             .getByRole("complementary", {
               name: "Related experiments",
@@ -1307,16 +1325,20 @@ for (const theme of ["light", "dark"] as const) {
           await expect(link).toBeFocused();
           observations.push({
             stage: stage.id,
+            walkthroughs: (stage.walkthroughs ?? []).map((path) => path.id),
             theme,
             physicalWidth: pixels,
             zoom: 2,
             cssWidth: await page.evaluate(() => innerWidth),
             dpr: await page.evaluate(() => devicePixelRatio),
           });
-          await info.attach(
-            `notification-${stage.id}-native-${pixels}-${theme}`,
-            { body: await page.screenshot(), contentType: "image/png" },
-          );
+          if (!stage.walkthroughs?.length) {
+            await settleDocumentTop(page);
+            await info.attach(
+              `notification-${stage.id}-native-${pixels}-${theme}`,
+              { body: await page.screenshot(), contentType: "image/png" },
+            );
+          }
         }
       }
       expect(posts).toHaveLength(0);

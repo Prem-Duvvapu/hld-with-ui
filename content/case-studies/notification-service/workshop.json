@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "id": "notification-service",
-  "contentVersion": "1.1.0",
-  "introduction": "# Notification Service: Acceptance Is Not Delivery\n\nAn order update can be accepted locally while email is delayed or its provider outcome is unknown. Define what one notification means, who is eligible to receive it, and what evidence counts as success.\n\nWork through **Requirements, Estimates, API and Data**: attempt an explanation, compare with the reference, then revise it. Use the separate Java Calculator and experiments to challenge each decision. These four draft stages do not execute a combined notification pipeline; Baseline through Defense remain pending.",
+  "contentVersion": "1.2.0",
+  "introduction": "# Notification Service: Acceptance Is Not Delivery\n\nAn order update can be accepted locally while email is delayed or its provider outcome is unknown. Define what one notification means, who is eligible to receive it, and what evidence counts as success.\n\nWork through **Requirements, Estimates, API, Data, Baseline and Flows**: attempt an explanation, compare with the reference, then revise it. Inspect the authored ownership and normal/suppressed/unknown paths, or challenge a decision in a separate Java experiment. These six draft stages do not execute a combined notification pipeline; Evolution through Defense remain pending.",
   "invariant": "Keep logical notification intents, send attempts and provider observations separate. A timeout does not establish that the provider did nothing.",
   "stages": [
     {
       "id": "requirements",
       "title": "Requirements",
       "prompt": "Design transactional order notifications for email and push. For one order event and one recipient eligible for both channels, explain the two intended notifications, repeated intake, channel preferences and an email-provider timeout. Define acceptance versus delivery, one measurable objective with its observation point, non-goals and the uncertainty policy you must agree with the product team. State assumptions before choosing infrastructure.",
-      "reference": "### Start with one order update\n\nA shop emits event `order-42` for tenant `shop-a` and recipient `user-7`. The recipient allows email and push. The proposed design creates **two notification intents**, one per channel. Receiving the same source event again should find those same intents, not silently create two more. Each later send attempt has its own identity.\n\nThis is an authored design exercise. It does not send notifications, run a notification simulator or prove a storage guarantee.\n\n### Agree what each success means\n\n| Observation | What the proposed service may report | What it does not prove |\n| --- | --- | --- |\n| Intake accepts the update | The service accepted responsibility under its stated persistence contract | A worker or provider has processed it |\n| Work is pending | A channel intent is waiting for dispatch | Provider acceptance or delivery |\n| Provider acknowledges a send | The provider accepted it according to that API's contract; retain its reference | The recipient received or read it |\n| Provider evidence arrives | Record the event's source, time and documented meaning | A broader guarantee than that evidence supports |\n| Send times out | The provider outcome is unknown | That sending had no effect or can be repeated safely |\n\nA proposed `202 Accepted` response fits unfinished asynchronous processing; it is not a delivery receipt. For one concrete provider example, SES SendEmail queues a message for sending and returns a MessageId. Keep that contract separate from a recipient observation.\n\n### Choose a small product boundary\n\n- Support transactional order updates through email and push. Record preferences per tenant, recipient and channel; authenticate the caller and authorize tenant/recipient access in a real design. Namespacing alone is insufficient.\n- Check current channel eligibility before dispatch under an explicit preference policy. A later opt-out cannot recall a message already handed to a provider. Decide how to expose that race instead of promising immediate recall.\n- Keep logical intent identity separate from attempt identity. A candidate intent key is `(tenant, source event, recipient, channel)` with a defined payload-conflict and retention policy. Another recipient or channel is different work. A corrected business event needs a deliberately defined new identity.\n- Bound queue growth, retry duration and attempt counts. Isolate provider/channel failures and apply both provider-capacity limits and per-recipient fairness. Rate limiting and fairness are different requirements; neither creates provider capacity.\n- Provide a status view with separate pending, known provider evidence and unknown outcome. Preserve enough history to diagnose a repeated request without logging notification secrets.\n\nOut of scope for this first design: marketing campaigns, global ordering, scheduling, provider implementation, read receipts and a universal exactly-once delivery promise. No real authentication, queue, provider or storage service is added by this workshop.\n\n### Name objectives before components\n\nAsk how quickly intake must answer, how long a transactional update remains useful, how much backlog is acceptable and what retention is needed to recognize an old retry. State the population and observation point for each objective. Intake latency, time to provider acceptance and evidence of recipient delivery measure different things. Estimates derives planning numbers; API and Data define proposed contracts. Baseline through Defense, including detailed flows, remain pending. None of these stages runs a combined notification pipeline.\n\n### A failure you must be able to explain\n\nSuppose a provider accepts the email but its response is lost. A local retained result can prevent creating another local intent; it cannot atomically undo or inspect a write in an external provider. Before another send, inspect any provider-supported idempotency or status evidence. If neither exists, the product must choose how to handle possible duplication versus possible omission and expose the uncertainty. Blind retry and immediate failover can repeat delivery; dropping the job can omit it. A queue acknowledgment is a separate fact from this provider outcome.\n\n### Explain it simply\n\n**To a teammate:** “One order update becomes one intent for each eligible recipient and channel. We may try sending an intent more than once, so we retain the attempt and provider evidence separately. A timeout means we do not know the provider's outcome. We need a bounded retry and reconciliation policy before treating that call as safe to repeat.”\n\n**In an interview:** Clarify notification types and channels; distinguish acceptance from delivery; name the intent identity and preference policy; state measurable objectives; trace one uncertain send; then defend the duplicate-versus-omission tradeoff. Ask which correctness or timeliness requirement matters most before naming products.\n\n**Changed condition:** What if push stays healthy while email is unavailable? What if the user disables email while a job is waiting? State the changed constraint, the observation you would inspect and the policy you would change.\n\n### Sources and scope\n\n[RFC 9110 §15.3.3](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3) defines unfinished acceptance. [SES SendEmail](https://docs.aws.amazon.com/ses/latest/APIReference/API_SendEmail.html) is one provider-specific acceptance example. [SQS standard queue delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) illustrates possible repeat delivery. [AWS's idempotent API discussion](https://d1.awsstatic.com/builderslibrary/pdfs/making-retries-safe-with-idempotent-apis-malcolm-featonby.pdf) explains request identity and atomic local boundaries. The event, keys, channels, preference policy and objectives above are original workshop design choices, not a reproduction of those services.",
+      "reference": "### Start with one order update\n\nA shop emits event `order-42` for tenant `shop-a` and recipient `user-7`. The recipient allows email and push. The proposed design creates **two notification intents**, one per channel. Receiving the same source event again should find those same intents, not silently create two more. Each later send attempt has its own identity.\n\nThis is an authored design exercise. It does not send notifications, run a notification simulator or prove a storage guarantee.\n\n### Agree what each success means\n\n| Observation | What the proposed service may report | What it does not prove |\n| --- | --- | --- |\n| Intake accepts the update | The service accepted responsibility under its stated persistence contract | A worker or provider has processed it |\n| Work is pending | A channel intent is waiting for dispatch | Provider acceptance or delivery |\n| Provider acknowledges a send | The provider accepted it according to that API's contract; retain its reference | The recipient received or read it |\n| Provider evidence arrives | Record the event's source, time and documented meaning | A broader guarantee than that evidence supports |\n| Send times out | The provider outcome is unknown | That sending had no effect or can be repeated safely |\n\nA proposed `202 Accepted` response fits unfinished asynchronous processing; it is not a delivery receipt. For one concrete provider example, SES SendEmail queues a message for sending and returns a MessageId. Keep that contract separate from a recipient observation.\n\n### Choose a small product boundary\n\n- Support transactional order updates through email and push. Record preferences per tenant, recipient and channel; authenticate the caller and authorize tenant/recipient access in a real design. Namespacing alone is insufficient.\n- Recheck current channel eligibility in the local decision that authorizes a send, recording the preference version. A later opt-out cannot revoke that successful decision; an authorized external call may start or finish afterward. This design supplies no atomic preference/provider handoff or recall. Explain that race instead of promising immediate cancellation.\n- Keep logical intent identity separate from attempt identity. A candidate intent key is `(tenant, source event, recipient, channel)` with a defined payload-conflict and retention policy. Another recipient or channel is different work. A corrected business event needs a deliberately defined new identity.\n- Bound queue growth, retry duration and attempt counts. Isolate provider/channel failures and apply both provider-capacity limits and per-recipient fairness. Rate limiting and fairness are different requirements; neither creates provider capacity.\n- Provide a status view with separate pending, known provider evidence and unknown outcome. Preserve enough history to diagnose a repeated request without logging notification secrets.\n\nOut of scope for this first design: marketing campaigns, global ordering, scheduling, provider implementation, read receipts and a universal exactly-once delivery promise. No real authentication, queue, provider or storage service is added by this workshop.\n\n### Name objectives before components\n\nAsk how quickly intake must answer, how long a transactional update remains useful, how much backlog is acceptable and what retention is needed to recognize an old retry. State the population and observation point for each objective. Intake latency, time to provider acceptance and evidence of recipient delivery measure different things. Estimates derives planning numbers; API and Data define proposed contracts. Baseline and Flows illustrate the proposed boundaries; Evolution through Defense remain pending. None of these stages runs a combined notification pipeline.\n\n### A failure you must be able to explain\n\nSuppose a provider accepts the email but its response is lost. A local retained result can prevent creating another local intent; it cannot atomically undo or inspect a write in an external provider. Before another send, inspect any provider-supported idempotency or status evidence. If neither exists, the product must choose how to handle possible duplication versus possible omission and expose the uncertainty. Blind retry and immediate failover can repeat delivery; dropping the job can omit it. A queue acknowledgment is a separate fact from this provider outcome.\n\n### Explain it simply\n\n**To a teammate:** “One order update becomes one intent for each eligible recipient and channel. We may try sending an intent more than once, so we retain the attempt and provider evidence separately. A timeout means we do not know the provider's outcome. We need a bounded retry and reconciliation policy before treating that call as safe to repeat.”\n\n**In an interview:** Clarify notification types and channels; distinguish acceptance from delivery; name the intent identity and preference policy; state measurable objectives; trace one uncertain send; then defend the duplicate-versus-omission tradeoff. Ask which correctness or timeliness requirement matters most before naming products.\n\n**Changed condition:** What if push stays healthy while email is unavailable? What if the user disables email while a job is waiting? State the changed constraint, the observation you would inspect and the policy you would change.\n\n### Sources and scope\n\n[RFC 9110 §15.3.3](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3) defines unfinished acceptance. [SES SendEmail](https://docs.aws.amazon.com/ses/latest/APIReference/API_SendEmail.html) is one provider-specific acceptance example. [SQS standard queue delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) illustrates possible repeat delivery. [AWS's idempotent API discussion](https://d1.awsstatic.com/builderslibrary/pdfs/making-retries-safe-with-idempotent-apis-malcolm-featonby.pdf) explains request identity and atomic local boundaries. The event, keys, channels, preference policy and objectives above are original workshop design choices, not a reproduction of those services.",
       "rubric": [
         {
           "id": "meaning",
@@ -161,7 +161,7 @@
       "id": "data",
       "title": "Data",
       "prompt": "Sketch the records and access paths for the accepted email and push intents for shop-a/order-42/user-7. Separate request replay, business-intent protection, operational intent state, attempts, provider evidence and preferences. Explain the unique business tuple, all-or-nothing local acceptance, the broker publication gap and seven-day expiry without deleting unresolved work. Use the separate Java access-model presets to challenge a new row ID and compare index order.",
-      "reference": "### Store the facts you need to answer later\n\nFor `shop-a` / `order-42` / `user-7`, email and push are two business intents. A later send attempt is a new attempt on an existing intent; it is not another intended notification. Start with the questions the service must answer, then choose records and keys. **This is a proposed data design, not an implemented notification database.**\n\n### Separate identity, work and evidence\n\n| Proposed record | Key and retained facts | Why it exists |\n| --- | --- | --- |\n| IntakeReceipt | `(tenant, requestKey)`; semantic request, intake-group eventId, original receipt, firstAcceptedAt, protectionExpiresAt | Replay the original acceptance and detect changed work under the same request key |\n| IntentProtection | `(tenant, sourceEventId, recipientId, channel)`; intentId, intake-group eventId, protectionExpiresAt | Reserve each business intent during the chosen window, even when the caller invents a fresh request key |\n| Intent | `(tenant, intentId)`; business identity, template/version, minimal payload reference, local work state, next eligible attempt, preference observation | Track one intended channel notification independently of any send attempt |\n| Attempt | `(tenant, intentId, attemptNumber)`; attemptId, provider, start/end observations, timeout or response, provider reference if known | Preserve each send's separate outcome, including uncertainty |\n| ProviderEvidence | `(tenant, evidenceId)`; correlated intent/attempt, provider/reference, documented meaning, reported time and observed time | Preserve what was actually reported; missing evidence is not proof of no delivery |\n| Preference | `(tenant, recipientId, channel)`; current eligibility and version | Check the chosen eligibility policy before dispatch and explain the opt-out race |\n\n`eventId: n42` identifies the accepted intake group. `sourceEventId: order-42` identifies the business event. Store every business-key part as a non-null structured field, not an ambiguous string joined with separators. Generated row IDs alone do not enforce the business promise. The email tuple and push tuple differ in channel; another tenant's identical event/recipient/channel is a different tuple. An authorized caller is still required: a tenant column does not implement access control.\n\n### Give each access pattern a bounded path\n\n| Question | Proposed access path | Boundary to preserve |\n| --- | --- | --- |\n| Have we accepted this request key? | Tenant plus request key to IntakeReceipt | Compare the semantic request and current protection expiry |\n| Does any requested business intent already exist under protection? | Exact structured tuple in IntentProtection | Check every requested channel; any retained overlap rejects the whole new intake |\n| What happened to accepted group n42? | Tenant plus intake-group ID, then its at most two intents | Return current summaries, not an unbounded attempt/evidence history |\n| What work is due for a provider/channel? | Bounded due-work selection using channel, work state, next eligible time and an ID tie-breaker | Keep backlog, provider limits and recipient fairness explicit; a tenant-status index alone does not answer this query |\n| Why is this intent uncertain? | Tenant plus intent ID to bounded attempt/evidence history | Keep unknown, rejected and accepted distinct; redact payload/contact data |\n\nChoose a relational store with explicit uniqueness and a local transaction as a simple proposed baseline for these related writes. A key/value design with conditional writes can also be reasonable, but must provide the same multi-record acceptance boundary and additional access paths rather than assuming a single key lookup solves them. The right choice depends on required operations and operational cost, not a product list.\n\n### Protect the acceptance boundary, then expose the gap\n\nPublish IntakeReceipt, every new IntentProtection row and all requested Intent rows together, after rechecking current request-key and business-key state. If email conflicts while push is new, reject the entire intake; do not keep only push. Do not send to a provider inside this proposed local transaction. Replaying a receipt after a lost response does not repeat this local acceptance.\n\nThis still leaves a separate crash boundary: acceptance can be recorded before a broker receives the job. A queue message alone also cannot establish that local acceptance committed. The later Baseline/Flows stages must account for that handoff and recovery; no outbox, CDC, durable broker or combined transaction/provider implementation is added here. A local uniqueness decision cannot prove what an external provider did.\n\nKeep request receipt and IntentProtection expiry anchored to the first acceptance: seven days, without replay extension. At expiry, protection may be released under an explicit cleanup policy; a later old business event can then be accepted again. Keep pending/unknown Intent, Attempt and ProviderEvidence history for their independently chosen operational/privacy lifecycle. Do not delete unresolved work merely because a receipt expired. The Estimates stage's simple seven-day intent-row illustration excludes these protection/history records and unresolved holds; it is not the full database size.\n\nCheck current preferences before dispatch under the chosen policy, recording which version was observed. A change after handoff cannot recall a provider operation. Contact details and secrets should not appear in primary IDs, error text or ordinary logs; keep only the minimum payload data needed for bounded processing and authorized diagnosis.\n\n### Test the key before naming a database\n\nUse the separate Data Models & Access Patterns experiment. Its tiny records use generic tenant `beta` and business key `k2`, not notification fields. Predict the two variants:\n\n- In `duplicate-key`, insertion `op1` proposes new primary ID `b5` with `beta/k2`. It is rejected as `DUPLICATE_BUSINESS_KEY` because `b2` already owns that pair; the population remains 12 records. The query still returns `b2, b3`.\n- In `no-unique`, the same insertion is accepted. The population becomes 13 and the query returns `b2, b5, b3`. A new primary ID did not by itself prevent duplicate business work.\n\nNow keep the baseline query: tenant `beta`, created order 20 through 30. All three access strategies return the same two rows:\n\n| Existing preset | Index entries examined | Base records examined | Returned IDs |\n| --- | --- | --- | --- |\n| `baseline` | 2 | 2 | `b2, b3` |\n| `time-first` | 6 | 2 | `b2, b3` |\n| `table-scan` | 0 | 12 | `b2, b3` |\n\nZero index entries in the scan is not zero work. Index order changes candidate work for this query; it does not change the required answer. These are Java logical counts, not physical disk reads or latency. The model checks a simpler `(tenant, businessKey)` pair sequentially. It does not implement the proposed four-part notification tuple, concurrent database transactions, authorization, retention, scheduling or external delivery.\n\n### Explain and transfer\n\n**To a teammate:** “One row records the intended email; separate rows record each attempt and what the provider reported. Request-key replay and business-intent uniqueness solve different duplicate paths. Our status view must preserve uncertainty.”\n\n**In an interview:** Name the invariant and access patterns first, show the four-part business key, distinguish receipt/protection from history, then trace one all-or-nothing acceptance and one lost provider response. Defend a simple store choice while naming the broker publication gap.\n\n**Changed conditions:** What if protection must last 30 days? Revisit protection storage, cleanup and replay behavior without erasing unresolved work. What if support needs all tenants' oldest unknown sends? Design a separately authorized, bounded access path; do not remove tenant checks from the public status query.\n\n[PostgreSQL 19's constraint documentation](https://www.postgresql.org/docs/19/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS) shows one concrete way to express a multicolumn key; non-null key parts matter. No PostgreSQL instance or SQL isolation guarantee is modeled. [AWS's idempotent API discussion](https://d1.awsstatic.com/builderslibrary/pdfs/making-retries-safe-with-idempotent-apis-malcolm-featonby.pdf) motivates the local acceptance boundary; the record layout, seven-day choice and access patterns here are original workshop decisions.",
+      "reference": "### Store the facts you need to answer later\n\nFor `shop-a` / `order-42` / `user-7`, email and push are two business intents. A later send attempt is a new attempt on an existing intent; it is not another intended notification. Start with the questions the service must answer, then choose records and keys. **This is a proposed data design, not an implemented notification database.**\n\n### Separate identity, work and evidence\n\n| Proposed record | Key and retained facts | Why it exists |\n| --- | --- | --- |\n| IntakeReceipt | `(tenant, requestKey)`; semantic request, intake-group eventId, original receipt, firstAcceptedAt, protectionExpiresAt | Replay the original acceptance and detect changed work under the same request key |\n| IntentProtection | `(tenant, sourceEventId, recipientId, channel)`; intentId, intake-group eventId, protectionExpiresAt | Reserve each business intent during the chosen window, even when the caller invents a fresh request key |\n| Intent | `(tenant, intentId)`; business identity, template/version, minimal payload reference, local work state, next eligible attempt, preference observation | Track one intended channel notification independently of any send attempt |\n| Attempt | `(tenant, intentId, attemptNumber)`; attemptId, provider, start/end observations, timeout or response, provider reference if known | Preserve each send's separate outcome, including uncertainty |\n| ProviderEvidence | `(tenant, evidenceId)`; correlated intent/attempt, provider/reference, documented meaning, reported time and observed time | Preserve what was actually reported; missing evidence is not proof of no delivery |\n| Preference | `(tenant, recipientId, channel)`; current eligibility and version | Check the chosen eligibility policy before dispatch and explain the opt-out race |\n\n`eventId: n42` identifies the accepted intake group. `sourceEventId: order-42` identifies the business event. Store every business-key part as a non-null structured field, not an ambiguous string joined with separators. Generated row IDs alone do not enforce the business promise. The email tuple and push tuple differ in channel; another tenant's identical event/recipient/channel is a different tuple. An authorized caller is still required: a tenant column does not implement access control.\n\n### Give each access pattern a bounded path\n\n| Question | Proposed access path | Boundary to preserve |\n| --- | --- | --- |\n| Have we accepted this request key? | Tenant plus request key to IntakeReceipt | Compare the semantic request and current protection expiry |\n| Does any requested business intent already exist under protection? | Exact structured tuple in IntentProtection | Check every requested channel; any retained overlap rejects the whole new intake |\n| What happened to accepted group n42? | Tenant plus intake-group ID, then its at most two intents | Return current summaries, not an unbounded attempt/evidence history |\n| What work is due for a provider/channel? | Bounded due-work selection using channel, work state, next eligible time and an ID tie-breaker | Keep backlog, provider limits and recipient fairness explicit; a tenant-status index alone does not answer this query |\n| Why is this intent uncertain? | Tenant plus intent ID to bounded attempt/evidence history | Keep unknown, rejected and accepted distinct; redact payload/contact data |\n\nChoose a relational store with explicit uniqueness and a local transaction as a simple proposed baseline for these related writes. A key/value design with conditional writes can also be reasonable, but must provide the same multi-record acceptance boundary and additional access paths rather than assuming a single key lookup solves them. The right choice depends on required operations and operational cost, not a product list.\n\n### Protect the acceptance boundary, then expose the gap\n\nPublish IntakeReceipt, every new IntentProtection row and all requested Intent rows together, after rechecking current request-key and business-key state. If email conflicts while push is new, reject the entire intake; do not keep only push. Do not send to a provider inside this proposed local transaction. Replaying a receipt after a lost response does not repeat this local acceptance.\n\nThis still leaves a separate crash boundary: acceptance can be recorded before a broker receives the job. A queue message alone also cannot establish that local acceptance committed. Baseline and Flows explain a proposed work-list recovery boundary; no outbox, CDC, durable broker or combined transaction/provider implementation is added here. A local uniqueness decision cannot prove what an external provider did.\n\nKeep request receipt and IntentProtection expiry anchored to the first acceptance: seven days, without replay extension. At expiry, protection may be released under an explicit cleanup policy; a later old business event can then be accepted again. Keep pending/unknown Intent, Attempt and ProviderEvidence history for their independently chosen operational/privacy lifecycle. Do not delete unresolved work merely because a receipt expired. The Estimates stage's simple seven-day intent-row illustration excludes these protection/history records and unresolved holds; it is not the full database size.\n\nAt the proposed `BEGIN_SEND` local decision, atomically check current Intent state/ownership, authoritative preference eligibility/version and absence of an already-authorized unresolved attempt. Record a stable Attempt and send marker before the network call. Only a known successful local decision permits sending. The marker means the call may have started, not that it happened or succeeded. A change after handoff cannot recall a provider operation. An authorized call can also start or finish after a later opt-out; no atomic preference/provider handoff is supplied. Marker-bearing unknown work is held by default, even if a crash actually happened before sending: avoiding an automatic duplicate can sacrifice delivery. A queue hint or expired lease cannot clear this uncertainty. Contact details and secrets should not appear in primary IDs, error text or ordinary logs; keep only the minimum payload data needed for bounded processing and authorized diagnosis.\n\n### Test the key before naming a database\n\nUse the separate Data Models & Access Patterns experiment. Its tiny records use generic tenant `beta` and business key `k2`, not notification fields. Predict the two variants:\n\n- In `duplicate-key`, insertion `op1` proposes new primary ID `b5` with `beta/k2`. It is rejected as `DUPLICATE_BUSINESS_KEY` because `b2` already owns that pair; the population remains 12 records. The query still returns `b2, b3`.\n- In `no-unique`, the same insertion is accepted. The population becomes 13 and the query returns `b2, b5, b3`. A new primary ID did not by itself prevent duplicate business work.\n\nNow keep the baseline query: tenant `beta`, created order 20 through 30. All three access strategies return the same two rows:\n\n| Existing preset | Index entries examined | Base records examined | Returned IDs |\n| --- | --- | --- | --- |\n| `baseline` | 2 | 2 | `b2, b3` |\n| `time-first` | 6 | 2 | `b2, b3` |\n| `table-scan` | 0 | 12 | `b2, b3` |\n\nZero index entries in the scan is not zero work. Index order changes candidate work for this query; it does not change the required answer. These are Java logical counts, not physical disk reads or latency. The model checks a simpler `(tenant, businessKey)` pair sequentially. It does not implement the proposed four-part notification tuple, concurrent database transactions, authorization, retention, scheduling or external delivery.\n\n### Explain and transfer\n\n**To a teammate:** “One row records the intended email; separate rows record each attempt and what the provider reported. Request-key replay and business-intent uniqueness solve different duplicate paths. Our status view must preserve uncertainty.”\n\n**In an interview:** Name the invariant and access patterns first, show the four-part business key, distinguish receipt/protection from history, then trace one all-or-nothing acceptance and one lost provider response. Defend a simple store choice while naming the broker publication gap.\n\n**Changed conditions:** What if protection must last 30 days? Revisit protection storage, cleanup and replay behavior without erasing unresolved work. What if support needs all tenants' oldest unknown sends? Design a separately authorized, bounded access path; do not remove tenant checks from the public status query.\n\n[PostgreSQL 19's constraint documentation](https://www.postgresql.org/docs/19/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS) shows one concrete way to express a multicolumn key; non-null key parts matter. No PostgreSQL instance or SQL isolation guarantee is modeled. [AWS's idempotent API discussion](https://d1.awsstatic.com/builderslibrary/pdfs/making-retries-safe-with-idempotent-apis-malcolm-featonby.pdf) motivates the local acceptance boundary; the record layout, seven-day choice and access patterns here are original workshop decisions.",
       "rubric": [
         {
           "id": "records",
@@ -205,6 +205,627 @@
         "aws-safe-idempotent-apis"
       ],
       "walkthroughs": []
+    },
+    {
+      "id": "baseline",
+      "title": "Baseline",
+      "prompt": "For the accepted email and push intents in n42, draw the simplest proposed architecture that can rediscover work after a lost queue hint. Choose the authority for pending work, locate local acceptance and BEGIN_SEND, and explain the current preference/ownership checks. State what a marker-before-call crash, a repeated hint and a stale worker do not prove before claiming recovery.",
+      "reference": "### Remember the work; use a hint to find it\n\n**The proposed record store remembers accepted work. The queue only reminds a worker to look.** This is an authored architecture exercise, not a notification simulator or deployed service.\n\nFor `shop-a` / `order-42` / `user-7`, group `n42` contains independent intents `email-42` and `push-42`. A receipt says the group was accepted locally; it does not say either channel reached a provider or recipient. Follow the ownership overview, then the three detailed paths in **Flows**.\n\n### Give each component one responsibility\n\n| Proposed component | Owns | Does not establish |\n| --- | --- | --- |\n| Intake / Status | Bounded, authorized acceptance and current per-channel summaries | A provider send or recipient receipt |\n| Record store | Receipt/protection, authoritative Intent work state, Attempt markers, provider evidence and Preference | A transaction with a broker or provider |\n| Work sweeper | Bounded due-work/recovery queries with revisiting | That every accepted intent will be sent on time |\n| Optional hint queue | Bounded tenant/intent wake-up references | Exclusive send ownership or truth about external effects |\n| Worker | Current conditional send decisions, calls and correlated evidence | Authority from an old hint or expired claim |\n| Provider | Its own documented operation and response | The application's local atomicity or a universal delivery guarantee |\n\nStart simply. Workers can poll the record store directly. The optional broker may improve wake-up behavior or separate workers, but correctness must survive a missing or repeated hint. These drawn components are design roles, not new services added to this learning app.\n\n### Close the acceptance-to-hint gap honestly\n\nThe proposed acceptance transaction publishes IntakeReceipt, every new IntentProtection row and all requested Intent rows together. It returns the original `202` only after known local acceptance. A crash can still occur before the broker receives a hint. A bounded later scan can re-find pending/no-marker work in the authoritative work list; it does not require an atomic database/broker commit.\n\nRevisit skipped rows and wrap scans. A failed hint publication must not permanently mark an intent as queued or remove it from discovery. Any hint cooldown must expire so eligible work is revisited. This recovery depends on available storage, correct current-state queries and running worker/sweeper capacity. A bounded page limits one scan, not total backlog or delivery latency. No sweep interval or production capacity is proved here.\n\nIf the broker itself must be the durable acceptance authority, this baseline is insufficient. A separately designed and verified publication/recovery protocol is needed. No outbox, CDC or durable broker implementation is silently added by this diagram.\n\n### Put the send decision at a precise local boundary\n\nUse **`BEGIN_SEND`** for the proposed local decision that checks current authoritative Preference eligibility/version, Intent state, current ownership/revision and absence of an unresolved authorized attempt, then records a stable Attempt identity and send marker **atomically**. This requires appropriate real storage semantics; no particular SQL isolation level or database implementation is modeled. A stale replica, cached preference, queue visibility lease or old claim is not authority.\n\nOnly a known successful decision permits an external call. The marker is recorded **before** the network handoff and means **may have started**, not proof that a message left the process. A denied or uncertain decision means do not call. If local preparation uses a lease, a stale holder must fail this store-side current-token check; a preparation claim alone never permits sending.\n\nThe preference check and marker share this local decision boundary, not a transaction with the provider. **An already authorized call may start or finish after a later opt-out.** A local lease expiry or fence cannot make an unrelated provider reject that call. Assume no implicit effectful transport/SDK retries in this simple baseline; reusing a local attempt ID does not deduplicate an external call.\n\n### Recover according to evidence\n\n| Current authoritative observation | Proposed default action | Remaining risk |\n| --- | --- | --- |\n| Pending, no send marker | Conditionally recheck and offer another hint or perform BEGIN_SEND | Requires current-state/ownership checks on every call path |\n| Marker exists; response missing | Preserve the original attempt and hold for reconciliation; no automatic resend/failover | It may already have sent, or may not have called yet |\n| Provider result recorded; hint repeats | Re-read the recorded state, skip another send, then ACK the hint | ACK itself does not deduplicate effects |\n| Late verified response arrives | Append evidence to its original attempt; guard current-summary changes | It cannot be borrowed by another attempt or erase a newer decision |\n\nA crash after the marker but before the actual call can cause an **omission** under this conservative hold. That liveness cost is intentional; it is not once-only delivery. Seek documented provider-supported evidence or an explicit duplicate-versus-omission decision. A local flag, operator action or provider lookup that is merely “not found now” cannot revoke an old in-flight call.\n\nKeep seven-day receipt/business protection anchored to first acceptance. It is not a send deadline or permission to erase pending/unknown Intent, Attempt or ProviderEvidence history. After protection ends, old source identity can be accepted again. Later Evolution/Failures stages must develop admission, bounded retry/reconciliation, provider isolation and fairness; those policies are not implemented by this baseline.\n\n### Challenge the tempting explanation\n\n“The queue ACKed, so repeating the effect is impossible” is wrong. In the separate Java `lost-ack` delivery preset, effects commit at **50 ms and 150 ms**. The first ACK is lost at **55 ms**, another delivery starts at **100 ms**, and the later ACK is accepted at **155 ms**: two deliveries and two effects. Its append-only ledger has no duplicate protection; it does not execute this hint/store design or send email.\n\nIn `lease-boundary`, the first effect is already committed at **95 ms**. At **100 ms**, expiry/requeue precede the stale ACK and another delivery under that model's explicit rules. In `overlapping-attempts`, an expired attempt can still commit, including after dead-lettering. These counterexamples show why a queue token is not external-effect cancellation. They are not universal broker/provider schedules.\n\n### Explain the choice\n\n**To a teammate:** “Accepted Intent rows are our work list. Hints can repeat, so every worker checks current state. We record the send cutoff before calling and preserve uncertainty afterward. A lost hint is recoverable; a possibly completed external send needs a different policy.”\n\n**In an interview:** Start with one event and two independent intents; show the local acceptance boundary; explain optional hints and bounded revisits; place BEGIN_SEND before the external call; then defend holding unknown work and its possible omission cost. Compare direct store polling with broker-assisted wake-ups before adding components.\n\n**Changed conditions:** What if hints disappear for an hour? What if email is disabled after BEGIN_SEND? Identify the authoritative record and decision boundary before proposing a recovery or recall guarantee.\n\n[Chubby's original sequencer discussion](https://static.usenix.org/events/osdi06/tech/full_papers/burrows/burrows_html/) requires the protected recipient to check validity. An application-local fence does not give that cooperation to an arbitrary provider. [SQS repeat-delivery guidance](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) motivates handling duplicates; this workshop's Java broker and proposed work-list design remain separately scoped examples.",
+      "rubric": [
+        {
+          "id": "authority",
+          "prompt": "I made persisted Intent state authoritative and kept optional queue hints separate from send permission and outcome evidence."
+        },
+        {
+          "id": "acceptance",
+          "prompt": "I kept receipt/protection/all-intent acceptance local and all-or-nothing, with no broker or provider inside that transaction."
+        },
+        {
+          "id": "send-boundary",
+          "prompt": "I placed current preference/version/ownership checks and the send marker in one known successful local BEGIN_SEND decision before calling."
+        },
+        {
+          "id": "recovery",
+          "prompt": "I distinguished bounded rediscovery of never-authorized pending work from held marker-bearing uncertainty, including the possible omission after a pre-call crash."
+        },
+        {
+          "id": "evidence",
+          "prompt": "I kept provider and recipient evidence separate and tied late evidence to its original attempt instead of borrowing it or erasing newer decisions."
+        },
+        {
+          "id": "explain",
+          "prompt": "I explained why stale claims, local fences and later opt-out cannot recall an authorized external call, and defended the polling/hint tradeoff."
+        }
+      ],
+      "experimentLinks": [
+        {
+          "topicId": "queues-delivery",
+          "label": "Separate effect, acknowledgment and lease evidence",
+          "instruction": "Run lost-ack, lease-boundary and overlapping-attempts. Inspect actual ledger commits, ACK disposition and expired attempts. Ask whether another hint or lease can prove no prior effect. This broker/ledger model has no notification work-list check or external provider."
+        },
+        {
+          "topicId": "idempotency",
+          "label": "Inspect a current-key local publication boundary",
+          "instruction": "Compare atomic-race and split-race. Both callers may observe a missing key, but only the protected publication rechecks it. This is a separate bounded local effect/receipt model, not execution of the proposed BEGIN_SEND or preference/provider boundary."
+        }
+      ],
+      "sourceIds": [
+        "aws-safe-idempotent-apis",
+        "aws-sqs-at-least-once",
+        "chubby-locks-sequencers"
+      ],
+      "walkthroughs": [
+        {
+          "id": "state-and-hints",
+          "title": "Stored work, advisory hints and external evidence",
+          "summary": "Authored ownership overview, not a complete request sequence or Java trace. Group n42 contains independent email and push intents. Follow one email decision across the record store, optional hint queue and external provider; the Flows stage supplies the full causal paths.",
+          "nodes": [
+            {
+              "id": "caller",
+              "title": "Caller",
+              "detail": "Submits the same logical intake identity across HTTP retries and reads an authorized group status URL. A timeout is not proof that acceptance or an external send failed."
+            },
+            {
+              "id": "api",
+              "title": "Intake / Status",
+              "detail": "Proposed bounded intake and status interface. A real design must authenticate/authorize the tenant and recipient; the workshop implements neither notification endpoints nor authentication."
+            },
+            {
+              "id": "store",
+              "title": "Record store",
+              "detail": "Proposed authority for receipts, business-intent protection, Intent work state, Attempt markers, provider evidence and current preferences. Local atomic/conditional behavior and failure survival are stated requirements, not a running database or SQL guarantee."
+            },
+            {
+              "id": "sweeper",
+              "title": "Work sweeper",
+              "detail": "Proposed bounded due-work/recovery queries revisit eligible records. A missing hint cannot permanently hide pending work. Marker-bearing unknown work is held for reconciliation rather than automatically resent."
+            },
+            {
+              "id": "queue",
+              "title": "Hint queue",
+              "detail": "Optional advisory wake-up references. Hints can be missing, duplicate, delayed or stale. Receiving or acknowledging one does not authorize a provider call or prove recipient delivery."
+            },
+            {
+              "id": "worker",
+              "title": "Worker",
+              "detail": "Worker role, possibly different processes across hints. Re-read current authority; obtain known successful conditional BEGIN_SEND before any external call; retain evidence under its original attempt identity. A local lease does not revoke an external call."
+            },
+            {
+              "id": "provider",
+              "title": "Provider",
+              "detail": "External email/push interface with its own documented semantics. It is outside the local transaction and does not automatically understand application-local claim or fence tokens. Acceptance is not recipient delivery/read evidence."
+            }
+          ],
+          "steps": [
+            {
+              "id": "accept-locally",
+              "title": "Store accepted work together",
+              "from": "api",
+              "to": "store",
+              "detail": "For the already submitted one-recipient request, propose one local atomic acceptance of the original receipt, protection and both pending email/push intents. Any retained business-intent overlap rejects the whole intake. This decision does not include a broker or provider."
+            },
+            {
+              "id": "return-receipt",
+              "title": "Return the original acceptance",
+              "from": "api",
+              "to": "caller",
+              "detail": "After known successful local acceptance, return 202 with group n42 and its status URL. A lost response is retried with the same logical request key. Acceptance is not provider or recipient evidence; replay does not extend the original seven-day protection."
+            },
+            {
+              "id": "revisit-work",
+              "title": "Revisit eligible stored work",
+              "from": "sweeper",
+              "to": "store",
+              "detail": "A bounded due-work query re-finds email-42 pending with no send marker. Revisit/wrap the work list so a lost wake-up hint does not permanently hide eligible work. Push-42 is separate. No sweep frequency or eventual-delivery guarantee is measured here."
+            },
+            {
+              "id": "offer-hint",
+              "title": "Offer an optional wake-up hint",
+              "from": "sweeper",
+              "to": "queue",
+              "detail": "Offer a bounded tenant/intent reference. A failed publish or lost reply does not clear authoritative pending work; another sweep may offer a duplicate. The broker is an advisory acceleration path, not the durable authority for this proposal."
+            },
+            {
+              "id": "begin-send",
+              "title": "Recheck before authorizing a send",
+              "from": "worker",
+              "to": "store",
+              "detail": "After a hint or bounded work lookup, a worker obtains known successful BEGIN_SEND: atomically check current authoritative preference/version, Intent state, ownership/revision and no unresolved authorized attempt, then persist the attempt identity/send marker. A denied or uncertain decision means do not call. Cached eligibility and stale claims cannot authorize a send."
+            },
+            {
+              "id": "call-provider",
+              "title": "Call outside the local transaction",
+              "from": "worker",
+              "to": "provider",
+              "detail": "Only the successful local decision permits this external call. The marker precedes network handoff: a crash now may leave an unknown attempt even if no call happened. Later opt-out or lease expiry cannot recall the authorized call. This baseline assumes no implicit effectful transport/SDK retries."
+            },
+            {
+              "id": "retain-evidence",
+              "title": "Retain observed evidence by attempt",
+              "from": "worker",
+              "to": "store",
+              "detail": "If the chosen provider response is observed, append evidence under its original attempt and guard any current-summary update. Missing response stays unknown/held; do not create another attempt just because a hint or lease repeats. The original receipt remains acceptance history, and a late response cannot be borrowed by another attempt."
+            },
+            {
+              "id": "read-status",
+              "title": "Read current per-channel facts",
+              "from": "api",
+              "to": "store",
+              "detail": "An authorized status request reads bounded summaries for both intents. Email provider acceptance, suppression or unknown must remain separate from push and from recipient evidence. Queue ACKs only handle hints; they do not delete Intent history or mean delivered."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flows",
+      "title": "Flows",
+      "prompt": "Trace one email intent from the two-intent group n42 through normal provider acceptance, a preference change before BEGIN_SEND, and a lost provider response. At each boundary name the authoritative record, observed evidence and permitted next action. Explain what happens to the independent push intent, a stale worker and a late response without claiming delivery or safe automatic resend.",
+      "reference": "### Trace what was observed, then choose the next action\n\n**Local acceptance, permission to call, provider acceptance and recipient evidence are different facts.** The three walkthroughs are authored illustrations, not Java traces or database/provider executions. Step selection changes the explanation, not a running system.\n\nUse `shop-a`, `order-42`, `user-7` and accepted group `n42`. Every path follows its **email intent `email-42`**. The sibling `push-42` stays independently pending unless its own separate worker path runs. One channel's decision or response never completes the other.\n\n### Path 1: a normal email send\n\nThe proposed acceptance decision stores the receipt, both business-key protections and both intents together; a retained overlap rejects the whole intake. Return the original `202` after known local acceptance. The bounded work list supplies an optional hint, then the worker rechecks current authority.\n\nAt `BEGIN_SEND`, current Preference version 7 allows email. Under the stated local storage assumptions, the current ownership/state/preference check and attempt marker publish atomically. The worker calls only after a known successful decision. The external call is outside that transaction.\n\nThis chosen path receives a documented provider acceptance, records its source/reference under `email-42-a1`, then ACKs the hint. A lost ACK can produce another hint, but the next worker must re-read the existing state rather than sending again. The current status reports email provider acceptance and push pending; recipient delivery remains unobserved. Replaying intake still returns its original acceptance receipt, not this new status.\n\n### Path 2: preference changes while a hint waits\n\nThe group and two intents were already accepted. A hint was offered while email was allowed at version 7, but an authorized preference owner records disabled version 8 **before the final local send decision**. That earlier hint does not freeze eligibility.\n\nThe worker's current conditional decision observes version 8, records suppression and creates **no provider attempt or send marker**. It handles the hint without a provider call. A repeated stale hint cannot revive the suppressed intent; a later re-opt-in is not automatic permission to send old work. Push remains independently pending.\n\nThis path chooses a pre-decision opt-out. It does not promise recall: if BEGIN_SEND had already succeeded, the authorized external call could start or finish after a later preference change. There is no atomic preference/provider handoff.\n\n### Path 3: provider response is lost\n\nThe worker first records BEGIN_SEND and `email-42-a1`, then calls outside the transaction. The author chooses a story in which the provider accepts but its response disappears. **The application does not observe that acceptance.** It must record an unknown attempt, not borrow the author's ground truth as provider evidence.\n\nA redelivered hint or an expired local preparation lease does not authorize a second send. Re-read the stored marker and hold marker-bearing unknown work for reconciliation. If the worker crashed before recording its timeout, a bounded recovery recheck finds the unresolved marker; it must not reset it to pending. The default does not automatically retry or fail over this call.\n\nA crash immediately after the marker could instead have happened before any network call. The same conservative hold can therefore **omit a send**. A marker means may-have-started; no local check can make that ambiguous interval disappear. The baseline trades that liveness cost against an automatic duplicate and does not claim once-only delivery.\n\n### Keep the recovery decisions distinct\n\n| Situation | What can be concluded? | Proposed next action |\n| --- | --- | --- |\n| No marker, current pending state | No external attempt was authorized under this protocol | Conditionally recheck eligibility/ownership and permit bounded rediscovery |\n| Marker, no observed response | The call may have happened; lack of reply proves neither success nor failure | Preserve unknown and seek supported reconciliation evidence |\n| Current-token check fails before BEGIN_SEND | This worker did not obtain authority | Do not call from an old hint, claim or cached preference |\n| An old worker resumes after successful BEGIN_SEND | Its authorized external call may still start or finish | A local fence cannot recall it; do not assume takeover makes a resend safe |\n| Late verified evidence for attempt a1 | Evidence belongs to a1, even if ownership or other decisions changed | Append with original identity; guard summary updates and never apply it to a different attempt |\n\nProvider-supported idempotency or status evidence can help only within that provider's documented scope, retention and request semantics. A local request key, an operator clearing a flag or a status lookup that is only “not found now” cannot guarantee that a delayed old call will never arrive. Without stronger evidence, an explicit product decision accepts possible duplication versus possible omission. Do not erase the uncertain attempt when making that decision.\n\nReceipt and business protection still expire seven days after first acceptance, without replay extension. Keep unresolved work and evidence under their separate lifecycle; expiry is not cancellation or a send deadline. These paths assume current conditional/atomic storage behavior and appropriate failure survival in a real design; no real SQL isolation, physical durability, authorization, broker, lease or provider guarantee is implemented here.\n\n### Compare separate Java counterexamples\n\nFirst predict the `late-work` retry preset: one original request sends **two attempts**, and Java reports **two accepted and completed server-work units**, **two late completions**, and final time **160 ms** while that original fails. A caller timeout did not cancel accepted work. Those work units are not persisted business effects or provider sends; this model has no business ledger or idempotency.\n\nThen run `atomic-response-loss`: one local effect remains and the retry returns the original retained receipt. This independently supports the local replay distinction. It does not resolve a provider's unknown outcome or execute the notification BEGIN_SEND/preference protocol. Do not add counters across these models or describe the manual paths as a combined experiment.\n\n### Explain and transfer\n\n**To a teammate:** “Follow the attempt identity. A queued hint uses current preferences when we authorize a send; a timeout afterward leaves the outcome unknown. Preserve the original attempt and append later evidence to it. The group still has two separate channel states.”\n\n**In an interview:** Trace normal acceptance first, then change preference before the local decision, then lose the external response. At each boundary say who knows what, what committed locally, and which retry is safe. Explain why a local claim can reject stale local writes but cannot revoke a provider operation, and name the possible omission in a conservative unknown hold.\n\n**Changed conditions:** What if the old worker pauses after BEGIN_SEND and resumes during failover? What if a late response belongs to a1 after the product deliberately created a2? Keep a1's evidence and the newer decision separate; do not invent a safe resend or overwrite a2 with a1's result. In a daily project, review these crash boundaries before adding automatic retry behavior.\n\n[SES SendEmail](https://docs.aws.amazon.com/ses/latest/APIReference/API_SendEmail.html) is one concrete acceptance operation, not a recipient receipt. [AWS's idempotent API discussion](https://d1.awsstatic.com/builderslibrary/pdfs/making-retries-safe-with-idempotent-apis-malcolm-featonby.pdf) motivates local request replay. [Chubby's sequencer discussion](https://static.usenix.org/events/osdi06/tech/full_papers/burrows/burrows_html/) explains why a protected recipient must cooperate with a fencing scheme. The notification cutoff, hint role and default uncertainty policy here are original design choices.",
+      "rubric": [
+        {
+          "id": "normal",
+          "prompt": "I traced local acceptance, current BEGIN_SEND, the external call, correlated provider evidence and hint handling without calling acceptance delivered."
+        },
+        {
+          "id": "suppression",
+          "prompt": "I placed version-8 suppression before the final send decision with no provider attempt, and stated the later-opt-out race after successful authorization."
+        },
+        {
+          "id": "uncertainty",
+          "prompt": "I kept the lost-response author narrative separate from the application's unknown observation and held marker-bearing work instead of automatically resending."
+        },
+        {
+          "id": "ownership",
+          "prompt": "I explained why an old claim fails before BEGIN_SEND but a local lease/fence cannot revoke an already authorized external call."
+        },
+        {
+          "id": "evidence",
+          "prompt": "I preserved each channel and attempt identity, seven-day protection versus unresolved history, and guarded handling of late evidence."
+        },
+        {
+          "id": "explain",
+          "prompt": "I defended the duplicate-versus-omission choice, including possible omission after a marker-before-call crash, and handled a changed-condition follow-up."
+        }
+      ],
+      "experimentLinks": [
+        {
+          "topicId": "timeouts-retries",
+          "label": "Observe work after its caller stops waiting",
+          "instruction": "Run late-work and compare accepted/completed server work with caller failure and actual attempt identities. A timeout is not cancellation. This separate model has no business-effect ledger, provider send or notification preference decision."
+        },
+        {
+          "topicId": "idempotency",
+          "label": "Contrast an original receipt with an unknown external send",
+          "instruction": "Compare atomic-response-loss with unprotected-response-loss. Inspect retained original receipt and local effect counts. Then explain why replaying intake cannot inspect, revoke or deduplicate an external notification provider."
+        }
+      ],
+      "sourceIds": [
+        "aws-ses-send-email",
+        "aws-safe-idempotent-apis",
+        "chubby-locks-sequencers"
+      ],
+      "walkthroughs": [
+        {
+          "id": "normal-send",
+          "title": "A normal email send",
+          "summary": "Authored illustration, not execution. Start with email eligible at preference version 7. Follow email-42 from the accepted two-intent group n42 to recorded provider acceptance; push-42 remains independently pending, and recipient delivery is unobserved.",
+          "nodes": [
+            {
+              "id": "caller",
+              "title": "Caller",
+              "detail": "Submits the same logical intake identity across HTTP retries and reads an authorized group status URL. A timeout is not proof that acceptance or an external send failed."
+            },
+            {
+              "id": "api",
+              "title": "Intake / Status",
+              "detail": "Proposed bounded intake and status interface. A real design must authenticate/authorize the tenant and recipient; the workshop implements neither notification endpoints nor authentication."
+            },
+            {
+              "id": "store",
+              "title": "Record store",
+              "detail": "Proposed authority for receipts, business-intent protection, Intent work state, Attempt markers, provider evidence and current preferences. Local atomic/conditional behavior and failure survival are stated requirements, not a running database or SQL guarantee."
+            },
+            {
+              "id": "sweeper",
+              "title": "Work sweeper",
+              "detail": "Proposed bounded due-work/recovery queries revisit eligible records. A missing hint cannot permanently hide pending work. Marker-bearing unknown work is held for reconciliation rather than automatically resent."
+            },
+            {
+              "id": "queue",
+              "title": "Hint queue",
+              "detail": "Optional advisory wake-up references. Hints can be missing, duplicate, delayed or stale. Receiving or acknowledging one does not authorize a provider call or prove recipient delivery."
+            },
+            {
+              "id": "worker",
+              "title": "Worker",
+              "detail": "Worker role, possibly different processes across hints. Re-read current authority; obtain known successful conditional BEGIN_SEND before any external call; retain evidence under its original attempt identity. A local lease does not revoke an external call."
+            },
+            {
+              "id": "provider",
+              "title": "Provider",
+              "detail": "External email/push interface with its own documented semantics. It is outside the local transaction and does not automatically understand application-local claim or fence tokens. Acceptance is not recipient delivery/read evidence."
+            }
+          ],
+          "steps": [
+            {
+              "id": "submit",
+              "title": "Submit the business event",
+              "from": "caller",
+              "to": "api",
+              "detail": "The caller sends its one-recipient email+push request for order-42/user-7 with the same logical intake request key used on retries. The real design would authenticate and authorize shop-a."
+            },
+            {
+              "id": "accept",
+              "title": "Accept both intents locally",
+              "from": "api",
+              "to": "store",
+              "detail": "A proposed local atomic decision checks the request key and both business tuples, then publishes the original receipt, protection and the two pending intents together. There is no broker or provider call inside it."
+            },
+            {
+              "id": "receipt",
+              "title": "Return the original acceptance",
+              "from": "api",
+              "to": "caller",
+              "detail": "After known local acceptance, return 202 with group n42, its status URL and original protection expiry. This is not a provider or recipient receipt."
+            },
+            {
+              "id": "find-work",
+              "title": "Find eligible email work",
+              "from": "sweeper",
+              "to": "store",
+              "detail": "A bounded due-work query finds email-42 pending with no send marker. Push-42 remains an independent pending intent. Current rows, not old hints, govern eligibility."
+            },
+            {
+              "id": "hint",
+              "title": "Offer an advisory hint",
+              "from": "sweeper",
+              "to": "queue",
+              "detail": "Publish a bounded tenant/intent reference for email-42. A lost hint or reply is allowed; it does not remove the stored pending work. A later sweep can find it again."
+            },
+            {
+              "id": "wake",
+              "title": "Wake a worker",
+              "from": "queue",
+              "to": "worker",
+              "detail": "The queue supplies a hint. Receiving it does not confer permission to send or prove that no other worker saw the same reference."
+            },
+            {
+              "id": "begin-send",
+              "title": "Authorize one attempt locally",
+              "from": "worker",
+              "to": "store",
+              "detail": "Under stated local atomic/conditional assumptions, recheck the current Intent/ownership and authoritative Preference version 7. If eligible and no authorized unresolved attempt exists, commit BEGIN_SEND and stable attempt email-42-a1. Failure means no provider call. The marker precedes network handoff."
+            },
+            {
+              "id": "provider-call",
+              "title": "Call the email provider",
+              "from": "worker",
+              "to": "provider",
+              "detail": "Only after a known successful BEGIN_SEND does this worker make the external call. The baseline assumes no implicit effectful retries. The provider is outside the local transaction."
+            },
+            {
+              "id": "provider-reply",
+              "title": "Receive provider acceptance",
+              "from": "provider",
+              "to": "worker",
+              "detail": "This chosen path receives the provider's documented acceptance plus its reference. Acceptance is not recipient receipt/read evidence."
+            },
+            {
+              "id": "record-evidence",
+              "title": "Record the observed response",
+              "from": "worker",
+              "to": "store",
+              "detail": "Append correlated evidence for email-42-a1 and conditionally update its current summary to provider accepted. The original n42 receipt is not rewritten. Do not use the email evidence as push evidence."
+            },
+            {
+              "id": "ack-hint",
+              "title": "Acknowledge the hint",
+              "from": "worker",
+              "to": "queue",
+              "detail": "ACK only says the hint was handled. If this ACK is lost, another consumer must still re-read the authoritative marker/result and avoid starting another send. The Intent is not deleted by an ACK."
+            },
+            {
+              "id": "status",
+              "title": "Ask what happened",
+              "from": "caller",
+              "to": "api",
+              "detail": "The authorized caller follows n42's status URL rather than replaying POST to obtain current delivery state."
+            },
+            {
+              "id": "read-summary",
+              "title": "Read both channel summaries",
+              "from": "api",
+              "to": "store",
+              "detail": "Read bounded summaries for the two accepted intents: email has recorded provider acceptance; push remains pending in this path. Recipient delivery is still unobserved."
+            },
+            {
+              "id": "report",
+              "title": "Report evidence without overclaiming",
+              "from": "api",
+              "to": "caller",
+              "detail": "Return current per-channel facts. A truthful response does not collapse provider acceptance, pending work and recipient delivery into a delivered boolean for n42."
+            }
+          ]
+        },
+        {
+          "id": "preference-suppressed",
+          "title": "Email becomes ineligible while waiting",
+          "summary": "Authored illustration, not execution. Group n42 and both intents were accepted. Email has no send marker. A queued hint survives an email preference change from allowed version 7 to disabled version 8 before the final local decision. Email is suppressed with no provider call; push remains independently pending.",
+          "nodes": [
+            {
+              "id": "caller",
+              "title": "Caller",
+              "detail": "Submits the same logical intake identity across HTTP retries and reads an authorized group status URL. A timeout is not proof that acceptance or an external send failed."
+            },
+            {
+              "id": "api",
+              "title": "Intake / Status",
+              "detail": "Proposed bounded intake and status interface. A real design must authenticate/authorize the tenant and recipient; the workshop implements neither notification endpoints nor authentication."
+            },
+            {
+              "id": "store",
+              "title": "Record store",
+              "detail": "Proposed authority for receipts, business-intent protection, Intent work state, Attempt markers, provider evidence and current preferences. Local atomic/conditional behavior and failure survival are stated requirements, not a running database or SQL guarantee."
+            },
+            {
+              "id": "sweeper",
+              "title": "Work sweeper",
+              "detail": "Proposed bounded due-work/recovery queries revisit eligible records. A missing hint cannot permanently hide pending work. Marker-bearing unknown work is held for reconciliation rather than automatically resent."
+            },
+            {
+              "id": "queue",
+              "title": "Hint queue",
+              "detail": "Optional advisory wake-up references. Hints can be missing, duplicate, delayed or stale. Receiving or acknowledging one does not authorize a provider call or prove recipient delivery."
+            },
+            {
+              "id": "worker",
+              "title": "Worker",
+              "detail": "Worker role, possibly different processes across hints. Re-read current authority; obtain known successful conditional BEGIN_SEND before any external call; retain evidence under its original attempt identity. A local lease does not revoke an external call."
+            },
+            {
+              "id": "preferences",
+              "title": "Preference owner",
+              "detail": "An authorized product actor changes the stored preference. This is an illustrative actor, not an implemented preference endpoint. A change after BEGIN_SEND cannot recall an already authorized external call."
+            }
+          ],
+          "steps": [
+            {
+              "id": "find-work",
+              "title": "Find pending email",
+              "from": "sweeper",
+              "to": "store",
+              "detail": "A bounded query selects email-42 while it has no send marker. This is a hint decision, not the final eligibility decision."
+            },
+            {
+              "id": "hint",
+              "title": "Queue a wake-up hint",
+              "from": "sweeper",
+              "to": "queue",
+              "detail": "The hint may wait or be delayed. Its contents do not freeze preference version 7 or authorize a later call."
+            },
+            {
+              "id": "disable-email",
+              "title": "Record the changed preference",
+              "from": "preferences",
+              "to": "store",
+              "detail": "An authorized preference owner commits version 8 with email disabled before the final local send decision. No new public preference endpoint is implemented by the workshop."
+            },
+            {
+              "id": "wake",
+              "title": "Deliver the old hint",
+              "from": "queue",
+              "to": "worker",
+              "detail": "A worker receives the earlier hint and must re-read authoritative state. It cannot send based on the eligibility observed when the hint was created."
+            },
+            {
+              "id": "suppress",
+              "title": "Make the current local decision",
+              "from": "worker",
+              "to": "store",
+              "detail": "At the atomic/conditional BEGIN_SEND boundary, current eligibility/version 8 disallows email. Record suppression under current state/ownership, without a send marker or provider attempt. A stale claimant cannot override this decision."
+            },
+            {
+              "id": "ack-hint",
+              "title": "Acknowledge handled work",
+              "from": "worker",
+              "to": "queue",
+              "detail": "The intent now has an inspectable suppression reason. ACK handles the hint and does not assert that a notification was sent."
+            },
+            {
+              "id": "duplicate-hint",
+              "title": "An old hint appears again",
+              "from": "queue",
+              "to": "worker",
+              "detail": "Hints may repeat or arrive after local state changes. This does not revive email-42 or create another intended notification."
+            },
+            {
+              "id": "read-suppression",
+              "title": "Recheck and skip sending",
+              "from": "worker",
+              "to": "store",
+              "detail": "The current row is suppressed. Do not allocate an Attempt, remove the suppression or call a provider just because a hint arrived. A future re-opt-in is not automatic authority to revive this work."
+            },
+            {
+              "id": "ack-duplicate",
+              "title": "Finish the duplicate hint",
+              "from": "worker",
+              "to": "queue",
+              "detail": "Acknowledge this stale hint after the local recheck. No provider call occurred in this chosen path."
+            },
+            {
+              "id": "status",
+              "title": "Read the accepted group's status",
+              "from": "caller",
+              "to": "api",
+              "detail": "Request the authorized n42 status view; the original 202 still refers to accepted work, not a guarantee every channel would be sent."
+            },
+            {
+              "id": "read-summary",
+              "title": "Read channel-specific facts",
+              "from": "api",
+              "to": "store",
+              "detail": "Email is suppressed for the recorded preference decision; push remains independently pending here. No provider or recipient evidence is fabricated."
+            },
+            {
+              "id": "report",
+              "title": "Explain the suppression boundary",
+              "from": "api",
+              "to": "caller",
+              "detail": "Return the suppression reason and the separate push state. This path's opt-out happened before BEGIN_SEND. If BEGIN_SEND had already succeeded, a later opt-out could not recall or atomically prevent the authorized external call."
+            }
+          ]
+        },
+        {
+          "id": "provider-response-lost",
+          "title": "A missing response stays unknown",
+          "summary": "Authored illustration, not execution. Email begins eligible with no send marker. This chosen story stipulates that the provider accepts and its response is lost; the application never observes that acceptance. It must preserve unknown for email-42-a1 rather than treating the author's ground truth as evidence. Push remains independently pending.",
+          "nodes": [
+            {
+              "id": "caller",
+              "title": "Caller",
+              "detail": "Submits the same logical intake identity across HTTP retries and reads an authorized group status URL. A timeout is not proof that acceptance or an external send failed."
+            },
+            {
+              "id": "api",
+              "title": "Intake / Status",
+              "detail": "Proposed bounded intake and status interface. A real design must authenticate/authorize the tenant and recipient; the workshop implements neither notification endpoints nor authentication."
+            },
+            {
+              "id": "store",
+              "title": "Record store",
+              "detail": "Proposed authority for receipts, business-intent protection, Intent work state, Attempt markers, provider evidence and current preferences. Local atomic/conditional behavior and failure survival are stated requirements, not a running database or SQL guarantee."
+            },
+            {
+              "id": "sweeper",
+              "title": "Work sweeper",
+              "detail": "Proposed bounded due-work/recovery queries revisit eligible records. A missing hint cannot permanently hide pending work. Marker-bearing unknown work is held for reconciliation rather than automatically resent."
+            },
+            {
+              "id": "queue",
+              "title": "Hint queue",
+              "detail": "Optional advisory wake-up references. Hints can be missing, duplicate, delayed or stale. Receiving or acknowledging one does not authorize a provider call or prove recipient delivery."
+            },
+            {
+              "id": "worker",
+              "title": "Worker",
+              "detail": "Worker role, possibly different processes across hints. Re-read current authority; obtain known successful conditional BEGIN_SEND before any external call; retain evidence under its original attempt identity. A local lease does not revoke an external call."
+            },
+            {
+              "id": "provider",
+              "title": "Provider",
+              "detail": "External email/push interface with its own documented semantics. It is outside the local transaction and does not automatically understand application-local claim or fence tokens. Acceptance is not recipient delivery/read evidence."
+            }
+          ],
+          "steps": [
+            {
+              "id": "find-work",
+              "title": "Find eligible stored work",
+              "from": "sweeper",
+              "to": "store",
+              "detail": "Discover email-42 pending/no marker from the bounded work query, independently of broker publication success."
+            },
+            {
+              "id": "hint",
+              "title": "Offer the wake-up hint",
+              "from": "sweeper",
+              "to": "queue",
+              "detail": "Emit an advisory tenant/intent reference. Duplicate or lost hints cannot change authorization or create another local intent."
+            },
+            {
+              "id": "wake",
+              "title": "Receive a hint",
+              "from": "queue",
+              "to": "worker",
+              "detail": "The worker uses the reference to look up current authoritative state, not to trust a serialized old decision."
+            },
+            {
+              "id": "begin-send",
+              "title": "Persist the send cutoff",
+              "from": "worker",
+              "to": "store",
+              "detail": "The known successful local conditional BEGIN_SEND checks current preference/ownership and records email-42-a1 before any external call. From this marker onward, recovery must allow that the call may have happened."
+            },
+            {
+              "id": "provider-call",
+              "title": "Hand off outside the transaction",
+              "from": "worker",
+              "to": "provider",
+              "detail": "The worker makes the authorized external call. No local record-store transaction includes the provider."
+            },
+            {
+              "id": "provider-accepts",
+              "title": "Chosen external fact",
+              "from": "provider",
+              "to": "provider",
+              "detail": "In this authored illustration only, the provider accepts the send. The application has not observed the response, so this is not a fact it can put in its own accepted-evidence field."
+            },
+            {
+              "id": "response-lost",
+              "title": "No response is observed",
+              "from": "provider",
+              "to": "worker",
+              "detail": "The response is lost or the worker times out before observing it. From the application's view this cannot distinguish acceptance from no effect. A worker crash at this boundary has the same uncertainty problem."
+            },
+            {
+              "id": "record-unknown",
+              "title": "Preserve the unknown attempt",
+              "from": "worker",
+              "to": "store",
+              "detail": "Record needs-reconciliation for email-42-a1 if current guards permit; keep the send marker and original attempt identity. If the worker died before this write, a later bounded recovery recheck classifies the unresolved marker without authorizing another send."
+            },
+            {
+              "id": "repeat-hint",
+              "title": "The hint is delivered again",
+              "from": "queue",
+              "to": "worker",
+              "detail": "An unacknowledged or duplicated hint wakes a worker, possibly a different process. Queue redelivery is not evidence that the external call failed."
+            },
+            {
+              "id": "hold",
+              "title": "Recheck and hold the attempt",
+              "from": "worker",
+              "to": "store",
+              "detail": "The row contains an authorized unresolved attempt. Do not reset it to pending, allocate a new attempt, retry a provider call or fail over just because a lease expired. A former holder might still resume its already-authorized call."
+            },
+            {
+              "id": "ack-hint",
+              "title": "Handle the hint without resending",
+              "from": "worker",
+              "to": "queue",
+              "detail": "Once the local uncertainty/marker is preserved, ACK this hint. The persisted reconciliation state remains; an ACK does not resolve provider uncertainty."
+            },
+            {
+              "id": "revisit-unknown",
+              "title": "Route uncertainty to reconciliation",
+              "from": "sweeper",
+              "to": "store",
+              "detail": "A bounded recovery query distinguishes marker-bearing unknown work from never-authorized pending work. Seek documented provider-supported evidence or an explicit risk decision. The default holds; it may omit a send after a pre-call crash."
+            },
+            {
+              "id": "status",
+              "title": "Ask for current evidence",
+              "from": "caller",
+              "to": "api",
+              "detail": "The caller follows n42's status URL rather than inventing a new request key or inferring delivery from an intake replay."
+            },
+            {
+              "id": "read-summary",
+              "title": "Read the unresolved attempt",
+              "from": "api",
+              "to": "store",
+              "detail": "Email reports needs-reconciliation/unknown tied to email-42-a1; push remains independently pending in this path. Provider acceptance selected by the author has not become locally observed evidence."
+            },
+            {
+              "id": "report",
+              "title": "Expose the uncertainty",
+              "from": "api",
+              "to": "caller",
+              "detail": "Report unknown and preserve the original receipt/protection expiry. If verified late evidence later arrives, append it to email-42-a1 and reconcile with current guards; never borrow it for another attempt or silently overwrite a newer decision."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -23,11 +23,13 @@ implemented drafts; publication requires each prerequisite's independent release
    records. [HLD-20B](work-items/HLD-20B.md) records the authored stages and actual independent
    Java/content/UI checks. Do not claim a real DB or compose these separate experiments into
    one notification execution.
-3. **Baseline and Flows.** Author inspectable topology and causal text walkthroughs for a
+3. **HLD-20C — Baseline and Flows.** Author inspectable topology and causal text walkthroughs for a
    normal send, suppressed channel and lost provider response. Identify the local atomic
    boundary, queue acknowledgment, provider handoff and outcome uncertainty. Verify every
    numerical reference against an appropriate existing Java model without composing a
-   fictional cross-model execution.
+   fictional cross-model execution. [HLD-20C](work-items/HLD-20C.md) records the six-stage
+   draft's actual technical checks; [decision 0044](decisions/0044-notification-work-list-and-send-cutoff.md)
+   fixes the conditional work-list/authorization/unknown-hold boundary.
 4. **Evolution and Failures.** Address bounded fan-out/backlog, provider isolation, quota
    scope, recipient fairness, retry budgets/deadlines and dead-letter/reconciliation policy.
    Include opt-out during waiting, duplicate delivery, replay beyond retention and provider
@@ -87,3 +89,27 @@ Calculator requests are mapped to intent operations only, not intake HTTP calls.
 14 GB / three-copy 42 GB example budgets one 1 kB intent row for seven days; other records,
 indexes, logs, unresolved holds and cleanup delay are excluded. Preserve these population
 and unit boundaries when extending architecture, flows and operational objectives.
+
+## Work authority and send cutoff carried forward
+
+Baseline/Flows use a proposed persisted Intent work list as authority; optional queue
+messages are advisory hints. A bounded sweep must revisit pending/no-marker work after
+missing hints or failed publication. A hint ACK never deletes that work obligation. This
+is not an implemented outbox/CDC or real database/broker protocol.
+
+A known successful local BEGIN_SEND checks current Intent/ownership, authoritative
+preference eligibility/version and no authorized unresolved attempt, then persists one
+Attempt identity and send marker before the external call. The marker means the call may
+have started. An old worker can resume after local ownership/lease changes; an unrelated
+provider is not fenced by local records. An already-authorized call can start or finish
+after a later opt-out. Never imply atomic preference/provider handoff or recall.
+
+Default recovery holds marker-bearing/unknown work instead of resetting it to pending or
+failing over automatically. A crash after the marker but before the call may therefore
+omit a notification. Keep this liveness tradeoff explicit. Seek provider-supported evidence
+or a stated risk decision before another attempt; neither lease expiry, queue redelivery,
+not-found-now nor manual flag clearing alone proves that an old call cannot still arrive.
+Append late evidence to its original Attempt and guard summary updates. The selected email
+paths leave push independently pending, and provider acceptance remains distinct from
+recipient delivery. Evolution/Failures must preserve these boundaries while adding bounded
+admission, retry/reconciliation and provider-isolation policies.
