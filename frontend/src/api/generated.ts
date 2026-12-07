@@ -209,7 +209,7 @@ export interface paths {
     };
     /**
      * Read a draft or published design workshop by explicit ID
-     * @description Draft workshops are accessible by direct link, excluded from ordinary published discovery. This endpoint serves educational content; it creates no short links.
+     * @description Authored workshops are accessible by direct link. Draft workshops remain excluded from published discovery and may link implemented draft experiments. Destination status and paths are resolved by Java from the canonical catalog; this educational endpoint does not execute the designed system.
      */
     get: operations["getCaseStudy"];
     put?: never;
@@ -1283,6 +1283,8 @@ export interface components {
     CaseStudyDetail: {
       entry: components["schemas"]["CatalogEntry"];
       workshop: components["schemas"]["Workshop"];
+      /** @description One catalog-resolved destination per referenced experiment topic, in stable first-reference order. Draft workshops may link draft or published experiments; published workshops may link only published experiments. */
+      experimentDestinations: components["schemas"]["ExperimentDestination"][];
     };
     WorkshopNode: {
       id: string;
@@ -2820,6 +2822,13 @@ export interface components {
       title: string;
       question: string;
       input: components["schemas"]["IdempotencyInput"];
+    };
+    /** @description A relative learning route derived from one canonical catalog topic. Status and exact topic/path correspondence are checked together; no authored route or fallback is accepted. */
+    ExperimentDestination: {
+      topicId: string;
+      /** @enum {string} */
+      status: "published" | "draft";
+      path: string;
     };
   };
   responses: never;

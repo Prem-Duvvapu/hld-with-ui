@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "HLD with UI API",
-    "version": "1.14.0",
+    "version": "1.15.0",
     "description": "Versioned contract for the HLD learning application. Simulation results are illustrative modeled runs."
   },
   "servers": [
@@ -505,7 +505,7 @@
       "get": {
         "operationId": "getCaseStudy",
         "summary": "Read a draft or published design workshop by explicit ID",
-        "description": "Draft workshops are accessible by direct link, excluded from ordinary published discovery. This endpoint serves educational content; it creates no short links.",
+        "description": "Authored workshops are accessible by direct link. Draft workshops remain excluded from published discovery and may link implemented draft experiments. Destination status and paths are resolved by Java from the canonical catalog; this educational endpoint does not execute the designed system.",
         "parameters": [
           {
             "name": "id",
@@ -3753,13 +3753,23 @@
       "CaseStudyDetail": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["entry", "workshop"],
+        "required": ["entry", "workshop", "experimentDestinations"],
         "properties": {
           "entry": {
             "$ref": "#/components/schemas/CatalogEntry"
           },
           "workshop": {
             "$ref": "#/components/schemas/Workshop"
+          },
+          "experimentDestinations": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 200,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/ExperimentDestination"
+            },
+            "description": "One catalog-resolved destination per referenced experiment topic, in stable first-reference order. Draft workshops may link draft or published experiments; published workshops may link only published experiments."
           }
         }
       },
@@ -12850,6 +12860,36 @@
             "$ref": "#/components/schemas/IdempotencyInput"
           }
         }
+      },
+      "ExperimentDestination": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["topicId", "status", "path"],
+        "properties": {
+          "topicId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "not": {
+              "pattern": "\\s"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": ["published", "draft"]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 9,
+            "maxLength": 114,
+            "pattern": "^/(?:draft/)?topics/[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "not": {
+              "pattern": "\\s"
+            }
+          }
+        },
+        "description": "A relative learning route derived from one canonical catalog topic. Status and exact topic/path correspondence are checked together; no authored route or fallback is accepted."
       }
     }
   }

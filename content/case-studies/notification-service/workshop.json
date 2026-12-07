@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "notification-service",
+  "contentVersion": "1.0.0",
+  "introduction": "# Notification Service: Acceptance Is Not Delivery\n\nAn order update can be accepted locally while email is delayed or its provider outcome is unknown. Define what one notification means, who is eligible to receive it, and what evidence counts as success.\n\nStart with **Requirements**: attempt an explanation, compare it with the reference, then revise it. This first draft stage connects to separate working Java models; it does not execute a combined notification pipeline.",
+  "invariant": "Keep logical notification intents, send attempts and provider observations separate. A timeout does not establish that the provider did nothing.",
+  "stages": [
+    {
+      "id": "requirements",
+      "title": "Requirements",
+      "prompt": "Design transactional order notifications for email and push. For one order event and one recipient eligible for both channels, explain the two intended notifications, repeated intake, channel preferences and an email-provider timeout. Define acceptance versus delivery, one measurable objective with its observation point, non-goals and the uncertainty policy you must agree with the product team. State assumptions before choosing infrastructure.",
+      "reference": "### Start with one order update\n\nA shop emits event `order-42` for tenant `shop-a` and recipient `user-7`. The recipient allows email and push. The proposed design creates **two notification intents**, one per channel. Receiving the same source event again should find those same intents, not silently create two more. Each later send attempt has its own identity.\n\nThis is an authored design exercise. It does not send notifications, run a notification simulator or prove a storage guarantee.\n\n### Agree what each success means\n\n| Observation | What the proposed service may report | What it does not prove |\n| --- | --- | --- |\n| Intake accepts the update | The service accepted responsibility under its stated persistence contract | A worker or provider has processed it |\n| Work is pending | A channel intent is waiting for dispatch | Provider acceptance or delivery |\n| Provider acknowledges a send | The provider accepted it according to that API's contract; retain its reference | The recipient received or read it |\n| Provider evidence arrives | Record the event's source, time and documented meaning | A broader guarantee than that evidence supports |\n| Send times out | The provider outcome is unknown | That sending had no effect or can be repeated safely |\n\nA proposed `202 Accepted` response fits unfinished asynchronous processing; it is not a delivery receipt. For one concrete provider example, SES SendEmail queues a message for sending and returns a MessageId. Keep that contract separate from a recipient observation.\n\n### Choose a small product boundary\n\n- Support transactional order updates through email and push. Record preferences per tenant, recipient and channel; authenticate the caller and authorize tenant/recipient access in a real design. Namespacing alone is insufficient.\n- Check current channel eligibility before dispatch under an explicit preference policy. A later opt-out cannot recall a message already handed to a provider. Decide how to expose that race instead of promising immediate recall.\n- Keep logical intent identity separate from attempt identity. A candidate intent key is `(tenant, source event, recipient, channel)` with a defined payload-conflict and retention policy. Another recipient or channel is different work. A corrected business event needs a deliberately defined new identity.\n- Bound queue growth, retry duration and attempt counts. Isolate provider/channel failures and apply both provider-capacity limits and per-recipient fairness. Rate limiting and fairness are different requirements; neither creates provider capacity.\n- Provide a status view with separate pending, known provider evidence and unknown outcome. Preserve enough history to diagnose a repeated request without logging notification secrets.\n\nOut of scope for this first design: marketing campaigns, global ordering, scheduling, provider implementation, read receipts and a universal exactly-once delivery promise. No real authentication, queue, provider or storage service is added by this workshop.\n\n### Name objectives before components\n\nAsk how quickly intake must answer, how long a transactional update remains useful, how much backlog is acceptable and what retention is needed to recognize an old retry. State the population and observation point for each objective. Intake latency, time to provider acceptance and evidence of recipient delivery measure different things. Numbers, capacity estimates, API/data contracts and detailed flows belong to subsequent authored stages; they are not implemented in this foundation.\n\n### A failure you must be able to explain\n\nSuppose a provider accepts the email but its response is lost. A local retained result can prevent creating another local intent; it cannot atomically undo or inspect a write in an external provider. Before another send, inspect any provider-supported idempotency or status evidence. If neither exists, the product must choose how to handle possible duplication versus possible omission and expose the uncertainty. Blind retry and immediate failover can repeat delivery; dropping the job can omit it. A queue acknowledgment is a separate fact from this provider outcome.\n\n### Explain it simply\n\n**To a teammate:** “One order update becomes one intent for each eligible recipient and channel. We may try sending an intent more than once, so we retain the attempt and provider evidence separately. A timeout means we do not know the provider's outcome. We need a bounded retry and reconciliation policy before treating that call as safe to repeat.”\n\n**In an interview:** Clarify notification types and channels; distinguish acceptance from delivery; name the intent identity and preference policy; state measurable objectives; trace one uncertain send; then defend the duplicate-versus-omission tradeoff. Ask which correctness or timeliness requirement matters most before naming products.\n\n**Changed condition:** What if push stays healthy while email is unavailable? What if the user disables email while a job is waiting? State the changed constraint, the observation you would inspect and the policy you would change.\n\n### Sources and scope\n\n[RFC 9110 §15.3.3](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3) defines unfinished acceptance. [SES SendEmail](https://docs.aws.amazon.com/ses/latest/APIReference/API_SendEmail.html) is one provider-specific acceptance example. [SQS standard queue delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) illustrates possible repeat delivery. [AWS's idempotent API discussion](https://d1.awsstatic.com/builderslibrary/pdfs/making-retries-safe-with-idempotent-apis-malcolm-featonby.pdf) explains request identity and atomic local boundaries. The event, keys, channels, preference policy and objectives above are original workshop design choices, not a reproduction of those services.",
+      "rubric": [
+        {
+          "id": "meaning",
+          "prompt": "I separated intake acceptance, provider acceptance and recipient evidence; a timeout stays unknown."
+        },
+        {
+          "id": "identity",
+          "prompt": "I defined tenant/event/recipient/channel intent identity separately from attempts, including payload conflicts and retention."
+        },
+        {
+          "id": "preferences",
+          "prompt": "I stated eligibility, tenant authorization and the opt-out versus provider-handoff boundary."
+        },
+        {
+          "id": "limits",
+          "prompt": "I named bounded retries/backlog, provider isolation and recipient fairness without claiming extra capacity."
+        },
+        {
+          "id": "objectives",
+          "prompt": "I gave an objective with its population and observation point, plus explicit non-goals."
+        },
+        {
+          "id": "explain",
+          "prompt": "I explained the duplicate-versus-omission tradeoff in plain language and handled a changed condition."
+        }
+      ],
+      "experimentLinks": [
+        {
+          "topicId": "queues-delivery",
+          "label": "Trace delivery and a lost acknowledgment",
+          "instruction": "Run a lost-ACK scenario and compare broker acknowledgment with the effect ledger. A repeated delivery does not establish what an external provider did."
+        },
+        {
+          "topicId": "idempotency",
+          "label": "Compare local effects after a lost response",
+          "instruction": "Compare unprotected-response-loss with atomic-response-loss. Explain the original receipt and current-key boundary. This protects the model’s local ledger, not an external send."
+        },
+        {
+          "topicId": "timeouts-retries",
+          "label": "Separate caller timeout from accepted work",
+          "instruction": "Run late-work and inspect caller and server states independently. This retry model has no business-effect ledger or provider delivery guarantee."
+        },
+        {
+          "topicId": "distributed-rate-limiter",
+          "label": "Inspect enforcement scope and failure policy",
+          "instruction": "Compare shared and node-local counters and state the failure policy. Explain what is enforced; provider capacity and per-recipient fairness remain separate design choices."
+        }
+      ],
+      "sourceIds": [
+        "rfc-9110-http-semantics",
+        "aws-sqs-at-least-once",
+        "aws-ses-send-email",
+        "aws-safe-idempotent-apis"
+      ],
+      "walkthroughs": []
+    }
+  ]
+}

@@ -30,6 +30,38 @@ def free_port():
         return listener.getsockname()[1]
 
 
+class WorkshopDestinations(unittest.TestCase):
+    def setUp(self):
+        self.catalog = [{"id": "draft-model", "status": "draft"}, {"id": "published-model", "status": "published"}]
+        self.authored = {"stages": [{"experimentLinks": [{"topicId": "draft-model"}, {"topicId": "published-model"}]},
+                                    {"experimentLinks": [{"topicId": "draft-model"}]}]}
+        self.detail = {"experimentDestinations": [
+            {"topicId": "draft-model", "status": "draft", "path": "/draft/topics/draft-model"},
+            {"topicId": "published-model", "status": "published", "path": "/topics/published-model"}]}
+
+    def test_destinations_preserve_first_reference_order_and_check_actual_topic_apis(self):
+        with patch.object(smoke, "api", side_effect=[{"topic": self.catalog[0]}, {"topic": self.catalog[1]}]) as api:
+            smoke.verify_workshop_destinations("http://example.invalid", self.catalog, self.authored, self.detail)
+        self.assertEqual([call.args[1] for call in api.call_args_list],
+                         ["/api/v1/draft/topics/draft-model", "/api/v1/topics/published-model"])
+
+    def test_missing_extra_reordered_or_wrong_route_metadata_rejects_before_target_requests(self):
+        for rows in [None, [], list(reversed(self.detail["experimentDestinations"])),
+                     self.detail["experimentDestinations"] * 2,
+                     [{"topicId": "draft-model", "status": "draft", "path": "/topics/draft-model"}, self.detail["experimentDestinations"][1]]]:
+            with self.subTest(rows=rows), patch.object(smoke, "api") as api:
+                with self.assertRaisesRegex(RuntimeError, "Workshop destinations differ"):
+                    smoke.verify_workshop_destinations("http://example.invalid", self.catalog, self.authored,
+                                                       {} if rows is None else {"experimentDestinations": rows})
+                api.assert_not_called()
+
+    def test_mismatched_target_identity_or_status_rejects(self):
+        for topic in [{"id": "another", "status": "draft"}, {"id": "draft-model", "status": "published"}]:
+            with self.subTest(topic=topic), patch.object(smoke, "api", return_value={"topic": topic}):
+                with self.assertRaisesRegex(RuntimeError, "target is unavailable or mismatched"):
+                    smoke.verify_workshop_destinations("http://example.invalid", self.catalog, self.authored, self.detail)
+
+
 class PackagedRuntimeFailures(unittest.TestCase):
     def test_draft_data_access_executes_and_compares_the_full_canonical_baseline(self):
         fixture = ROOT / "contracts/examples"

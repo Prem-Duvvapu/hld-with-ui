@@ -55,9 +55,11 @@ final class WorkshopValidator {
             for (var link : stage.experimentLinks()) {
                 require(text(link.label(), 200) && text(link.instruction(), 2_000), "Experiment link text is invalid");
                 require(catalog.stream().anyMatch(topic -> topic.id().equals(link.topicId())
-                        && "topic".equals(topic.kind()) && "published".equals(topic.status())
+                        && "topic".equals(topic.kind())
+                        && ("published".equals(topic.status())
+                            || "draft".equals(entry.status()) && "draft".equals(topic.status()))
                         && (topic.capabilities().contains("simulation") || topic.capabilities().contains("estimator"))),
-                        "Experiment link must reference a published simulation or estimator topic");
+                        "Experiment link must reference an available simulation or estimator topic; published workshops require published targets");
             }
         }
     }

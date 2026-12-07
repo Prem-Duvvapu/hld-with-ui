@@ -374,8 +374,25 @@ export const api = {
   topics: () => request<CatalogEntry[]>("/api/v1/topics"),
   topic: (id: string) => request<TopicDetail>(`/api/v1/topics/${id}`),
   caseStudies: () => request<CatalogEntry[]>("/api/v1/case-studies"),
-  caseStudy: (id: string) =>
-    request<CaseStudyDetail>(`/api/v1/case-studies/${encodeURIComponent(id)}`),
+  caseStudy: async (id: string) => {
+    const assertCaseStudyDetail: typeof import("./workshopCompatibility").assertCaseStudyDetail =
+      (await import("./workshopCompatibility")).assertCaseStudyDetail;
+    return request<CaseStudyDetail>(
+      `/api/v1/case-studies/${encodeURIComponent(id)}`,
+      undefined,
+      (body) => {
+        try {
+          assertCaseStudyDetail(body, id);
+        } catch (error) {
+          throw new ApiClientError(
+            error instanceof Error
+              ? error.message
+              : "This workshop response is incompatible with this app.",
+          );
+        }
+      },
+    );
+  },
   descriptor: (id: string) =>
     request<SimulationDescriptor>(`/api/v1/simulations/${id}`),
   runRequestFlow: (input: RequestFlowInput) =>

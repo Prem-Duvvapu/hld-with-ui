@@ -14,6 +14,8 @@ export type DataAccessLimits = components["schemas"]["DataAccessLimits"];
 // schema to contracts/openapi.json before using a new API shape in the UI.
 export type CatalogEntry = components["schemas"]["CatalogEntry"];
 export type CaseStudyDetail = components["schemas"]["CaseStudyDetail"];
+export type ExperimentDestination =
+  components["schemas"]["ExperimentDestination"];
 export type Workshop = components["schemas"]["Workshop"];
 export type WorkshopStage = components["schemas"]["WorkshopStage"];
 export type Capability = CatalogEntry["capabilities"][number];

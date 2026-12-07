@@ -36,7 +36,15 @@ public class CatalogService {
             }
             Workshop workshop = readJson("content/" + expectedPath, new TypeReference<>() {});
             WorkshopValidator.validate(entry, workshop, topics);
-            loaded.put(entry.id(), new CaseStudyDetail(entry, workshop));
+            List<ExperimentDestination> destinations = workshop.stages().stream()
+                    .flatMap(stage -> stage.experimentLinks().stream())
+                    .map(Workshop.ExperimentLink::topicId)
+                    .distinct()
+                    .map(id -> topics.stream().filter(topic -> topic.id().equals(id)).findFirst()
+                            .orElseThrow(() -> new IllegalStateException("Workshop experiment is missing from catalog")))
+                    .map(ExperimentDestination::fromTopic)
+                    .toList();
+            loaded.put(entry.id(), new CaseStudyDetail(entry, workshop, destinations));
         }
         this.workshops = Map.copyOf(loaded);
     }

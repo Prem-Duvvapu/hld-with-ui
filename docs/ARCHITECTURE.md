@@ -388,3 +388,15 @@ Architecture and three manual Call sequences are independently labeled. Java tes
 all 27 manual states with the corresponding programs. Content 1.1.0 and HTTP 1.14.0 preserve
 model replay versions and prior activity identities. See [decision 0042](decisions/0042-idempotency-guided-prefixes.md).
 Human/hosted/prerequisite review and publication remain separate gates.
+
+
+## Catalog-derived workshop destinations
+
+HLD-20A adds required `experimentDestinations` to case detail, derived from canonical topic
+metadata once in first-reference order. Draft workshops may reference actual draft or
+published experiments; published workshops still require published targets. React uses
+validated delivered routes and labels drafts. A missing destination is unavailable rather
+than inferred. HTTP 1.15.0 preserves canonical Workshop schema 1 and existing content/answer
+identities. See [decision 0043](decisions/0043-catalog-derived-workshop-destinations.md) and
+[HLD-20A](work-items/HLD-20A.md) for actual verification. Notification is an authored workshop,
+not a new simulation or deployed notification system.

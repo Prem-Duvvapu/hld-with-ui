@@ -113,7 +113,7 @@ class SearchServiceTest {
         when(catalog.publishedTopics()).thenReturn(List.of());
         when(catalog.publishedCaseStudies()).thenReturn(List.of(entry));
         when(catalog.caseStudy(entry.id())).thenReturn(new CaseStudyDetail(entry, new Workshop(1, entry.id(), "1.0.0", "Intro", "Invariant", List.of(stage,
-                new Workshop.WorkshopStage("data", "Data decisions", "Choose a key", "Preserve ownership", List.of(), List.of(), List.of())))));
+                new Workshop.WorkshopStage("data", "Data decisions", "Choose a key", "Preserve ownership", List.of(), List.of(), List.of()))), List.of()));
         var hit = new SearchService(catalog).search("revoked", "Intermediate", "case-study").results().get(0);
         assertThat(hit.stageId()).isEqualTo("api");
         assertThat(hit.path()).isEqualTo("/case-studies/url-shortener?stage=api");

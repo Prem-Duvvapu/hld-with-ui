@@ -22,6 +22,7 @@ import "./validate-retries-contract.fixtures.mjs";
 import "./validate-idempotency-contract.fixtures.mjs";
 import "./validate-retry-http-contract.fixtures.mjs";
 import "./validate-idempotency-http-contract.fixtures.mjs";
+import "./validate-workshop-http-contract.fixtures.mjs";
 import "./validate-atomicity-http-contract.fixtures.mjs";
 import "./event-selector-capabilities.fixtures.mjs";
 
@@ -288,6 +289,37 @@ test("reject an unavailable experiment instead of advertising a dead link", () =
   }, /unavailable experiment url-shortener/);
 });
 
+test("draft workshops may reference implemented draft experiments", () => {
+  checkChange(
+    (_, workshop) => {
+      workshop.stages[0].experimentLinks[0].topicId = "queues-delivery";
+    },
+    /Validated/,
+    () => {},
+    () => {},
+    0,
+  );
+});
+test("published workshops still reject draft experiment links", () => {
+  rejectChange((catalog, workshop) => {
+    catalog.find((entry) => entry.id === "url-shortener").status = "published";
+    workshop.stages[0].experimentLinks[0].topicId = "queues-delivery";
+  }, /unavailable experiment queues-delivery/);
+});
+test("draft workshops reject planned experiment targets", () => {
+  rejectChange((catalog, workshop) => {
+    catalog.find((entry) => entry.id === "queues-delivery").status = "planned";
+    workshop.stages[0].experimentLinks[0].topicId = "queues-delivery";
+  }, /unavailable experiment queues-delivery/);
+});
+test("draft workshops reject theory-only destinations", () => {
+  rejectChange((catalog, workshop) => {
+    const target = catalog.find((entry) => entry.id === "request-flow");
+    target.capabilities = ["study", "practice"];
+    target.simulationIds = [];
+    workshop.stages[0].experimentLinks[0].topicId = "request-flow";
+  }, /unavailable experiment request-flow/);
+});
 test("reject duplicate stage IDs", () => {
   rejectChange((_, workshop) => {
     workshop.stages.push(structuredClone(workshop.stages[0]));

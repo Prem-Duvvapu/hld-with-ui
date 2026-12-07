@@ -338,7 +338,10 @@ function validateWorkshop(entry) {
       if (
         !related ||
         related.kind !== "topic" ||
-        related.status !== "published" ||
+        !(
+          related.status === "published" ||
+          (entry.status === "draft" && related.status === "draft")
+        ) ||
         !related.capabilities.some((capability) =>
           ["simulation", "estimator"].includes(capability),
         )

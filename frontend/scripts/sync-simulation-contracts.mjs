@@ -536,4 +536,32 @@ writeFileSync(
     $defs: Object.fromEntries(idempotencyDependencies),
   }).replaceAll("#/components/schemas/", "#/$defs/") + "\n",
 );
+// Only the case detail's reachable content schemas belong in its lazy runtime validator.
+const caseStudyDependencies = new Map();
+function collectCaseStudyDependencies(value) {
+  if (value === null || typeof value !== "object") return;
+  if (typeof value.$ref === "string") {
+    const prefix = "#/components/schemas/";
+    if (!value.$ref.startsWith(prefix))
+      throw new Error(`External case-study ref: ${value.$ref}`);
+    const name = value.$ref.slice(prefix.length);
+    if (!Object.hasOwn(openapi.components.schemas, name))
+      throw new Error(`Missing case-study dependency: ${name}`);
+    if (!caseStudyDependencies.has(name)) {
+      const schema = openapi.components.schemas[name];
+      caseStudyDependencies.set(name, schema);
+      collectCaseStudyDependencies(schema);
+    }
+  }
+  for (const child of Object.values(value)) collectCaseStudyDependencies(child);
+}
+collectCaseStudyDependencies(openapi.components.schemas.CaseStudyDetail);
+writeFileSync(
+  resolve(root, "frontend/src/api/schemas/case-study-detail.schema.json"),
+  JSON.stringify({
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    ...openapi.components.schemas.CaseStudyDetail,
+    $defs: Object.fromEntries(caseStudyDependencies),
+  }).replaceAll("#/components/schemas/", "#/$defs/") + "\n",
+);
 writeFileSync(apiPath, JSON.stringify(openapi, null, 2) + "\n");

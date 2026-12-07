@@ -1,0 +1,47 @@
+[
+  {
+    "id": "rfc-9110-http-semantics",
+    "title": "RFC 9110: HTTP Semantics",
+    "organization": "IETF",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3",
+    "sourceType": "standard",
+    "relevantSections": "15.3.3: 202 Accepted",
+    "supports": "202 describes acceptance for unfinished processing; the workshop chooses its own status vocabulary, objectives and product rules.",
+    "reviewedAt": "2026-12-07",
+    "accessStatus": "available"
+  },
+  {
+    "id": "aws-sqs-at-least-once",
+    "title": "Amazon SQS at-least-once delivery",
+    "organization": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html",
+    "sourceType": "documentation",
+    "relevantSections": "Standard queue duplicate delivery",
+    "supports": "A standard queue can deliver a copy again; consumers need an explicit duplicate-handling design. The Java delivery model is illustrative, not an SQS emulator.",
+    "reviewedAt": "2026-12-07",
+    "accessStatus": "available"
+  },
+  {
+    "id": "aws-ses-send-email",
+    "title": "Amazon SES SendEmail API",
+    "organization": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/ses/latest/APIReference/API_SendEmail.html",
+    "sourceType": "documentation",
+    "relevantSections": "Operation description and MessageId response element",
+    "supports": "This provider operation queues a message for sending and returns a message identifier; that response alone is not recipient delivery or a read receipt. No provider integration is implemented.",
+    "reviewedAt": "2026-12-07",
+    "accessStatus": "available"
+  },
+  {
+    "id": "aws-safe-idempotent-apis",
+    "title": "Making retries safe with idempotent APIs",
+    "author": "Malcolm Featonby",
+    "organization": "Amazon Web Services",
+    "url": "https://d1.awsstatic.com/builderslibrary/pdfs/making-retries-safe-with-idempotent-apis-malcolm-featonby.pdf",
+    "sourceType": "engineering-article",
+    "relevantSections": "Client request identifiers, atomic recording and mutation, semantically equivalent results",
+    "supports": "Caller intent and atomic token/mutation boundaries matter for retry safety. A local protected write does not establish an external notification provider guarantee.",
+    "reviewedAt": "2026-12-07",
+    "accessStatus": "available"
+  }
+]

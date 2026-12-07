@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["entry", "workshop", "experimentDestinations"],
+  "properties": {
+    "entry": { "$ref": "#/$defs/CatalogEntry" },
+    "workshop": { "$ref": "#/$defs/Workshop" },
+    "experimentDestinations": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 200,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ExperimentDestination" },
+      "description": "One catalog-resolved destination per referenced experiment topic, in stable first-reference order. Draft workshops may link draft or published experiments; published workshops may link only published experiments."
+    }
+  },
+  "$defs": {
+    "CatalogEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "summary",
+        "category",
+        "level",
+        "order",
+        "status",
+        "prerequisites",
+        "outcomes",
+        "capabilities",
+        "resourcesPath",
+        "simulationIds",
+        "estimatorIds",
+        "contentVersion",
+        "reviewedAt",
+        "sourceIds"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "type": "string", "enum": ["topic", "case-study"] },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "category": { "type": "string" },
+        "level": { "type": "string" },
+        "order": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "prerequisites": { "type": "array", "items": { "type": "string" } },
+        "outcomes": { "type": "array", "items": { "type": "string" } },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "study",
+              "simulation",
+              "estimator",
+              "case-study",
+              "practice",
+              "guided"
+            ]
+          }
+        },
+        "lessonPath": { "type": "string" },
+        "questionsPath": { "type": "string" },
+        "resourcesPath": { "type": "string" },
+        "checkpointsPath": {
+          "type": "string",
+          "description": "Present only with the guided capability."
+        },
+        "simulationIds": { "type": "array", "items": { "type": "string" } },
+        "estimatorIds": { "type": "array", "items": { "type": "string" } },
+        "contentVersion": { "type": "string" },
+        "reviewedAt": { "type": "string", "format": "date" },
+        "sourceIds": { "type": "array", "items": { "type": "string" } },
+        "workshopPath": {
+          "type": "string",
+          "description": "Present for authored case-study entries; absent for topics."
+        }
+      }
+    },
+    "Workshop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "contentVersion",
+        "introduction",
+        "invariant",
+        "stages"
+      ],
+      "properties": {
+        "schemaVersion": { "type": "integer", "const": 1 },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 100
+        },
+        "contentVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "maxLength": 32
+        },
+        "introduction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "invariant": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/WorkshopStage" }
+        }
+      }
+    },
+    "WorkshopStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "prompt",
+        "reference",
+        "rubric",
+        "experimentLinks",
+        "sourceIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 100
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "reference": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "rubric": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/RubricCriterion" }
+        },
+        "experimentLinks": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 10,
+          "items": { "$ref": "#/$defs/ExperimentLink" }
+        },
+        "sourceIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "maxLength": 100
+          },
+          "uniqueItems": true
+        },
+        "walkthroughs": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/WorkshopWalkthrough" }
+        }
+      }
+    },
+    "RubricCriterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "prompt"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 100
+        },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "ExperimentLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topicId", "label", "instruction"],
+      "properties": {
+        "topicId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 100
+        },
+        "label": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "instruction": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "WorkshopWalkthrough": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "summary", "nodes", "steps"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 100
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/WorkshopNode" }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/WorkshopStep" }
+        }
+      }
+    },
+    "WorkshopNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "detail"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 100
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "detail": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "WorkshopStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "from", "to", "detail"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 100
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "from": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 100
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 100
+        },
+        "detail": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "ExperimentDestination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topicId", "status", "path"],
+      "properties": {
+        "topicId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "not": { "pattern": "\\s" }
+        },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "path": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 114,
+          "pattern": "^/(?:draft/)?topics/[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "not": { "pattern": "\\s" }
+        }
+      },
+      "description": "A relative learning route derived from one canonical catalog topic. Status and exact topic/path correspondence are checked together; no authored route or fallback is accepted."
+    }
+  }
+}

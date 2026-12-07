@@ -11,6 +11,15 @@ Playground, Study and nine Practice questions at `/draft/topics/idempotency`. Ni
 scenarios and initial/post-step snapshots separate private work, ledger effects, retained
 key history, original receipts and caller observations. [HLD-19C](docs/work-items/HLD-19C.md) adds eight Java-targeted Guided checkpoints, inspectable Architecture and three manual Call sequences. Consult its work item for actual checks; human/hosted/prerequisite/publication gates remain pending. Four modules remain published. Physical durability, SQL isolation and external provider guarantees remain unmodeled. Follow [the idempotency handoff](docs/IDEMPOTENCY_IMPLEMENTATION_PLAN.md) for the bounded model and subsequent composition work.
 
+[HLD-20A](docs/work-items/HLD-20A.md) adds the first Notification Service Requirements stage
+at `/case-studies/notification-service`. Java derives draft/published experiment destinations
+from the catalog, and the shared workshop UI labels draft links. Existing URL-shortener
+content and answer identities remain unchanged. Four topics remain published; six draft
+topics and two draft workshops stay outside discovery. The remaining nine Notification
+design stages and human/hosted/prerequisite/publication review remain pending; consult its
+work item for actual checks and [the handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md) next.
+No notification provider, pipeline simulator, authentication or external-effect guarantee is added.
+
 The owner considers **lld-with-ui the best existing project**. Use it as the primary product reference: shared module shell, hands-on operations, guided simulation, architecture/sequence diagrams, and design details. Other sibling repositories are secondary references. Their repository-specific agent rules do not automatically govern this repository.
 
 ## Read before working

@@ -1,0 +1,63 @@
+# Notification Service implementation handoff
+
+## Outcome and boundary
+
+Complete a ten-stage design workshop that a learner can explain in a project review or
+interview. Use one transactional order update, email and push, per-recipient/channel intent,
+preferences, provider isolation and bounded retries. Keep acceptance, provider evidence,
+delivery evidence and unknown outcomes distinct. This is an authored workshop linked to
+separate Java experiments, not a combined notification simulator or deployed service.
+
+Canonical ID `notification-service`; prerequisites exactly `queues-delivery`, `idempotency`
+and `distributed-rate-limiter`. Retry is an optional experiment reference. Development uses
+implemented drafts; publication requires each prerequisite's independent release evidence.
+
+## Contribution sequence
+
+1. **HLD-20A — Requirements and working experiment links.** Add the first saved-answer stage
+   and catalog-derived destinations for draft/published experiments. Prove this second
+   consumer before extending content. See its work item for actual implementation/checks.
+2. **Estimates, API and Data.** Derive intent/attempt rates and backlog/storage with units and
+   sensitivity. Specify accepted intake versus status queries, bounded payloads, stable
+   identities, payload conflicts, retention and separate intent/attempt/provider-evidence
+   records. Test arithmetic and uniqueness assumptions with Java; do not claim a real DB.
+3. **Baseline and Flows.** Author inspectable topology and causal text walkthroughs for a
+   normal send, suppressed channel and lost provider response. Identify the local atomic
+   boundary, queue acknowledgment, provider handoff and outcome uncertainty. Verify every
+   numerical reference against an appropriate existing Java model without composing a
+   fictional cross-model execution.
+4. **Evolution and Failures.** Address bounded fan-out/backlog, provider isolation, quota
+   scope, recipient fairness, retry budgets/deadlines and dead-letter/reconciliation policy.
+   Include opt-out during waiting, duplicate delivery, replay beyond retention and provider
+   acceptance with a lost response. Explain when failover can repeat a send. Outbox/CDC or
+   durable delivery claims require their own prerequisite implementation or explicit limits.
+5. **Operations and Defense.** Define useful signals and observation windows, rollout and
+   recovery/reconciliation checks, privacy/tenant boundaries, alternatives and migration.
+   Include a concise interview pitch, deeper walkthrough, changed-condition prompts and
+   self-review rubric. Complete all ten named stages before claiming the technical case is
+   complete; Requirements alone is not the requested final coverage.
+6. **Release review.** Check newcomer teach-back, keyboard/screen reader, themes/mobile/zoom,
+   hosted artifact freshness, prerequisite publication and every case gate. Keep the case
+   draft until the actual evidence permits publication.
+
+Every contribution starts from updated main on a fresh branch, records actual verification,
+passes required CI and squash merges before the next contribution begins.
+
+## Frozen teaching choices for the first slice
+
+One event `order-42` for tenant `shop-a`, recipient `user-7`, with email and push eligible,
+describes two proposed channel intents. A repeated intake uses the same intent identities;
+send attempts remain separate. Candidate key `(tenant,event,recipient,channel)` needs an
+explicit payload and retention contract. Re-evaluate current channel eligibility before
+dispatch under the proposed policy; an already handed-off message cannot be recalled by
+changing a local preference. Treat an uncertain external outcome honestly. A local retained
+receipt is not evidence that a provider sent or did not send a notification.
+
+## Sources
+
+Primary sources reopened 2026-12-07: [HTTP 202 semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3),
+[SQS standard repeat delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html),
+[SES SendEmail](https://docs.aws.amazon.com/ses/latest/APIReference/API_SendEmail.html) and
+[AWS idempotent APIs](https://d1.awsstatic.com/builderslibrary/pdfs/making-retries-safe-with-idempotent-apis-malcolm-featonby.pdf).
+These support scoped technical claims; they do not mandate this workshop's product choices.
+All explanation text is original. No source code, book pages or provider assets are copied.
