@@ -5,8 +5,8 @@
     "organization": "IETF",
     "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3",
     "sourceType": "standard",
-    "relevantSections": "15.3.3: 202 Accepted",
-    "supports": "202 describes acceptance for unfinished processing; the workshop chooses its own status vocabulary, objectives and product rules.",
+    "relevantSections": "15.3.3: 202 Accepted; 15.5.10: 409 Conflict; 15.5.14: 413 Content Too Large",
+    "supports": "HTTP acceptance describes unfinished processing; conflict and content-size errors have distinct meanings. The workshop chooses its endpoint, exact status policy, limits, retention and product rules.",
     "reviewedAt": "2026-12-07",
     "accessStatus": "available"
   },
@@ -41,6 +41,40 @@
     "sourceType": "engineering-article",
     "relevantSections": "Client request identifiers, atomic recording and mutation, semantically equivalent results",
     "supports": "Caller intent and atomic token/mutation boundaries matter for retry safety. A local protected write does not establish an external notification provider guarantee.",
+    "reviewedAt": "2026-12-07",
+    "accessStatus": "available"
+  },
+  {
+    "id": "little-law",
+    "title": "A Proof for the Queuing Formula: L = λW",
+    "author": "John D. C. Little",
+    "organization": "INFORMS",
+    "url": "https://pubsonline.informs.org/doi/10.1287/opre.9.3.383",
+    "sourceType": "paper",
+    "relevantSections": "Public abstract: finite means and stationary-process conditions",
+    "supports": "A relationship between average number in the system, arrival rate, and mean total time, under the stated theorem conditions; it does not give a worker count or burst bound.",
+    "reviewedAt": "2026-12-07",
+    "accessStatus": "available"
+  },
+  {
+    "id": "aws-performance-efficiency",
+    "title": "PERF05-BP04 Load test your workload",
+    "organization": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf_process_culture_load_test.html",
+    "sourceType": "documentation",
+    "relevantSections": "Implementation guidance and steps",
+    "supports": "Testing the entire workload under realistic conditions, with defined objectives, monitored metrics, and expected and larger loads.",
+    "reviewedAt": "2026-12-07",
+    "accessStatus": "available"
+  },
+  {
+    "id": "postgresql-19-unique-constraints",
+    "title": "PostgreSQL 19: Unique and not-null constraints",
+    "organization": "PostgreSQL Global Development Group",
+    "url": "https://www.postgresql.org/docs/19/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS",
+    "sourceType": "documentation",
+    "relevantSections": "5.5.2 Not-Null Constraints and 5.5.3 Unique Constraints (PostgreSQL 19)",
+    "supports": "A unique constraint can cover a group of columns; explicit non-null key parts avoid the default null-distinct behavior. This is one illustrative expression of a business key, not an implemented PostgreSQL database or isolation guarantee.",
     "reviewedAt": "2026-12-07",
     "accessStatus": "available"
   }

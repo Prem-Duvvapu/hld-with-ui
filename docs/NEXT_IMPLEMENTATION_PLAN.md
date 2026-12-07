@@ -69,10 +69,12 @@ Physical durability, SQL isolation, external providers and publication remain se
 
 [HLD-20A](work-items/HLD-20A.md) starts the draft Notification Service workshop with one
 Requirements stage and Java-resolved experiment destinations. [The handoff](NOTIFICATION_IMPLEMENTATION_PLAN.md)
-retains the full ten-stage goal. Complete Estimates/API/Data next, then Baseline/Flows and
+retains the full ten-stage goal. [HLD-20B](work-items/HLD-20B.md) adds Estimates/API/Data,
+with a Java-checked intent-operation estimate, separate replay/uniqueness experiments and
+bounded proposed intake/data contracts. Next complete Baseline/Flows, then
 Evolution/Failures/Operations/Defense. Actual verification belongs in each work item/PR;
-human/hosted/prerequisite publication gates remain open. No actual provider or new simulator
-is introduced by the first workshop stage.
+human/hosted/prerequisite publication gates remain open. No actual notification endpoints,
+provider, physical database or combined pipeline simulator are introduced by these stages.
 
 ## 1. Objective and scope
 

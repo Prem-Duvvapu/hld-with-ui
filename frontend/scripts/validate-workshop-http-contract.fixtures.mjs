@@ -70,6 +70,21 @@ const details = [
         status: "published",
         path: "/topics/distributed-rate-limiter",
       },
+      {
+        topicId: "capacity-estimation",
+        status: "published",
+        path: "/topics/capacity-estimation",
+      },
+      {
+        topicId: "queues-tail-latency",
+        status: "draft",
+        path: "/draft/topics/queues-tail-latency",
+      },
+      {
+        topicId: "data-access-models",
+        status: "draft",
+        path: "/draft/topics/data-access-models",
+      },
     ],
   },
 ];

@@ -2,6 +2,7 @@ package com.hld.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -21,7 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** Real catalog/API evidence for one authored stage and its actual linked experiment routes. */
+/** Real catalog/API evidence for authored stages and their actual linked experiment routes. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class NotificationWorkshopApiTest {
@@ -35,14 +36,14 @@ class NotificationWorkshopApiTest {
         return mapper.readTree(response.getContentAsByteArray());
     }
 
-    @Test void deliversOnlyTheAuthoredRequirementsStageAndItsCurrentMetadata() throws Exception {
+    @Test void deliversFourAuthoredStagesAndTheirCurrentMetadataWithoutAdvertisingAPipeline() throws Exception {
         var body = read("/api/v1/case-studies/notification-service");
         assertThat(body.propertyNames()).containsExactlyInAnyOrder("entry", "workshop", "experimentDestinations");
         var detail = mapper.treeToValue(body, CaseStudyDetail.class);
         assertThat(detail.entry().id()).isEqualTo("notification-service");
         assertThat(detail.entry().kind()).isEqualTo("case-study");
         assertThat(detail.entry().status()).isEqualTo("draft");
-        assertThat(detail.entry().contentVersion()).isEqualTo("1.0.0");
+        assertThat(detail.entry().contentVersion()).isEqualTo("1.1.0");
         assertThat(detail.entry().capabilities()).containsExactly("case-study");
         assertThat(detail.entry().prerequisites()).containsExactly("queues-delivery", "idempotency", "distributed-rate-limiter");
         assertThat(detail.entry().simulationIds()).isEmpty();
@@ -50,7 +51,8 @@ class NotificationWorkshopApiTest {
         assertThat(detail.workshop().schemaVersion()).isEqualTo(1);
         assertThat(detail.workshop().id()).isEqualTo(detail.entry().id());
         assertThat(detail.workshop().contentVersion()).isEqualTo(detail.entry().contentVersion());
-        assertThat(detail.workshop().stages()).hasSize(1);
+        assertThat(detail.workshop().stages()).extracting(Workshop.WorkshopStage::id)
+                .containsExactly("requirements", "estimates", "api", "data");
         var stage = detail.workshop().stages().get(0);
         assertThat(stage.id()).isEqualTo("requirements");
         assertThat(stage.rubric()).extracting(criterion -> criterion.id())
@@ -59,15 +61,21 @@ class NotificationWorkshopApiTest {
                 Path.of("../content/case-studies/notification-service/workshop.json")), Workshop.class)));
     }
 
-    @Test void resolvesFourActualDestinationsInAuthoredOrderAndEachTargetApiIsAvailable() throws Exception {
+    @Test void resolvesSevenActualDestinationsInFirstReferenceOrderAndEachTargetApiIsAvailable() throws Exception {
         var body = read("/api/v1/case-studies/notification-service");
         var detail = mapper.treeToValue(body, CaseStudyDetail.class);
         assertThat(detail.experimentDestinations()).containsExactly(
                 new ExperimentDestination("queues-delivery", "draft", "/draft/topics/queues-delivery"),
                 new ExperimentDestination("idempotency", "draft", "/draft/topics/idempotency"),
                 new ExperimentDestination("timeouts-retries", "draft", "/draft/topics/timeouts-retries"),
-                new ExperimentDestination("distributed-rate-limiter", "published", "/topics/distributed-rate-limiter"));
+                new ExperimentDestination("distributed-rate-limiter", "published", "/topics/distributed-rate-limiter"),
+                new ExperimentDestination("capacity-estimation", "published", "/topics/capacity-estimation"),
+                new ExperimentDestination("queues-tail-latency", "draft", "/draft/topics/queues-tail-latency"),
+                new ExperimentDestination("data-access-models", "draft", "/draft/topics/data-access-models"));
         assertThat(detail.workshop().stages().get(0).experimentLinks()).extracting(link -> link.topicId())
+                .containsExactly("queues-delivery", "idempotency", "timeouts-retries", "distributed-rate-limiter");
+        assertThat(detail.workshop().stages().stream().flatMap(stage -> stage.experimentLinks().stream())
+                .map(Workshop.ExperimentLink::topicId).distinct().toList())
                 .containsExactlyElementsOf(detail.experimentDestinations().stream().map(ExperimentDestination::topicId).toList());
         for (int index = 0; index < detail.experimentDestinations().size(); index++) {
             var destination = detail.experimentDestinations().get(index);
@@ -77,10 +85,12 @@ class NotificationWorkshopApiTest {
             assertThat(topic.id()).isEqualTo(destination.topicId());
             assertThat(topic.status()).isEqualTo(destination.status());
             assertThat(topic.kind()).isEqualTo("topic");
-            assertThat(topic.capabilities()).contains("simulation");
+            assertThat(topic.capabilities()).containsAnyOf("simulation", "estimator");
         }
-        for (JsonNode link : body.at("/workshop/stages/0/experimentLinks")) {
-            assertThat(link.propertyNames()).containsExactlyInAnyOrder("topicId", "label", "instruction");
+        for (JsonNode stage : body.at("/workshop/stages")) {
+            for (JsonNode link : stage.path("experimentLinks")) {
+                assertThat(link.propertyNames()).containsExactlyInAnyOrder("topicId", "label", "instruction");
+            }
         }
     }
 
@@ -125,9 +135,15 @@ class NotificationWorkshopApiTest {
 
     @Test void authoredCaseDoesNotRegisterANotificationSimulationOrEstimator() throws Exception {
         for (String path : List.of("/api/v1/simulations/notification-service", "/api/v1/estimators/notification-service",
-                "/api/v1/case-studies/notification-service/extra")) {
+                "/api/v1/case-studies/notification-service/extra", "/design/v1/notification-events/example")) {
             mvc.perform(get(path)).andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.code").value("not_found"));
         }
+    }
+
+    @Test void illustrativeIntakeContractDoesNotExposeAnExecutableNotificationEndpoint() throws Exception {
+        mvc.perform(post("/design/v1/notification-events").contentType("application/json")
+                .content("{\"sourceEventId\":\"order-42\",\"recipientId\":\"user-7\",\"channels\":[\"email\",\"push\"]}"))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("not_found"));
     }
 }

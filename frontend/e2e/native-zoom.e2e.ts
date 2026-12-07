@@ -12,6 +12,17 @@ import {
   type Page,
   type Worker,
 } from "@playwright/test";
+import type { CaseStudyDetail } from "../src/api/types";
+
+const notificationWorkshop = JSON.parse(
+  readFileSync(
+    new URL(
+      "../../content/case-studies/notification-service/workshop.json",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+) as CaseStudyDetail["workshop"];
 
 const workshop = JSON.parse(
   readFileSync(
@@ -1165,10 +1176,10 @@ for (const theme of ["light", "dark"] as const) {
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test(`native 200% zoom keeps notification workshop reasoning and draft links usable in ${theme}`, async ({
+  test(`native 200% zoom keeps all four notification stages and related links usable in ${theme}`, async ({
     baseURL,
   }, info) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     const profile = await mkdtemp(join(tmpdir(), "hld-notification-zoom-"));
     const extension = resolve(
       dirname(fileURLToPath(import.meta.url)),
@@ -1191,6 +1202,10 @@ for (const theme of ["light", "dark"] as const) {
         context.serviceWorkers()[0] ??
         (await context.waitForEvent("serviceworker"));
       const page = await context.newPage();
+      const posts: string[] = [];
+      page.on("request", (request) => {
+        if (request.method() === "POST") posts.push(request.url());
+      });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
       await page.addInitScript(() =>
         localStorage.removeItem("hld-practice-v1"),
@@ -1216,52 +1231,95 @@ for (const theme of ["light", "dark"] as const) {
         await expect
           .poll(() => page.evaluate(() => devicePixelRatio))
           .toBe(dpr * 2);
-        await page
-          .getByRole("textbox", { name: "Your original answer", exact: true })
-          .fill(
-            "An accepted notification can still have an unknown provider outcome.",
-          );
-        const reveal = page.getByRole("button", {
-          name: "Reveal reference answer",
-          exact: true,
-        });
-        await reveal.focus();
-        await page.keyboard.press("Enter");
-        await expect(
-          page.getByRole("region", {
+        for (const stage of notificationWorkshop.stages) {
+          const choose = page
+            .getByRole("navigation", { name: "Workshop stages", exact: true })
+            .getByRole("button", { name: new RegExp(stage.title) });
+          await choose.focus();
+          await page.keyboard.press("Enter");
+          await expect(
+            page.getByRole("heading", {
+              level: 2,
+              name: stage.title,
+              exact: true,
+            }),
+          ).toBeFocused();
+          await page
+            .getByRole("textbox", { name: "Your original answer", exact: true })
+            .fill(
+              `Explain ${stage.id} with explicit assumptions and evidence.`,
+            );
+          await page
+            .getByRole("button", {
+              name: "Reveal reference answer",
+              exact: true,
+            })
+            .focus();
+          await page.keyboard.press("Enter");
+          const reference = page.getByRole("region", {
             name: "2. Compare with the reference",
             exact: true,
-          }),
-        ).toBeFocused();
-        await expect(page.getByRole("table")).toBeVisible();
-        await expect
-          .poll(() =>
-            page.evaluate(
-              () => document.documentElement.scrollWidth <= innerWidth + 1,
-            ),
-          )
-          .toBe(true);
-        const link = page
-          .getByRole("complementary", {
-            name: "Related experiments",
-            exact: true,
-          })
-          .locator('a[href="/draft/topics/idempotency"]');
-        await expect(link).toContainText("Draft");
-        await link.focus();
-        await expect(link).toBeFocused();
-        observations.push({
-          theme,
-          physicalWidth: pixels,
-          zoom: 2,
-          cssWidth: await page.evaluate(() => innerWidth),
-          dpr: await page.evaluate(() => devicePixelRatio),
-        });
-        await info.attach(`notification-native-${pixels}-${theme}`, {
-          body: await page.screenshot(),
-          contentType: "image/png",
-        });
+          });
+          await expect(reference).toBeFocused();
+          await expect(reference.getByRole("table").first()).toBeVisible();
+          const table = reference
+            .getByRole("region", {
+              name: "Scrollable workshop reference table",
+              exact: true,
+            })
+            .first();
+          await table.focus();
+          await expect(table).toBeFocused();
+          if (pixels === 640) {
+            await page.keyboard.press("ArrowRight");
+            await expect
+              .poll(() => table.evaluate((element) => element.scrollLeft))
+              .toBeGreaterThan(0);
+            await table.evaluate((element) => {
+              element.scrollLeft = 0;
+            });
+          }
+          if (stage.id === "api") {
+            const blocks = reference.locator("pre");
+            expect(await blocks.count()).toBeGreaterThan(0);
+            for (const block of await blocks.all())
+              expect(
+                await block.evaluate(
+                  (element) => element.scrollWidth <= element.clientWidth + 1,
+                ),
+              ).toBe(true);
+          }
+          await expect
+            .poll(() =>
+              page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth + 1,
+              ),
+            )
+            .toBe(true);
+          const link = page
+            .getByRole("complementary", {
+              name: "Related experiments",
+              exact: true,
+            })
+            .getByRole("link")
+            .first();
+          await link.focus();
+          await expect(link).toBeFocused();
+          observations.push({
+            stage: stage.id,
+            theme,
+            physicalWidth: pixels,
+            zoom: 2,
+            cssWidth: await page.evaluate(() => innerWidth),
+            dpr: await page.evaluate(() => devicePixelRatio),
+          });
+          await info.attach(
+            `notification-${stage.id}-native-${pixels}-${theme}`,
+            { body: await page.screenshot(), contentType: "image/png" },
+          );
+        }
       }
+      expect(posts).toHaveLength(0);
       await info.attach("notification-native-observations", {
         body: JSON.stringify(observations, null, 2),
         contentType: "application/json",

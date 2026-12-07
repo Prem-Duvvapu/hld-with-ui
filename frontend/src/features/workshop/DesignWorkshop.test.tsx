@@ -421,3 +421,140 @@ it("keeps identical Requirements activity IDs separate for two workshops", () =>
       .sort(),
   ).toEqual(["notification-service", "url-shortener"]);
 });
+
+it("keeps four notification stages independently editable and preserves reviewed answers when navigating back", () => {
+  const content = notificationDetail.workshop;
+  expect(content.stages.map((stage) => stage.id)).toEqual([
+    "requirements",
+    "estimates",
+    "api",
+    "data",
+  ]);
+  view(
+    "/case-studies/notification-service?stage=requirements",
+    content,
+    notificationDetail.experimentDestinations,
+  );
+  expect(
+    screen.getByRole("region", { name: "Draft workshop" }),
+  ).toHaveTextContent("4 authored stages");
+  const navigation = screen.getByRole("navigation", {
+    name: "Workshop stages",
+  });
+  for (const stage of content.stages) {
+    fireEvent.click(
+      within(navigation).getByRole("button", { name: new RegExp(stage.title) }),
+    );
+    expect(
+      screen.getByRole("heading", { name: stage.title, level: 2 }),
+    ).toHaveFocus();
+    expect(
+      screen.getByRole("textbox", { name: "Your original answer" }),
+    ).toHaveValue("");
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Your original answer" }),
+      {
+        target: { value: `Original ${stage.id}: explain the boundary.` },
+      },
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Reveal reference answer" }),
+    );
+    fireEvent.click(
+      screen.getAllByRole("radio", { name: "Covered in my answer" })[0]!,
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Your revised answer" }),
+      {
+        target: { value: `Revision ${stage.id}: state a changed condition.` },
+      },
+    );
+  }
+  expect(screen.getByRole("button", { name: "Next stage" })).toBeDisabled();
+  for (const stage of content.stages) {
+    fireEvent.click(
+      within(navigation).getByRole("button", { name: new RegExp(stage.title) }),
+    );
+    expect(
+      screen.getByRole("textbox", { name: "Your original answer" }),
+    ).toHaveValue(`Original ${stage.id}: explain the boundary.`);
+    expect(
+      screen.getByRole("textbox", { name: "Your revised answer" }),
+    ).toHaveValue(`Revision ${stage.id}: state a changed condition.`);
+    expect(
+      screen.getAllByRole("radio", { name: "Covered in my answer" })[0],
+    ).toBeChecked();
+  }
+  expect(store.getSnapshot().answers).toHaveLength(12);
+  expect(
+    new Set(store.getSnapshot().answers.map((answer) => answer.activityId))
+      .size,
+  ).toBe(12);
+});
+
+it("preserves foundation notification reasoning while requiring current reference and self-check review", () => {
+  const content = notificationDetail.workshop;
+  expect(content.contentVersion).toBe("1.1.0");
+  const record = (
+    activityId: string,
+    answer: PracticeAnswer["answer"],
+  ): PracticeAnswer => ({
+    topicId: "notification-service",
+    activityId,
+    contentVersion: "1.0.0",
+    updatedAt: "2026-12-07T00:00:00.000Z",
+    answer,
+    referenceViewed: true,
+  });
+  const previous = [
+    record("requirements-attempt", {
+      kind: "text",
+      text: "Keep intent identity separate from send attempts.",
+    }),
+    record("requirements-revision", {
+      kind: "text",
+      text: "A provider timeout remains unknown.",
+    }),
+    ...content.stages[0]!.rubric.map((criterion) =>
+      record(`requirements-check-${criterion.id}`, {
+        kind: "choice",
+        optionId: "yes",
+      }),
+    ),
+  ];
+  raw = serializeAnswers(previous);
+  store = makeStore();
+  view(
+    "/case-studies/notification-service?stage=requirements",
+    content,
+    notificationDetail.experimentDestinations,
+  );
+  expect(
+    screen.getByRole("textbox", { name: "Your original answer" }),
+  ).toHaveValue("Keep intent identity separate from send attempts.");
+  expect(screen.getByRole("note")).toHaveTextContent("older lesson");
+  expect(
+    screen.queryByRole("textbox", { name: "Your revised answer" }),
+  ).not.toBeInTheDocument();
+  expect(store.getSnapshot().answers).toEqual(previous);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Review the current reference" }),
+  );
+  expect(
+    screen.getByRole("textbox", { name: "Your revised answer" }),
+  ).toHaveValue("A provider timeout remains unknown.");
+  for (const radio of screen.getAllByRole("radio"))
+    expect(radio).not.toBeChecked();
+  expect(
+    store
+      .getSnapshot()
+      .answers.filter((answer) =>
+        answer.activityId.startsWith("requirements-check-"),
+      ),
+  ).toEqual(previous.slice(2));
+  fireEvent.click(screen.getByRole("button", { name: "Next stage" }));
+  expect(
+    screen.getByRole("textbox", { name: "Your original answer" }),
+  ).toHaveValue("");
+  expect(screen.queryByRole("note")).not.toBeInTheDocument();
+});

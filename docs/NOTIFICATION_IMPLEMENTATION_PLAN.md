@@ -17,10 +17,12 @@ implemented drafts; publication requires each prerequisite's independent release
 1. **HLD-20A — Requirements and working experiment links.** Add the first saved-answer stage
    and catalog-derived destinations for draft/published experiments. Prove this second
    consumer before extending content. See its work item for actual implementation/checks.
-2. **Estimates, API and Data.** Derive intent/attempt rates and backlog/storage with units and
+2. **HLD-20B — Estimates, API and Data.** Derive intent/attempt rates and backlog/storage with units and
    sensitivity. Specify accepted intake versus status queries, bounded payloads, stable
    identities, payload conflicts, retention and separate intent/attempt/provider-evidence
-   records. Test arithmetic and uniqueness assumptions with Java; do not claim a real DB.
+   records. [HLD-20B](work-items/HLD-20B.md) records the authored stages and actual independent
+   Java/content/UI checks. Do not claim a real DB or compose these separate experiments into
+   one notification execution.
 3. **Baseline and Flows.** Author inspectable topology and causal text walkthroughs for a
    normal send, suppressed channel and lost provider response. Identify the local atomic
    boundary, queue acknowledgment, provider handoff and outcome uncertainty. Verify every
@@ -61,3 +63,27 @@ Primary sources reopened 2026-12-07: [HTTP 202 semantics](https://www.rfc-editor
 [AWS idempotent APIs](https://d1.awsstatic.com/builderslibrary/pdfs/making-retries-safe-with-idempotent-apis-malcolm-featonby.pdf).
 These support scoped technical claims; they do not mandate this workshop's product choices.
 All explanation text is original. No source code, book pages or provider assets are copied.
+
+## Intake and data choices carried into subsequent stages
+
+The HLD-20B illustrative API uses `/design/v1/notification-events`; these paths do not exist
+in the learning app. One request names one source event/recipient and at most two channels.
+The tenant is authorized context. A stable tenant-scoped key identifies the original receipt;
+a structured tenant/source-event/recipient/channel key defines separate business protection.
+Any retained overlap rejects a fresh-key request as a whole. Proposed atomic local acceptance
+must cover receipt, protection and intent records together; queue publication and external
+provider calls remain separate boundaries with crash/uncertainty gaps.
+
+Seven days from first acceptance protects receipt replay and business intent identity in
+this proposed contract; replay does not extend it and equality ends protection. Operational
+intent/attempt/evidence history has an independent lifecycle: expiry must not erase unknown
+or pending work. After protection expires, repeated business work is possible. Reconciliation
+and provider-supported evidence matter before replay or failover; local idempotency never
+establishes what an external provider did.
+
+Estimates distinguish one million daily source events, two million intended channel sends
+and an assumed mean 2.5 million attempts, with explicit peak and retry-envelope assumptions.
+Calculator requests are mapped to intent operations only, not intake HTTP calls. The raw
+14 GB / three-copy 42 GB example budgets one 1 kB intent row for seven days; other records,
+indexes, logs, unresolved holds and cleanup delay are excluded. Preserve these population
+and unit boundaries when extending architecture, flows and operational objectives.
