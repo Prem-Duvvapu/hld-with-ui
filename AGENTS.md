@@ -30,6 +30,15 @@ pipeline simulator, authentication, physical database or external-effect guarant
 
 The owner considers **lld-with-ui the best existing project**. Use it as the primary product reference: shared module shell, hands-on operations, guided simulation, architecture/sequence diagrams, and design details. Other sibling repositories are secondary references. Their repository-specific agent rules do not automatically govern this repository.
 
+The owner selects **Alex Xu's System Design Interview, Volumes 1 and 2** as the primary
+content references (Volume 2 is coauthored with Sahn Lam). Start with the relevant book
+chapter for coverage, a simple baseline, bottlenecks and design tradeoffs; make the result
+understandable and explainable in the UI. Use official documentation and original papers
+to check precise mechanisms and current product guarantees. Record which sections were
+actually consulted; a contents page is coverage evidence, not a completed chapter review.
+Write original explanations, examples and diagrams. See [the source register](docs/RESOURCES.md).
+
+
 ## Read before working
 
 1. Read `README.md`, `docs/PROJECT_PLAN.md`, and the current phase in `docs/ROADMAP.md`.

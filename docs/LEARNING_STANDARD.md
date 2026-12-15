@@ -2,6 +2,14 @@
 
 Status: learning design standard for every module. Make a hard idea easy to grasp without hiding the assumptions that make the explanation true. A learner should leave able to explain it to a teammate and answer an interview follow-up in their own words.
 
+Use **Alex Xu's System Design Interview, Volumes 1 and 2** as the primary content
+references, following the owner's preference. Match the relevant chapter's breadth and
+reasoning depth with an original small example: simple baseline, visible bottleneck,
+justified change, tradeoff and failure follow-up. Preserve the shared attempt/reveal/revise
+interaction from LLD with UI. Record actual source consultation in the work item and
+[the source register](RESOURCES.md); check precise technical guarantees against primary
+papers or official documentation and reconcile modeled numbers with Java.
+
 ## The learning ladder
 
 Each module follows six short stages:

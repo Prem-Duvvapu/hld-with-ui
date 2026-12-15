@@ -33,18 +33,43 @@ Recommendations here come from source inspection. Published counts in those READ
 
 Use the collection to discover material, then verify the underlying resource. Availability and quality vary by link. Its repository license does not grant permission to reproduce every linked article, book, diagram, or video. Keep core lessons self-contained and cite the specific source used.
 
-## Additional interview coverage reference
+## Primary content references: Alex Xu's books
 
-On 2026-11-19 the owner supplied [Alex Xu, System Design Interview: An Insider’s Guide](https://github.com/aasthas2022/SDE-Interview-and-Prep-Roadmap/blob/main/System%20Design/Resources/System%20Design%20Interview%20by%20Alex%20Xu.pdf).
-The front matter and contents were inspected to compare interview coverage. Its rate limiter,
-URL shortener, notification, news feed and chat chapters overlap the requested case studies.
-Estimation and interview structure are useful editorial cross-checks. Booking and the exact
-Java experiments still follow this project's own curriculum and acceptance criteria.
+Owner preference, recorded 2026-12-15: **System Design Interview — An Insider's Guide,
+Volumes 1 and 2** are the main teaching references. Volume 1 is by Alex Xu; Volume 2 is
+by Alex Xu and Sahn Lam. Use the relevant chapter to guide depth, interview structure,
+a simple starting design, bottleneck analysis and justified evolution. LLD with UI remains
+the primary product/interaction reference.
 
-Use this as optional reading and a coverage reference. Keep all lessons understandable without
-it. Technical behavior requires the relevant primary sources and executed model evidence.
-No book PDF, chapter, diagram, code or exercise is copied into this repository; availability
-of a third-party mirror does not establish redistribution permission.
+The [author's volume comparison and chapter map](https://blog.bytebytego.com/p/system-design-interview-books-volume)
+and [official companion reference list](https://github.com/alex-xu-system/bytebytego/blob/main/system_design_links.md)
+were opened on 2026-12-15. The owner supplied a
+[Volume 1 reading copy](https://github.com/aasthas2022/SDE-Interview-and-Prep-Roadmap/blob/main/System%20Design/Resources/System%20Design%20Interview%20by%20Alex%20Xu.pdf).
+Earlier front-matter review established coverage only. HLD-20D records the actual
+notification-chapter reading and its adaptation. Volume 2's full chapter text has not yet
+been reviewed in this environment; its public chapter map supports the coverage plan below.
+Record a real section review before attributing detailed behavior to an unread chapter.
+
+| Requested learning area | Main book coverage | Project adaptation |
+| --- | --- | --- |
+| URL shortening | Volume 1, chapters 2, 3 and 8 | Staged design decisions linked to actual capacity/cache experiments |
+| Queues, retries and idempotency | Volume 1, chapter 10; Volume 2, chapter 4 | Separate bounded Java histories for waiting, delivery, retries and local effects |
+| Distributed rate limiting | Volume 1, chapter 4 | Editable scope, algorithm and counter-failure comparisons; full workshop follows prerequisites |
+| Notifications | Volume 1, chapter 10; Volume 2, chapter 8 for later email depth | Channel separation, preferences, retry decisions, uncertainty and operational reasoning |
+| Chat | Volume 1, chapter 12 | Ordering, reconnect, offline work, acknowledgments and presence after prerequisites |
+| News feed | Volume 1, chapter 11 | Fan-out choices, skew, freshness and privacy after prerequisites |
+| Booking | Volume 2, chapter 7 | Inventory truth, concurrent holds and expiry after transaction/lease prerequisites |
+
+For each contribution: consult the relevant available chapter; state the problem and scope;
+start with the simplest viable design; expose a concrete pressure; explain an evolution and
+its cost; add a failure follow-up and a short interview explanation. Project-specific
+boundaries, illustrative policies and Java evidence must remain explicit. A book's example
+does not establish a particular provider guarantee or a production capacity measurement.
+Official documentation and original papers support those narrower checks.
+
+All explanations, example values, exercises and diagrams are original adaptations. Keep
+lessons self-contained and cite consulted sources. No book PDF, chapter transcription,
+diagram or exercise is redistributed in the repository.
 
 ## Technical reference register
 

@@ -9,6 +9,11 @@ Learn high-level system design by reading, experimenting, diagnosing failures, a
 
 The idea is simple: **see a system work, change one condition, explain what happened, then choose a design.** Each module will help you answer both “How does this work?” and “How would I explain it to my team or in an interview?”
 
+**Content references:** Alex Xu's *System Design Interview*, Volumes 1 and 2, guide the
+coverage and design reasoning. LLD with UI guides the learning experience. Lessons and
+diagrams are original, with precise behavior checked against primary sources and Java
+experiments; see [the source register](docs/RESOURCES.md).
+
 **Status: four published modules, six draft topics and two draft workshops.** The application includes a React/TypeScript learning shell, a Java/Spring Boot API, Request Flow & Load Balancing, Capacity Estimation, a deterministic Distributed Rate Limiter module, and a deterministic Cache-Aside module. A draft URL-shortener workshop offers ten authored stages from Requirements through Defense by direct link; publication checks and later roadmap modules remain pending.
 
 A draft **Queues & Tail Latency** module is available at
