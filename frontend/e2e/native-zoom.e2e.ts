@@ -1181,7 +1181,7 @@ for (const theme of ["light", "dark"] as const) {
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test(`native 200% zoom keeps all six notification stages and related links usable in ${theme}`, async ({
+  test(`native 200% zoom keeps all eight notification stages and related links usable in ${theme}`, async ({
     baseURL,
   }, info) => {
     test.setTimeout(120_000);

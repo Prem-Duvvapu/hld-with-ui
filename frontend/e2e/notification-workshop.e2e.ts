@@ -125,7 +125,7 @@ test("notification Java detail reconciles canonical content and draft destinatio
   const detail = (await response.json()) as CaseStudyDetail;
   expect(valid(detail), JSON.stringify(valid.errors)).toBe(true);
   expect(detail.workshop).toEqual(content);
-  expect(detail.workshop.contentVersion).toBe("1.2.0");
+  expect(detail.workshop.contentVersion).toBe("1.3.0");
   expect(detail.entry.contentVersion).toBe(detail.workshop.contentVersion);
   expect(detail.workshop.stages.map((stage) => stage.id)).toEqual([
     "requirements",
@@ -134,6 +134,8 @@ test("notification Java detail reconciles canonical content and draft destinatio
     "data",
     "baseline",
     "flows",
+    "evolution",
+    "failures",
   ]);
   expect(
     detail.workshop.stages[0]!.rubric.map((criterion) => criterion.id),
@@ -209,7 +211,7 @@ test("notification Java detail reconciles canonical content and draft destinatio
   await page.goto(route);
   await expect(
     page.getByRole("region", { name: "Draft workshop", exact: true }),
-  ).toContainText("6 authored stages");
+  ).toContainText("8 authored stages");
   await expect(
     page.getByRole("button", { name: "Next stage", exact: true }),
   ).toBeEnabled();
@@ -274,7 +276,7 @@ test("notification related links open all seven actual renderers and history ret
   expect(posts).toHaveLength(0);
 });
 
-test("all six notification stages preserve independent reasoning and self-checks through backup, reset, import and Home resume", async ({
+test("all eight notification stages preserve independent reasoning and self-checks through backup, reset, import and Home resume", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -327,10 +329,10 @@ test("all six notification stages preserve independent reasoning and self-checks
   }
   await page.reload();
   await expect(original(page)).toHaveValue(
-    "Original flows: name the boundary and assumptions.",
+    "Original failures: name the boundary and assumptions.",
   );
   await expect(revision(page)).toHaveValue(
-    "Revision flows: explain the failure and one alternative.",
+    "Revision failures: explain the failure and one alternative.",
   );
   const pending = page.waitForEvent("download");
   await page
@@ -394,10 +396,10 @@ test("all six notification stages preserve independent reasoning and self-checks
     .getByRole("link", { name: "Continue saved work", exact: true })
     .click();
   await expect(page).toHaveURL(
-    /\/case-studies\/notification-service\?stage=flows$/,
+    /\/case-studies\/notification-service\?stage=failures$/,
   );
   await expect(original(page)).toHaveValue(
-    "Original flows: name the boundary and assumptions.",
+    "Original failures: name the boundary and assumptions.",
   );
   await page.goto("/case-studies/url-shortener?stage=requirements");
   await expect(original(page)).toHaveValue(/ownership and expiry/);
@@ -458,7 +460,29 @@ test("notification stage deep links and keyboard history retain distinct drafts 
   await expect(original(page)).toHaveValue(/provider call on hold/);
   await page.reload();
   await expect(original(page)).toHaveValue(/provider call on hold/);
-  await page.goto(`${route}?stage=evolution`);
+  await chooseStage(
+    page,
+    content.stages.find((stage) => stage.id === "evolution")!,
+  );
+  await original(page).fill(
+    "Separate channel resources, quota scope and recipient turns.",
+  );
+  await chooseStage(
+    page,
+    content.stages.find((stage) => stage.id === "failures")!,
+  );
+  await original(page).fill(
+    "A documented no-effect result differs from an unknown send.",
+  );
+  await page.goBack();
+  await expect(page).toHaveURL(/stage=evolution$/);
+  await expect(original(page)).toHaveValue(/recipient turns/);
+  await page.goForward();
+  await expect(page).toHaveURL(/stage=failures$/);
+  await expect(original(page)).toHaveValue(/unknown send/);
+  await page.reload();
+  await expect(original(page)).toHaveValue(/unknown send/);
+  await page.goto(`${route}?stage=operations`);
   await expect(
     page
       .getByRole("status")
@@ -557,190 +581,228 @@ test("notification 1.0.0 requirements reasoning survives while earlier reference
   expect(posts).toHaveLength(0);
 });
 
-test("notification 1.1.0 notes stay on their four stable stages while current walkthrough material requires fresh review", async ({
-  page,
-}) => {
-  test.setTimeout(60_000);
-  const posts = observe(page);
-  const legacy = [
-    {
-      id: "requirements",
-      checks: [
-        "meaning",
-        "identity",
-        "preferences",
-        "limits",
-        "objectives",
-        "explain",
-      ],
-    },
-    {
-      id: "estimates",
-      checks: [
-        "populations",
-        "calculator",
-        "storage",
-        "boundary",
-        "recovery",
-        "explain",
-      ],
-    },
-    {
-      id: "api",
-      checks: [
-        "acceptance",
-        "identity",
-        "conflicts",
-        "validation",
-        "retention",
-        "explain",
-      ],
-    },
-    {
-      id: "data",
-      checks: [
-        "records",
-        "uniqueness",
-        "access",
-        "atomicity",
-        "retention",
-        "explain",
-      ],
-    },
-  ];
-  const record = (
-    activityId: string,
-    answer:
-      { kind: "text"; text: string } | { kind: "choice"; optionId: "yes" },
-  ) => ({
-    topicId: "notification-service",
-    activityId,
-    contentVersion: "1.1.0",
-    updatedAt: "2026-12-07T00:00:00.000Z",
-    referenceViewed: true,
-    answer,
-  });
-  const answers = legacy.flatMap((stage) => [
-    record(`${stage.id}-attempt`, {
-      kind: "text",
-      text: `Earlier ${stage.id}: keep my original reasoning.`,
-    }),
-    record(`${stage.id}-revision`, {
-      kind: "text",
-      text: `Earlier ${stage.id}: keep my revised reasoning.`,
-    }),
-    ...stage.checks.map((id) =>
-      record(`${stage.id}-check-${id}`, { kind: "choice", optionId: "yes" }),
-    ),
-  ]);
-  const seed = JSON.stringify({
-    app: "hld-with-ui",
-    schemaVersion: 1,
-    answers,
-  });
-  await page.addInitScript(
-    ({ storageKey, seed }) => {
-      if (localStorage.getItem(storageKey) === null)
-        localStorage.setItem(storageKey, seed);
-    },
-    { storageKey, seed },
-  );
-  await page.goto(`${route}?stage=requirements`);
-  for (const previous of legacy) {
-    const stage = content.stages.find(
-      (candidate) => candidate.id === previous.id,
-    )!;
-    expect(stage.rubric.map((criterion) => criterion.id)).toEqual(
-      previous.checks,
-    );
-    await chooseStage(page, stage);
-    await expect(original(page)).toHaveValue(
-      `Earlier ${stage.id}: keep my original reasoning.`,
-    );
-    await expect(page.getByRole("note")).toContainText("older lesson");
-    await expect(revision(page)).toHaveCount(0);
-  }
-  expect(
-    await page.evaluate((key) => localStorage.getItem(key), storageKey),
-  ).toBe(seed);
-  for (const previous of legacy) {
-    const stage = content.stages.find(
-      (candidate) => candidate.id === previous.id,
-    )!;
-    await chooseStage(page, stage);
-    await page
-      .getByRole("button", {
-        name: "Review the current reference",
-        exact: true,
-      })
-      .focus();
-    await page.keyboard.press("Enter");
-    await expect(revision(page)).toHaveValue(
-      `Earlier ${stage.id}: keep my revised reasoning.`,
-    );
-    for (const criterion of stage.rubric)
-      await expect(
-        page
-          .getByRole("group", { name: criterion.prompt, exact: true })
-          .getByRole("radio", { name: "Covered in my answer", exact: true }),
-      ).not.toBeChecked();
-  }
-  for (const id of ["baseline", "flows"]) {
-    await chooseStage(
-      page,
-      content.stages.find((stage) => stage.id === id)!,
-    );
-    await expect(original(page)).toHaveValue("");
-    await expect(
-      page.getByRole("button", {
-        name: "Reveal reference answer",
-        exact: true,
-      }),
-    ).toBeVisible();
-  }
-  const stored = (await page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key)!).answers,
-    storageKey,
-  )) as Array<ReturnType<typeof record>>;
-  expect(stored).toHaveLength(answers.length);
-  for (const previous of answers.filter(
-    (answer) => !answer.activityId.endsWith("-attempt"),
-  ))
-    expect(stored).toContainEqual(previous);
-  for (const previous of legacy)
-    expect(stored).toContainEqual(
-      expect.objectContaining({
-        activityId: `${previous.id}-attempt`,
-        contentVersion: "1.2.0",
-        answer: {
-          kind: "text",
-          text: `Earlier ${previous.id}: keep my original reasoning.`,
-        },
-        referenceViewed: true,
-      }),
-    );
-  expect(posts).toHaveLength(0);
-});
+const legacyNotificationStages = [
+  {
+    id: "requirements",
+    checks: [
+      "meaning",
+      "identity",
+      "preferences",
+      "limits",
+      "objectives",
+      "explain",
+    ],
+  },
+  {
+    id: "estimates",
+    checks: [
+      "populations",
+      "calculator",
+      "storage",
+      "boundary",
+      "recovery",
+      "explain",
+    ],
+  },
+  {
+    id: "api",
+    checks: [
+      "acceptance",
+      "identity",
+      "conflicts",
+      "validation",
+      "retention",
+      "explain",
+    ],
+  },
+  {
+    id: "data",
+    checks: [
+      "records",
+      "uniqueness",
+      "access",
+      "atomicity",
+      "retention",
+      "explain",
+    ],
+  },
+  {
+    id: "baseline",
+    checks: [
+      "authority",
+      "acceptance",
+      "send-boundary",
+      "recovery",
+      "evidence",
+      "explain",
+    ],
+  },
+  {
+    id: "flows",
+    checks: [
+      "normal",
+      "suppression",
+      "uncertainty",
+      "ownership",
+      "evidence",
+      "explain",
+    ],
+  },
+];
 
-test("notification manual paths expose every causal decision and participant with independent retained positions and no model requests", async ({
-  page,
-}) => {
-  test.setTimeout(120_000);
-  const posts = observe(page);
-  const stages = [
-    content.stages.find((stage) => stage.id === "baseline")!,
-    content.stages.find((stage) => stage.id === "flows")!,
-  ];
-  expect(stages[0]!.walkthroughs!.map((path) => path.id)).toEqual([
-    "state-and-hints",
-  ]);
-  expect(stages[1]!.walkthroughs!.map((path) => path.id)).toEqual([
-    "normal-send",
-    "preference-suppressed",
-    "provider-response-lost",
-  ]);
-  await page.goto(`${route}?stage=baseline`);
-  for (const stage of stages) {
+for (const previousVersion of [
+  { version: "1.1.0", stages: legacyNotificationStages.slice(0, 4) },
+  { version: "1.2.0", stages: legacyNotificationStages },
+])
+  test(`notification ${previousVersion.version} notes stay on their ${previousVersion.stages.length} stable stages while current references require fresh review`, async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    const posts = observe(page);
+    const legacy = previousVersion.stages;
+    const record = (
+      activityId: string,
+      answer:
+        { kind: "text"; text: string } | { kind: "choice"; optionId: "yes" },
+    ) => ({
+      topicId: "notification-service",
+      activityId,
+      contentVersion: previousVersion.version,
+      updatedAt: "2026-12-07T00:00:00.000Z",
+      referenceViewed: true,
+      answer,
+    });
+    const answers = legacy.flatMap((stage) => [
+      record(`${stage.id}-attempt`, {
+        kind: "text",
+        text: `Earlier ${stage.id}: keep my original reasoning.`,
+      }),
+      record(`${stage.id}-revision`, {
+        kind: "text",
+        text: `Earlier ${stage.id}: keep my revised reasoning.`,
+      }),
+      ...stage.checks.map((id) =>
+        record(`${stage.id}-check-${id}`, { kind: "choice", optionId: "yes" }),
+      ),
+    ]);
+    const seed = JSON.stringify({
+      app: "hld-with-ui",
+      schemaVersion: 1,
+      answers,
+    });
+    await page.addInitScript(
+      ({ storageKey, seed }) => {
+        if (localStorage.getItem(storageKey) === null)
+          localStorage.setItem(storageKey, seed);
+      },
+      { storageKey, seed },
+    );
+    await page.goto(`${route}?stage=requirements`);
+    for (const previous of legacy) {
+      const stage = content.stages.find(
+        (candidate) => candidate.id === previous.id,
+      )!;
+      expect(stage.rubric.map((criterion) => criterion.id)).toEqual(
+        previous.checks,
+      );
+      await chooseStage(page, stage);
+      await expect(original(page)).toHaveValue(
+        `Earlier ${stage.id}: keep my original reasoning.`,
+      );
+      await expect(page.getByRole("note")).toContainText("older lesson");
+      await expect(revision(page)).toHaveCount(0);
+    }
+    expect(
+      await page.evaluate((key) => localStorage.getItem(key), storageKey),
+    ).toBe(seed);
+    for (const previous of legacy) {
+      const stage = content.stages.find(
+        (candidate) => candidate.id === previous.id,
+      )!;
+      await chooseStage(page, stage);
+      await page
+        .getByRole("button", {
+          name: "Review the current reference",
+          exact: true,
+        })
+        .focus();
+      await page.keyboard.press("Enter");
+      await expect(revision(page)).toHaveValue(
+        `Earlier ${stage.id}: keep my revised reasoning.`,
+      );
+      for (const criterion of stage.rubric)
+        await expect(
+          page
+            .getByRole("group", { name: criterion.prompt, exact: true })
+            .getByRole("radio", { name: "Covered in my answer", exact: true }),
+        ).not.toBeChecked();
+    }
+    for (const stage of content.stages.filter(
+      (stage) => !legacy.some((previous) => previous.id === stage.id),
+    )) {
+      await chooseStage(page, stage);
+      await expect(original(page)).toHaveValue("");
+      await expect(
+        page.getByRole("button", {
+          name: "Reveal reference answer",
+          exact: true,
+        }),
+      ).toBeVisible();
+    }
+    const stored = (await page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key)!).answers,
+      storageKey,
+    )) as Array<ReturnType<typeof record>>;
+    expect(stored).toHaveLength(answers.length);
+    for (const previous of answers.filter(
+      (answer) => !answer.activityId.endsWith("-attempt"),
+    ))
+      expect(stored).toContainEqual(previous);
+    for (const previous of legacy)
+      expect(stored).toContainEqual(
+        expect.objectContaining({
+          activityId: `${previous.id}-attempt`,
+          contentVersion: content.contentVersion,
+          answer: {
+            kind: "text",
+            text: `Earlier ${previous.id}: keep my original reasoning.`,
+          },
+          referenceViewed: true,
+        }),
+      );
+    expect(posts).toHaveLength(0);
+  });
+
+const authoredNotificationPaths = [
+  { stage: "baseline", ids: ["state-and-hints"] },
+  {
+    stage: "flows",
+    ids: ["normal-send", "preference-suppressed", "provider-response-lost"],
+  },
+  {
+    stage: "evolution",
+    ids: ["channel-isolation-and-fairness", "guarded-policy-migration"],
+  },
+  {
+    stage: "failures",
+    ids: [
+      "retry-known-no-effect",
+      "unknown-reconciliation",
+      "backlog-admission",
+      "decision-deadline-and-old-holder",
+    ],
+  },
+];
+
+for (const expected of authoredNotificationPaths)
+  test(`notification manual ${expected.stage} paths expose every causal decision and participant with independent retained positions and no model requests`, async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const posts = observe(page);
+    const stage = content.stages.find((stage) => stage.id === expected.stage)!;
+    expect(stage.walkthroughs!.map((path) => path.id)).toEqual(expected.ids);
+    await page.goto(`${route}?stage=${stage.id}`);
     await chooseStage(page, stage);
     await original(page).fill(
       `Inspect ${stage.id}: local authorization stays separate from an external provider outcome.`,
@@ -846,17 +908,15 @@ test("notification manual paths expose every causal decision and participant wit
         viewer.getByLabel("Selected decision", { exact: true }),
       ).toContainText(path.steps[pathIndex + 1]!.detail);
     }
-  }
-  await chooseStage(page, stages[0]!);
-  await expect(
-    page.locator(".workshop-walkthrough:visible").getByRole("status"),
-  ).toContainText("Step 2 of 8");
-  await chooseStage(page, stages[1]!);
-  await expect(
-    page.locator(".workshop-walkthrough:visible").getByRole("status"),
-  ).toContainText("Step 4 of 15");
-  expect(posts).toHaveLength(0);
-});
+
+    await chooseStage(page, content.stages[0]!);
+    await chooseStage(page, stage);
+    const retainedPath = paths[paths.length - 1]!;
+    await expect(
+      page.locator(".workshop-walkthrough:visible").getByRole("status"),
+    ).toContainText(`Step ${paths.length + 1} of ${retainedPath.steps.length}`);
+    expect(posts).toHaveLength(0);
+  });
 
 test("notification estimates reach the real Java calculator and a peak-only change preserves daily volume and storage", async ({
   page,
@@ -1005,7 +1065,7 @@ test("invalid notification destination metadata fails visibly, preserves answers
 });
 
 for (const theme of ["light", "dark"] as const) {
-  test(`all six notification stages fit mobile tablet desktop with reduced motion in ${theme}`, async ({
+  test(`all eight notification stages fit mobile tablet desktop with reduced motion in ${theme}`, async ({
     page,
   }, info) => {
     test.setTimeout(120_000);

@@ -422,7 +422,7 @@ it("keeps identical Requirements activity IDs separate for two workshops", () =>
   ).toEqual(["notification-service", "url-shortener"]);
 });
 
-it("keeps six notification stages independently editable and preserves reviewed answers when navigating back", () => {
+it("keeps eight notification stages independently editable and preserves reviewed answers when navigating back", () => {
   const content = notificationDetail.workshop;
   expect(content.stages.map((stage) => stage.id)).toEqual([
     "requirements",
@@ -431,6 +431,8 @@ it("keeps six notification stages independently editable and preserves reviewed 
     "data",
     "baseline",
     "flows",
+    "evolution",
+    "failures",
   ]);
   view(
     "/case-studies/notification-service?stage=requirements",
@@ -439,7 +441,7 @@ it("keeps six notification stages independently editable and preserves reviewed 
   );
   expect(
     screen.getByRole("region", { name: "Draft workshop" }),
-  ).toHaveTextContent("6 authored stages");
+  ).toHaveTextContent("8 authored stages");
   const navigation = screen.getByRole("navigation", {
     name: "Workshop stages",
   });
@@ -495,16 +497,16 @@ it("keeps six notification stages independently editable and preserves reviewed 
       currentStage.getAllByRole("radio", { name: "Covered in my answer" })[0],
     ).toBeChecked();
   }
-  expect(store.getSnapshot().answers).toHaveLength(18);
+  expect(store.getSnapshot().answers).toHaveLength(24);
   expect(
     new Set(store.getSnapshot().answers.map((answer) => answer.activityId))
       .size,
-  ).toBe(18);
+  ).toBe(24);
 });
 
 it("preserves foundation notification reasoning while requiring current reference and self-check review", () => {
   const content = notificationDetail.workshop;
-  expect(content.contentVersion).toBe("1.2.0");
+  expect(content.contentVersion).toBe("1.3.0");
   const record = (
     activityId: string,
     answer: PracticeAnswer["answer"],
