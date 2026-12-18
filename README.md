@@ -89,10 +89,10 @@ No actual database, provider, durability or universal exactly-once guarantee is 
 ## Notification Service draft
 
 The direct draft `/case-studies/notification-service` offers **Requirements, Estimates, API,
-Data, Baseline, Flows, Evolution and Failures**. Separate intake events, channel intents and provider attempts; reproduce an
+Data, Baseline, Flows, Evolution, Failures, Operations and Defense**. Separate intake events, channel intents and provider attempts; reproduce an
 intent-row budget in the Java Capacity Calculator; then define acceptance, replay, retention
 and access keys. Each stage keeps an original answer, reference comparison, self-checks
-and a separate revision. Content 1.3.0 preserves older notes while asking for fresh review.
+and a separate revision. Content 1.4.0 preserves older notes while asking for fresh review.
 
 Related links open the actual delivery, idempotency, retry, rate-limiter, capacity, queue
 capacity and data-access experiences. Java resolves destinations from the canonical catalog;
@@ -109,12 +109,17 @@ waiting pools; retry documented no-effect refusals within bounded marker/time bu
 retain unknown outcomes when supported observation is unavailable or exhausted. These are
 original illustrative policies, not an executed notification service.
 
+[HLD-20E](docs/work-items/HLD-20E.md) completes the ten authored stages with Operations
+and Defense: diagnose channel pressure using scoped signals and a small accounting example,
+review late evidence and recovery limits, then practice a concise pitch and interview
+follow-ups. Thirteen manual paths contain 165 decisions with complete text equivalents.
+
 The proposed store owns accepted work; queue hints are advisory. A local send marker means
 an external call may have started, so an unknown attempt is held by default instead of
 blindly retried. This can omit a send after a pre-call crash. A later opt-out cannot revoke
 a successful local authorization decision. These are conditional design choices, not an
 implemented notification database, provider or endpoint. No notifications are sent and no
-combined pipeline or external-effect guarantee is implemented. Operations, Defense
+combined pipeline or external-effect guarantee is implemented. Human, hosted, prerequisite
 and publication review remain pending in
 [the handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md). Four topics remain published;
 both workshops stay outside discovery.

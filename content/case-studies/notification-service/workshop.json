@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "id": "notification-service",
-  "contentVersion": "1.3.0",
-  "introduction": "# Notification Service: Acceptance Is Not Delivery\n\nAn order update can be accepted locally while email is delayed or its provider outcome is unknown. Define what one notification means, who is eligible to receive it, and what evidence counts as success.\n\nWork through **Requirements, Estimates, API, Data, Baseline, Flows, Evolution and Failures**: attempt an explanation, compare with the reference, then revise it. Alex Xu’s Volume 1 notification chapter guides the coverage; this workshop adds original bounded examples. Inspect channel isolation, fair turns, retry and recovery decisions, or challenge a claim in a separate Java experiment. These eight draft stages do not execute a combined notification pipeline. Operations, Defense and publication review remain pending.",
+  "contentVersion": "1.4.0",
+  "introduction": "# Notification Service: Acceptance Is Not Delivery\n\nAn order update can be accepted locally while email is delayed or its provider outcome is unknown. Define what one notification means, who is eligible to receive it, and what evidence counts as success.\n\nWork through **Requirements, Estimates, API, Data, Baseline, Flows, Evolution, Failures, Operations and Defense**: attempt an explanation, compare with the reference, then revise it. Alex Xu’s Volume 1 notification chapter guides the coverage; this workshop adds original bounded examples. Inspect channel isolation, fair turns, retry and recovery decisions, or challenge a claim in a separate Java experiment. All ten draft stages are authored. Diagnose channel pressure, inspect late evidence, then defend the design in your own words. These illustrations do not execute a combined notification pipeline. Human, hosted, prerequisite and publication review remain pending.",
   "invariant": "Keep logical notification intents, send attempts and provider observations separate. A timeout does not establish that the provider did nothing.",
   "stages": [
     {
       "id": "requirements",
       "title": "Requirements",
       "prompt": "Design transactional order notifications for email and push. For one order event and one recipient eligible for both channels, explain the two intended notifications, repeated intake, channel preferences and an email-provider timeout. Define acceptance versus delivery, one measurable objective with its observation point, non-goals and the uncertainty policy you must agree with the product team. State assumptions before choosing infrastructure.",
-      "reference": "### Start with one order update\n\nA shop emits event `order-42` for tenant `shop-a` and recipient `user-7`. The recipient allows email and push. The proposed design creates **two notification intents**, one per channel. Receiving the same source event again should find those same intents, not silently create two more. Each later send attempt has its own identity.\n\nThis is an authored design exercise. It does not send notifications, run a notification simulator or prove a storage guarantee.\n\n### Agree what each success means\n\n| Observation | What the proposed service may report | What it does not prove |\n| --- | --- | --- |\n| Intake accepts the update | The service accepted responsibility under its stated persistence contract | A worker or provider has processed it |\n| Work is pending | A channel intent is waiting for dispatch | Provider acceptance or delivery |\n| Provider acknowledges a send | The provider accepted it according to that API's contract; retain its reference | The recipient received or read it |\n| Provider evidence arrives | Record the event's source, time and documented meaning | A broader guarantee than that evidence supports |\n| Send times out | The provider outcome is unknown | That sending had no effect or can be repeated safely |\n\nA proposed `202 Accepted` response fits unfinished asynchronous processing; it is not a delivery receipt. For one concrete provider example, SES SendEmail queues a message for sending and returns a MessageId. Keep that contract separate from a recipient observation.\n\n### Choose a small product boundary\n\n- Support transactional order updates through email and push. Record preferences per tenant, recipient and channel; authenticate the caller and authorize tenant/recipient access in a real design. Namespacing alone is insufficient.\n- Recheck current channel eligibility in the local decision that authorizes a send, recording the preference version. A later opt-out cannot revoke that successful decision; an authorized external call may start or finish afterward. This design supplies no atomic preference/provider handoff or recall. Explain that race instead of promising immediate cancellation.\n- Keep logical intent identity separate from attempt identity. A candidate intent key is `(tenant, source event, recipient, channel)` with a defined payload-conflict and retention policy. Another recipient or channel is different work. A corrected business event needs a deliberately defined new identity.\n- Bound queue growth, retry duration and attempt counts. Isolate provider/channel failures and apply both provider-capacity limits and per-recipient fairness. Rate limiting and fairness are different requirements; neither creates provider capacity.\n- Provide a status view with separate pending, known provider evidence and unknown outcome. Preserve enough history to diagnose a repeated request without logging notification secrets.\n\nOut of scope for this first design: marketing campaigns, global ordering, scheduling, provider implementation, read receipts and a universal exactly-once delivery promise. No real authentication, queue, provider or storage service is added by this workshop.\n\n### Name objectives before components\n\nAsk how quickly intake must answer, how long a transactional update remains useful, how much backlog is acceptable and what retention is needed to recognize an old retry. State the population and observation point for each objective. Intake latency, time to provider acceptance and evidence of recipient delivery measure different things. Estimates derives planning numbers; API and Data define proposed contracts. Baseline and Flows illustrate the proposed boundaries; Operations and Defense remain pending. None of these stages runs a combined notification pipeline.\n\n### A failure you must be able to explain\n\nSuppose a provider accepts the email but its response is lost. A local retained result can prevent creating another local intent; it cannot atomically undo or inspect a write in an external provider. Before another send, inspect any provider-supported idempotency or status evidence. If neither exists, the product must choose how to handle possible duplication versus possible omission and expose the uncertainty. Blind retry and immediate failover can repeat delivery; dropping the job can omit it. A queue acknowledgment is a separate fact from this provider outcome.\n\n### Explain it simply\n\n**To a teammate:** “One order update becomes one intent for each eligible recipient and channel. We may try sending an intent more than once, so we retain the attempt and provider evidence separately. A timeout means we do not know the provider's outcome. We need a bounded retry and reconciliation policy before treating that call as safe to repeat.”\n\n**In an interview:** Clarify notification types and channels; distinguish acceptance from delivery; name the intent identity and preference policy; state measurable objectives; trace one uncertain send; then defend the duplicate-versus-omission tradeoff. Ask which correctness or timeliness requirement matters most before naming products.\n\n**Changed condition:** What if push stays healthy while email is unavailable? What if the user disables email while a job is waiting? State the changed constraint, the observation you would inspect and the policy you would change.\n\n### Sources and scope\n\n[RFC 9110 §15.3.3](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3) defines unfinished acceptance. [SES SendEmail](https://docs.aws.amazon.com/ses/latest/APIReference/API_SendEmail.html) is one provider-specific acceptance example. [SQS standard queue delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) illustrates possible repeat delivery. [AWS's idempotent API discussion](https://d1.awsstatic.com/builderslibrary/pdfs/making-retries-safe-with-idempotent-apis-malcolm-featonby.pdf) explains request identity and atomic local boundaries. The event, keys, channels, preference policy and objectives above are original workshop design choices, not a reproduction of those services.",
+      "reference": "### Start with one order update\n\nA shop emits event `order-42` for tenant `shop-a` and recipient `user-7`. The recipient allows email and push. The proposed design creates **two notification intents**, one per channel. Receiving the same source event again should find those same intents, not silently create two more. Each later send attempt has its own identity.\n\nThis is an authored design exercise. It does not send notifications, run a notification simulator or prove a storage guarantee.\n\n### Agree what each success means\n\n| Observation | What the proposed service may report | What it does not prove |\n| --- | --- | --- |\n| Intake accepts the update | The service accepted responsibility under its stated persistence contract | A worker or provider has processed it |\n| Work is pending | A channel intent is waiting for dispatch | Provider acceptance or delivery |\n| Provider acknowledges a send | The provider accepted it according to that API's contract; retain its reference | The recipient received or read it |\n| Provider evidence arrives | Record the event's source, time and documented meaning | A broader guarantee than that evidence supports |\n| Send times out | The provider outcome is unknown | That sending had no effect or can be repeated safely |\n\nA proposed `202 Accepted` response fits unfinished asynchronous processing; it is not a delivery receipt. For one concrete provider example, SES SendEmail queues a message for sending and returns a MessageId. Keep that contract separate from a recipient observation.\n\n### Choose a small product boundary\n\n- Support transactional order updates through email and push. Record preferences per tenant, recipient and channel; authenticate the caller and authorize tenant/recipient access in a real design. Namespacing alone is insufficient.\n- Recheck current channel eligibility in the local decision that authorizes a send, recording the preference version. A later opt-out cannot revoke that successful decision; an authorized external call may start or finish afterward. This design supplies no atomic preference/provider handoff or recall. Explain that race instead of promising immediate cancellation.\n- Keep logical intent identity separate from attempt identity. A candidate intent key is `(tenant, source event, recipient, channel)` with a defined payload-conflict and retention policy. Another recipient or channel is different work. A corrected business event needs a deliberately defined new identity.\n- Bound queue growth, retry duration and attempt counts. Isolate provider/channel failures and apply both provider-capacity limits and per-recipient fairness. Rate limiting and fairness are different requirements; neither creates provider capacity.\n- Provide a status view with separate pending, known provider evidence and unknown outcome. Preserve enough history to diagnose a repeated request without logging notification secrets.\n\nOut of scope for this first design: marketing campaigns, global ordering, scheduling, provider implementation, read receipts and a universal exactly-once delivery promise. No real authentication, queue, provider or storage service is added by this workshop.\n\n### Name objectives before components\n\nAsk how quickly intake must answer, how long a transactional update remains useful, how much backlog is acceptable and what retention is needed to recognize an old retry. State the population and observation point for each objective. Intake latency, time to provider acceptance and evidence of recipient delivery measure different things. Estimates derives planning numbers; API and Data define proposed contracts. Baseline and Flows illustrate the proposed boundaries; Operations and Defense connect scoped evidence, recovery and interview reasoning. None of these stages runs a combined notification pipeline.\n\n### A failure you must be able to explain\n\nSuppose a provider accepts the email but its response is lost. A local retained result can prevent creating another local intent; it cannot atomically undo or inspect a write in an external provider. Before another send, inspect any provider-supported idempotency or status evidence. If neither exists, the product must choose how to handle possible duplication versus possible omission and expose the uncertainty. Blind retry and immediate failover can repeat delivery; dropping the job can omit it. A queue acknowledgment is a separate fact from this provider outcome.\n\n### Explain it simply\n\n**To a teammate:** “One order update becomes one intent for each eligible recipient and channel. We may try sending an intent more than once, so we retain the attempt and provider evidence separately. A timeout means we do not know the provider's outcome. We need a bounded retry and reconciliation policy before treating that call as safe to repeat.”\n\n**In an interview:** Clarify notification types and channels; distinguish acceptance from delivery; name the intent identity and preference policy; state measurable objectives; trace one uncertain send; then defend the duplicate-versus-omission tradeoff. Ask which correctness or timeliness requirement matters most before naming products.\n\n**Changed condition:** What if push stays healthy while email is unavailable? What if the user disables email while a job is waiting? State the changed constraint, the observation you would inspect and the policy you would change.\n\n### Sources and scope\n\n[RFC 9110 §15.3.3](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3) defines unfinished acceptance. [SES SendEmail](https://docs.aws.amazon.com/ses/latest/APIReference/API_SendEmail.html) is one provider-specific acceptance example. [SQS standard queue delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) illustrates possible repeat delivery. [AWS's idempotent API discussion](https://d1.awsstatic.com/builderslibrary/pdfs/making-retries-safe-with-idempotent-apis-malcolm-featonby.pdf) explains request identity and atomic local boundaries. The event, keys, channels, preference policy and objectives above are original workshop design choices, not a reproduction of those services.",
       "rubric": [
         {
           "id": "meaning",
@@ -1775,6 +1775,482 @@
               "from": "api",
               "to": "caller",
               "detail": "Report the actual observed evidence and local-policy reasons. The deadline bounded new authorization decisions; it did not cancel old work, enforce a physical arrival deadline or prove recipient receipt."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "title": "Operations",
+      "prompt": "For n42 and the evolved email/push design, define signals with windows and populations, diagnose constrained email while preserving eligible push, and review a late a1 response. Explain guarded restore/rollout, private operational access and content/contact lifecycle choices. Use the synthetic cohort without presenting it as telemetry or a delivery SLO.",
+      "reference": "### Find the boundary where useful work stopped\n\n**Count what the service knows before choosing a recovery action.** A healthy intake response can coexist with waiting email and an unknown old send. For group `n42`, follow each channel and Attempt identity. This original exercise extends Alex Xu’s notification coverage. The dashboard, incident and controls are proposed design artifacts, not monitoring deployed by this app.\n\nUse **Diagnose channel pressure** to connect a symptom to a bounded action, then **Review late evidence** to decide what an old response can change.\n\n### Give every signal a population and observation point\n\nRequirements asks for objectives but sets no numeric SLO. Agree the included requests, clock, measurement point, observation window and target with the product owner before selecting alerts. A proposed five-minute reporting window below is an example, not a promised response or delivery time.\n\n| Proposed signal | Boundary and unit | Question it helps answer |\n| --- | --- | --- |\n| Intake attempts and result classes | HTTP attempts in the window, split into new acceptance, replay, conflict, invalid and capacity refusal | Are callers unable to submit work, or repeating old receipts? |\n| Intake latency by result | Time to the local API response, with separate distributions for each result | Does intake itself slow down? A quick refusal is not fast successful processing |\n| New groups and channel intents | First locally accepted groups/intents in a named cohort | How much new responsibility was accepted? Replays add neither |\n| Active work and oldest eligible age | Current gauges per channel and actual quota scope; age from the authoritative eligibility boundary | Is accepted work accumulating or becoming stale? Keep not-yet-due work distinct |\n| Send markers and unresolved occupancy | Persisted authorization decisions and currently unresolved markers | Are decisions consuming the cap or uncertainty filling the 1,000/channel budget? |\n| Provider observations | Correlated, documented outcomes by original Attempt; missing results remain unknown | What does the service actually know, independent of caller wait? |\n| Read-only observation budget | Consumed query authorizations, supported queries and inconclusive results separately | Is reconciliation exhausting its finite budget without resolving evidence? |\n| Recipient evidence, when supported | Provider-specific delivery evidence with its source and meaning | Is there stronger evidence than acceptance? Do not infer reads or delivery from intake |\n\nKeep latency, traffic, failures and resource saturation connected to user symptoms. A backlog count alone cannot tell whether more workers will help: the limiting boundary might be the provider quota, recipient frequency, unresolved slots or storage. Inspect both counts and age, plus rejects/deferrals and deadline outcomes. Unknown holds remain active. A local deadline closes new authorizations and is not proof that an old call stopped.\n\n### Reconcile a small invented window\n\nTake a separate synthetic five-minute window across many eligible recipients, not 1,600 notifications for `user-7`. There are **1,000 HTTP attempts**: **800 new accepted groups + 100 retained replays + 50 conflicts + 30 invalid requests + 20 admission refusals = 1,000**. Every newly accepted group initially requested both channels, producing **1,600 new intents**. Replays return old receipts and are excluded from that new cohort.\n\nAt one chosen status snapshot, those 1,600 intents partition into **900 never-authorized waiting + 400 with observed provider acceptance + 100 permanent refusals + 50 suppressed before authorization + 150 unknown = 1,600**. Assume exactly one marker for each attempted intent in this invented cohort: **400 + 100 + 150 = 650 markers**. The 900 waiting and 50 suppressed have no marker. A marker may still have preceded a crash without a call. These counts do not establish actual provider invocations, recipient deliveries or provider-internal work.\n\nUnder the selected local terminal rules, **900 + 150 = 1,050 active cohort intents** remain. This is not the entire service backlog or a per-channel total: older cohorts and other work can exist. Do not subtract 1,050 from the 50,000/channel cap or treat 150 as the total unresolved occupancy without the corresponding scoped current query. The 400 acceptances are a snapshot observation, not a delivery SLO; waiting and unknown intents cannot simply be called failures. Repeated observations must not count the same Attempt twice.\n\nThis original whiteboard accounting is separate from Estimates’ planning rates and the 75/s decision allowance. It yields no latency percentile, worker size or provider capacity, and is not output from a composed Java notification simulator.\n\n### Respond to email pressure without erasing it\n\nSuppose a separate current inspection finds old unresolved email work occupying much of its 1,000-slot budget while push still has usable capacity. First inspect the actual provider/account scope, local wait saturation, due-work age and original Attempt evidence. Keep accepted work and bounded revisits; defer new email markers when their guards fail. Preserve push work under its own guards and any shared parent quota. If a requested channel has no active admission slot, reject a new two-channel intake as a whole.\n\nAdding workers cannot resolve an unknown external outcome or create provider allowance. Do not clear unknown flags, refund marker ordinals, reset `nextEligibleAt`, bypass recipient turns or extend the original 15-minute decision window. A temporary definitive no-effect result leaves the Intent ineligible until its conditional retry plan publishes; an early hint cannot bypass its persisted due time. Use the authoritative store clock for due time and cutoff under the stated clock/failover assumptions.\n\nAn alert needs an agreed symptom/action and a defined scope/window; choose thresholds from objectives and observed behavior. Escalation can request human review when supported observation is unavailable or exhausted. It does not itself authorize a resend. Validate mitigation with current per-channel work/evidence and controlled observations; do not declare recovery merely because intake is fast again.\n\n### Recover and roll out with history intact\n\nLate evidence must have a supported trustworthy source and known tenant/Intent/Attempt correlation. Append it to its original Attempt, deduplicate repeated evidence and guard the current summary. This is not a fourth provider lookup after three observation authorizations: the walkthrough inspects a separately arrived original response and existing records. Without a documented trustworthy source/correlation, retain unknown. Never borrow a1’s response for a2 or overwrite a newer risk decision.\n\nBefore a restore or migration resumes new sends, reconcile retained markers, evidence, counters, eligibility state and recipient continuation. A restored snapshot missing a later marker is not proof that no call occurred. Pause new authorizations for affected work until an authoritative recovery/reconciliation or explicit risk policy addresses the gap; creating fresh pending work is not safe recovery. No recovery-time or data-loss guarantee is proved by this workshop.\n\nCanary compatible workers with current storage-side guards; preserve old ordinals and original receipt expiry. Rollback disables incompatible/new retry decisions while retaining evidence, due work and unknown holds. A paused old authorized worker can still call after rollback, opt-out or the local cutoff.\n\n### Keep content and operations private\n\nIn a real design, authorize intake, status and privileged recovery operations for their tenant/recipient scope; an opaque ID or API key alone is not object authorization. Protect transport and credentials, restrict operational access and record attributable actions. Keep secrets, device tokens, addresses, payloads and sensitive URLs out of ordinary logs, metric labels and diagnostic links; use access-controlled correlation records when necessary.\n\nRender a validated, versioned template with bounded variables and a defined immutable accepted payload policy. A template edit must not silently change the semantic request protected by a retained key. Resolve contact/device changes using an explicit product policy and current eligibility checks; do not silently reinterpret an old protected Intent or promise recall of already-authorized work. Marketing, multi-device fan-out and read tracking remain outside this bounded email/push case. No authentication, template engine, provider callback or analytics pipeline is added here.\n\n**Tempting mistake:** “The queue shrank and we returned 202, so delivery recovered.” Check which intents left, whether their evidence became known, and whether a guard or cleanup merely hid work.\n\n**To a teammate:** “Name the population, then locate the constrained channel. Preserve accepted work and unknown history, adjust only a justified guard-compatible control, and verify the same evidence afterward.”\n\n**In an interview:** Describe the useful signal and its window, trace an email incident while preserving push, then handle late evidence and rollback. Follow up: what if the restore lost a recent marker? What if all observation queries are exhausted?\n\n[Google monitoring](https://sre.google/sre-book/monitoring-distributed-systems/) and [SLO guidance](https://sre.google/sre-book/service-level-objectives/) inform the measurement questions; [OWASP REST guidance](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html) supports scoped access and credential handling. Exact example counts, policies and recovery paths are original choices under the case’s stated assumptions.\n",
+      "rubric": [
+        {
+          "id": "populations",
+          "prompt": "I reconciled HTTP attempts, new groups, channel Intents, markers and snapshot states with explicit cohort/window and units."
+        },
+        {
+          "id": "signals",
+          "prompt": "I chose latency/traffic/outcome/saturation signals and oldest eligible age without inventing an SLO or treating acceptance as recipient delivery."
+        },
+        {
+          "id": "incident",
+          "prompt": "I located the constrained channel and selected a guard-compatible action while preserving independently eligible work and unknown accounting."
+        },
+        {
+          "id": "recovery",
+          "prompt": "I correlated late evidence to its original Attempt and preserved history, due time and budgets through restore, canary and rollback without another automatic query."
+        },
+        {
+          "id": "privacy",
+          "prompt": "I explained real-design tenant/object authorization, privileged access, bounded templates/contact semantics and sensitive-data handling without claiming those services are implemented."
+        },
+        {
+          "id": "explain",
+          "prompt": "I gave a plain incident explanation and handled exhausted observation or missing-restored-marker follow-ups using the stated evidence boundaries."
+        }
+      ],
+      "sourceIds": [
+        "alex-xu-notification-v1",
+        "sre-monitoring",
+        "sre-service-objectives",
+        "owasp-rest-security",
+        "chubby-locks-sequencers"
+      ],
+      "experimentLinks": [
+        {
+          "topicId": "timeouts-retries",
+          "label": "Separate caller waiting from accepted work",
+          "instruction": "Inspect late-work and retry-budget. Compare caller completion with actual attempts/server-work and planned retries with dispatched budget. This separate Java model does not execute a notification incident or prove external cancellation."
+        },
+        {
+          "topicId": "distributed-rate-limiter",
+          "label": "Diagnose quota scope and uncertainty",
+          "instruction": "Compare shared scope/local overshoot and backend-outage failure policies. Inspect bypass versus known decisions; the model has one identity and does not implement E1 recipient turns or physical provider arrivals."
+        },
+        {
+          "topicId": "idempotency",
+          "label": "Keep receipts and retention distinct",
+          "instruction": "Inspect atomic-response-loss and retention-boundary. Explain what the original local receipt protects and what changes at expiry; this 100 ms model window is separate from the proposed seven-day notification policy."
+        }
+      ],
+      "walkthroughs": [
+        {
+          "id": "diagnose-channel-pressure",
+          "title": "Diagnose channel pressure",
+          "summary": "Authored incident review using a closed synthetic five-minute cohort and a separate current-state inspection. The figures are illustrative accounting, not Java notification output or a delivery SLO.",
+          "nodes": [
+            {
+              "id": "caller",
+              "title": "Caller",
+              "detail": "Makes intake attempts; a replay is another HTTP attempt but does not create another group."
+            },
+            {
+              "id": "intake",
+              "title": "Intake / Status",
+              "detail": "Proposed bounded local acceptance and per-channel status, with real-design authorization required."
+            },
+            {
+              "id": "store",
+              "title": "Record store",
+              "detail": "Authoritative receipts, protection, Intents, Attempt markers, eligibility and correlated evidence under stated storage assumptions."
+            },
+            {
+              "id": "observer",
+              "title": "Signal review",
+              "detail": "Authored measurement definitions and selected records, not telemetry implemented by the learning app."
+            },
+            {
+              "id": "operator",
+              "title": "Incident owner",
+              "detail": "Chooses scoped, guarded mitigations using evidence; cannot recall an external call."
+            },
+            {
+              "id": "worker",
+              "title": "Channel workers",
+              "detail": "Independent bounded channel tasks and current BEGIN_SEND checks, not provider cancellation."
+            },
+            {
+              "id": "provider",
+              "title": "External provider",
+              "detail": "Own operation/evidence semantics; acceptance is separate from recipient delivery."
+            }
+          ],
+          "steps": [
+            {
+              "id": "count-attempts",
+              "title": "Name the intake window",
+              "from": "caller",
+              "to": "intake",
+              "detail": "In this synthetic five-minute window, 1,000 HTTP attempts partition into 800 new accepted groups, 100 retained replays, 50 conflicts, 30 invalid requests and 20 admission refusals. Do not count replays as new groups."
+            },
+            {
+              "id": "identify-cohort",
+              "title": "Select new responsibility",
+              "from": "intake",
+              "to": "store",
+              "detail": "Select the 800 newly accepted two-channel groups across many recipients: 1,600 Intents. This is a named intake cohort, not the whole live backlog or 1,600 notifications for user-7."
+            },
+            {
+              "id": "partition-state",
+              "title": "Reconcile the snapshot",
+              "from": "observer",
+              "to": "store",
+              "detail": "At the chosen snapshot, 900 never-authorized waiting + 400 observed provider acceptance + 100 permanent refusal + 50 suppressed before authorization + 150 unknown = 1,600. These mutually exclusive states describe this selected example."
+            },
+            {
+              "id": "count-markers",
+              "title": "Keep authorization units",
+              "from": "observer",
+              "to": "observer",
+              "detail": "Assume exactly one marker for each attempted Intent here: 400 + 100 + 150 = 650. There are no markers for the 900 waiting or 50 suppressed. A marker may precede a crash with no call, so 650 is not a count of actual calls or deliveries."
+            },
+            {
+              "id": "measure-active",
+              "title": "Separate cohort from totals",
+              "from": "observer",
+              "to": "store",
+              "detail": "Under the selected local terminal rules,900 waiting+ 150 unknown=1,050 active cohort Intents. Older cohorts can add active and unresolved work. Query actual per-channel totals before comparing with 50,000 active or 1,000 unresolved limits."
+            },
+            {
+              "id": "inspect-email",
+              "title": "Follow the slow dependency",
+              "from": "worker",
+              "to": "provider",
+              "detail": "Separately inspect slow email call observations and their documented meaning. A local timeout and reusable waiting-task slot do not establish that provider work stopped."
+            },
+            {
+              "id": "retain-unknown",
+              "title": "Preserve the uncertain work",
+              "from": "worker",
+              "to": "store",
+              "detail": "Keep each unknown email Attempt and its active/unresolved accounting. Do not erase flags, refund ordinals or turn old marker-bearing work into fresh pending work to lower a gauge."
+            },
+            {
+              "id": "locate-pressure",
+              "title": "Use a scoped signal",
+              "from": "operator",
+              "to": "observer",
+              "detail": "Review actual email unresolved occupancy, local waits, oldest eligible age, quota scope, deferrals and deadline outcomes. The synthetic cohort alone does not prove which boundary is saturated or what latency percentile applies."
+            },
+            {
+              "id": "mitigate-guardedly",
+              "title": "Choose a bounded action",
+              "from": "operator",
+              "to": "store",
+              "detail": "Defer new email authorizations when current guards fail; preserve accepted work and bounded revisits. Keep due-time and original-cutoff checks. If intake active capacity is full, reject a new two-channel request wholly."
+            },
+            {
+              "id": "preserve-push",
+              "title": "Keep eligible push separate",
+              "from": "store",
+              "to": "worker",
+              "detail": "Already accepted push work can progress only under its current preference, ownership, due time, original window, marker/unresolved and actual shared provider/recipient budgets. Independent pools do not clone a shared account quota."
+            },
+            {
+              "id": "compare-observations",
+              "title": "Verify the same boundary",
+              "from": "observer",
+              "to": "store",
+              "detail": "Compare current scoped work and source-correlated outcomes after mitigation. A smaller queue or faster 202 response alone cannot establish restored provider evidence or recipient delivery."
+            },
+            {
+              "id": "communicate",
+              "title": "State evidence and uncertainty",
+              "from": "operator",
+              "to": "caller",
+              "detail": "Explain the constrained boundary, action and remaining unknowns with explicit windows/populations. Ask for supported reconciliation or a deliberate risk policy when required; escalation is not automatic resend permission."
+            }
+          ]
+        },
+        {
+          "id": "reconcile-late-evidence",
+          "title": "Review late evidence",
+          "summary": "Authored conditional recovery: inspect a separately arrived original response, correlate it to a1, and preserve history and guards. There is no fourth lookup, new send or implemented restore system.",
+          "nodes": [
+            {
+              "id": "provider",
+              "title": "External provider",
+              "detail": "For this conditional story, a separately arrived original response has a documented trustworthy source; no lookup API is invented."
+            },
+            {
+              "id": "inspector",
+              "title": "Evidence inspector",
+              "detail": "Validates supported origin and known correlation; checking supplied evidence is not a fourth provider query."
+            },
+            {
+              "id": "store",
+              "title": "Record store",
+              "detail": "Retains original Attempt identity, evidence, counters, eligibility and guarded current summaries."
+            },
+            {
+              "id": "operator",
+              "title": "Recovery owner",
+              "detail": "Controls compatible new decisions and restores evidence before resuming affected work."
+            },
+            {
+              "id": "worker",
+              "title": "Channel worker",
+              "detail": "May hold older authorization; a local pause or rollback cannot revoke its external call."
+            },
+            {
+              "id": "api",
+              "title": "Status",
+              "detail": "Reads bounded authorized per-channel summaries separately from the original intake receipt."
+            },
+            {
+              "id": "caller",
+              "title": "Caller",
+              "detail": "Follows the original group status; does not manufacture a fresh key to hide uncertainty."
+            }
+          ],
+          "steps": [
+            {
+              "id": "receive-original",
+              "title": "Receive a separately arrived result",
+              "from": "provider",
+              "to": "inspector",
+              "detail": "The story supplies a later original-call response for email-42-a1 through a documented trustworthy channel. It does not invent a provider query after three observation authorizations, or assume every real provider supplies this evidence."
+            },
+            {
+              "id": "verify-origin",
+              "title": "Check the supplied evidence",
+              "from": "inspector",
+              "to": "inspector",
+              "detail": "Validate the supported source and known tenant/Intent/Attempt correlation using the supplied evidence and retained records. This internal inspection creates no fourth lookup. Missing trustworthy correlation leaves the outcome unknown."
+            },
+            {
+              "id": "read-attempt",
+              "title": "Locate the original history",
+              "from": "inspector",
+              "to": "store",
+              "detail": "Find n42/email-42/a1 and retained evidence/ordinals. Read the current summary and any newer risk decision before changing it. Never treat a local ID alone as authentication or provider proof."
+            },
+            {
+              "id": "append-original",
+              "title": "Append under the same Attempt",
+              "from": "inspector",
+              "to": "store",
+              "detail": "Conditionally retain verified evidence under a1 and deduplicate repeated observations. Keep the original receipt/protection expiry, send marker and three consumed observation authorizations."
+            },
+            {
+              "id": "guard-summary",
+              "title": "Change only a valid current summary",
+              "from": "store",
+              "to": "store",
+              "detail": "Only when current guards permit, reflect the qualified provider acceptance and resolve applicable local accounting once. Do not borrow a1 evidence for a2, erase a newer risk choice or call provider acceptance recipient delivery."
+            },
+            {
+              "id": "check-restore",
+              "title": "Detect a recovery-history gap",
+              "from": "operator",
+              "to": "store",
+              "detail": "Before resuming after restore, reconcile retained markers, evidence, counters, eligibility states and recipient continuation. A snapshot missing a later marker cannot prove no call was authorized or made."
+            },
+            {
+              "id": "pause-incomplete",
+              "title": "Hold affected new decisions",
+              "from": "operator",
+              "to": "worker",
+              "detail": "Pause affected new authorizations while the history gap is reconciled or an explicit risk policy addresses it. Do not reset work to fresh pending, refund ordinals, invent a fourth query or extend the original cutoff."
+            },
+            {
+              "id": "retain-old-authority",
+              "title": "Remember the old holder",
+              "from": "worker",
+              "to": "store",
+              "detail": "Preserve any older authorized Attempt and its uncertainty. Disabling new work, changing a lease or rolling back code cannot recall a previously authorized external call."
+            },
+            {
+              "id": "canary-compatible",
+              "title": "Resume only compatible guards",
+              "from": "operator",
+              "to": "store",
+              "detail": "A bounded canary needs current storage-side version, preference/ownership, persisted due time, original 15-minute cutoff, marker/unresolved and applicable provider/recipient checks. Unfinished retry planning stays ineligible until its conditional plan wins."
+            },
+            {
+              "id": "rollback-safely",
+              "title": "Rollback without resetting history",
+              "from": "operator",
+              "to": "store",
+              "detail": "If verification fails, disable new incompatible/retry decisions while keeping markers, counters, due work and evidence. Receipt replay protection remains anchored to first acceptance; rollback does not restart it."
+            },
+            {
+              "id": "read-status",
+              "title": "Read the original status",
+              "from": "caller",
+              "to": "api",
+              "detail": "Follow the original n42 status URL; the status reader inspects bounded authorized summaries from the retained store, separate from the original acceptance receipt. This does not create a new Intent or provider send."
+            },
+            {
+              "id": "report-current",
+              "title": "Report the qualified result",
+              "from": "api",
+              "to": "caller",
+              "detail": "Report only evidence whose source/correlation and summary update were verified. Other channel work and any unresolved attempts keep their own states. This exercise proves no physical restore, recovery-time, data-loss or provider guarantee."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "defense",
+      "title": "Defense",
+      "prompt": "Explain the complete bounded notification design in your own words: clarify scope, size the work, draw a simple baseline, trace one normal path and one uncertain failure, then defend an evolution and a simpler alternative. Handle opt-out during backoff, an old holder, expired protection or missing recovery history. State evidence and remaining review gates without promising exactly-once delivery.",
+      "reference": "### Defend the smallest design that meets the stated need\n\n**Explain the boundary and the tradeoff before adding a component.** A strong answer makes clear what one order update means, where accepted work lives, and what the service knows after a timeout. This authored discussion follows the case reasoning encouraged by Alex Xu’s books, with this project’s original email/push example and bounded E1 policy. It is not an automatically graded interview or a production architecture execution.\n\n### An opening pitch you can adapt\n\n“One accepted order update creates one Intent per eligible channel. The proposed store retains the receipt and work; optional queue hints wake workers. Each provider call needs a current local authorization recorded before the call. We isolate channel pressure and bound new work, frequency and retries. A missing external response stays unknown, so we expose the omission-versus-duplication choice instead of claiming exactly-once delivery.”\n\nSay this in your own words, then ask which scope or objective the interviewer wants to examine. Email and push are the chosen channels; the API accepts one recipient and at most two channels. Do not silently expand it into bulk campaigns, global ordering, multi-device fan-out, scheduling or read tracking.\n\n### Build a two-minute explanation from evidence\n\n1. **Clarify the requirement.** One event `order-42`, tenant `shop-a`, recipient `user-7`; email and push are two Intents in group `n42`. Intake acceptance, provider acceptance and recipient evidence are separate observations. Agree timeliness, acceptable backlog, protection and the duplicate-versus-omission priority; Requirements supplies no numeric SLO.\n2. **Size the chosen population.** The illustrative planning baseline is one million source events/day, two million intents/day and an assumed mean 1.25 calls/intent. The max-three authorization envelope is a conservative bound under one invocation per marker, not measured traffic or a calendar-day dispatch limit. The Calculator’s intent-row estimate is not a provider fleet size.\n3. **Draw the simple baseline.** Start with intake/status, authoritative records and a worker calling a provider. Workers can poll the store. Optional advisory hints accelerate discovery; they do not become the work authority or close a provider transaction gap.\n4. **Trace the local and external boundaries.** Publish receipt/protection/all requested Intents together under the proposed real-store assumptions. Then check current preference/version, state/ownership, due time, cutoff and budgets at known successful BEGIN_SEND; record a stable Attempt marker before calling. Provider invocation lies outside that local decision.\n5. **Evolve one bottleneck.** A slow email provider justifies separate bounded email/push call-wait resources and work controls. Explain actual shared provider quota scope, the recipient frequency bucket and eligible-recipient turns. More queue, workers or jitter cannot create provider capacity.\n6. **Defend one failure and one alternative.** Retry only documented definitive no-effect failures under current gates; hold unknown sends and use only supported correlated observation. A simpler poller may win at low volume. If duplicate risk is preferable to possible omission, make that explicit rather than relabeling uncertainty as failure.\n\nThe two-minute length is an editorial practice suggestion, not a timer or required script. For a longer design interview, allocate discussion to scope, estimates, baseline, the chosen deep dive and a recap. Adapt to follow-up questions instead of rushing through all ten stages or drawing every possible service.\n\n### Use the walkthrough as a discussion, not a memorized diagram\n\nIn **Defend a tradeoff**, the interviewer changes one condition at a time. Choose a step, predict your answer, then inspect the reasoning. Name the invariant you preserved, what evidence would change your choice and what the simpler alternative costs. The displayed path contains authored dialogue decisions; it does not send requests or grade architectural correctness.\n\n| Choice | Why it can fit this case | Condition that would require a different answer |\n| --- | --- | --- |\n| Store work list with optional hints | Current records survive a missing or repeated wake-up in the proposed design | If the broker must be acceptance authority, specify and verify a different publication/recovery protocol |\n| Separate channel resources | Email pressure need not consume every push waiting task | Shared storage or a shared provider/account quota can still constrain both channels |\n| Conservative unknown hold | Avoids an automatic resend when an old call may still execute | It can omit a send after a marker-before-call crash; stronger provider cooperation or an explicit duplicate-risk choice changes the options |\n| Local request/business protection | Retained replay and scoped business uniqueness bound duplicate local intake | Seven-day expiry allows the old business identity again; local replay does not deduplicate an external provider effect |\n| Bounded scheduling and retries | Explicit budgets make overload and liveness costs visible | They do not create throughput, physical arrival deadlines, fairness across all tenants or unlimited retained-history capacity |\n\n### Handle follow-ups without changing the question silently\n\n**Email is disabled during retry backoff.** The stored hint does not freeze an old preference. Current authoritative eligibility is rechecked at BEGIN_SEND. Keep the Intent ineligible while a conditional retry plan is unfinished; then require current decision time at or after its persisted `nextEligibleAt` and strictly before the original 15-minute cutoff. A disabled preference suppresses a new authorization. It cannot recall an earlier authorized call.\n\n**A worker pauses after its marker.** A later lease, version gate, timeout, rollback or deadline cannot make an unrelated provider reject that call. Preserve its ordinal and unknown accounting. A marker can also precede a crash without a call, so default hold can sacrifice a notification. Explain the product’s risk choice instead of promising both guaranteed delivery and no duplication.\n\n**A provider says “not found.”** Ask which documented lookup/correlation contract and observation it represents. An identifier lost with the response is not magically known; a delayed old request may still arrive. Three read-only observation authorizations bound querying, not effect truth or resend permission. No fourth automatic query or fresh send is created by budget exhaustion.\n\n**The same order returns after seven days.** Protection expires without replay extension, and equality ends it. Inspect retained operational history before resubmission; an old pending/unknown Intent can coexist with newly accepted business work. Protection expiry is neither cancellation nor the 15-minute local-decision cutoff.\n\n**One hot recipient or tenant dominates.** A shared rate bucket can be correct while service is unfair. Keep the distinct active cap, recipient frequency bucket and persisted turns; explain why recipient fairness alone is not tenant fairness. A real broader fairness requirement needs a deliberately scoped additional policy.\n\n**The team asks for a different provider, bulk fan-out or SMS.** Revisit payload/identity, authentication, actual quota scope, contact lifecycle, effect/lookup semantics and migration. Do not multiply the existing allowance or reuse unknown attempts under a new provider. Those changes need a separately bounded extension and its prerequisites; the current workshop does not implement them.\n\n### Separate what is known from what needs verification\n\nExisting Java modules execute the bounded capacity, queue, retry, rate-limit, data-access, transaction and idempotency examples under their own contracts. They supply counterexamples and inspectable evidence, not one composed notification run. The ten-stage workshop is an authored design exercise. Physical durability, SQL isolation, provider guarantees, authentication, operating dashboards and hosted freshness need their own implementation or evidence.\n\nKeep the same distinctions in a daily project: write the decision boundary, list crash windows, inspect current source-correlated evidence, and name a threshold or changed requirement that would justify more complexity. A polished diagram and a saved self-check do not establish mastery or a hiring outcome.\n\n**Tempting mistake:** “I named a queue, retries and idempotency, so the system is reliable.” Explain what each protects, how long, and which external result remains unknown.\n\n**To a teammate:** “We can defend this simple design because its identities, budgets and uncertainty are explicit. The next change should solve a measured or stated pressure while preserving those boundaries.”\n\n**In an interview:** Recap the requirement, trace one normal path and one failure, name the chosen tradeoff and give a valid simpler or stronger alternative with its cost. Then invite the next constraint.\n\nUse the self-checks to judge your explanation, revise it and speak it aloud. All ten authored stages still require technical verification plus newcomer, assistive-technology, hosted, prerequisite and publication review; a chapter reference or completed note does not close those gates.\n",
+      "rubric": [
+        {
+          "id": "scope",
+          "prompt": "I clarified email/push scope, identities, success observations and qualitative objectives before selecting components or inventing a target."
+        },
+        {
+          "id": "baseline",
+          "prompt": "I defended a simple work authority, optional hints and explicit local/external boundaries with a valid simpler alternative."
+        },
+        {
+          "id": "flow",
+          "prompt": "I traced current send eligibility and an original Attempt, including conditional retry planning, persisted due time, preference and original cutoff."
+        },
+        {
+          "id": "scale",
+          "prompt": "I used estimates with their actual populations and justified channel, quota, frequency and fairness choices without claiming invented provider capacity."
+        },
+        {
+          "id": "failure",
+          "prompt": "I explained definitive no-effect versus unknown results, omission/duplication choices, retained history and old-holder limits under a changed condition."
+        },
+        {
+          "id": "explain",
+          "prompt": "I gave a concise adaptable pitch and deeper tradeoff discussion while separating independent model evidence, self-review and pending release gates."
+        }
+      ],
+      "sourceIds": [
+        "alex-xu-notification-v1",
+        "aws-safe-idempotent-apis",
+        "aws-retry-backoff-jitter",
+        "chubby-locks-sequencers",
+        "sre-service-objectives"
+      ],
+      "experimentLinks": [
+        {
+          "topicId": "capacity-estimation",
+          "label": "Defend a population and assumption",
+          "instruction": "Reproduce the earlier intent-operation calculation and change peak factor or channel count separately. Explain why mean concurrency and raw copies do not establish worker size or durable provider capacity."
+        },
+        {
+          "topicId": "queues-delivery",
+          "label": "Challenge ACK and dead-letter shortcuts",
+          "instruction": "Inspect lost-ack and overlapping-attempts. Explain why an ACK/lease/dead letter is distinct from its ledger effect, then state why this independent Java example is not a notification provider guarantee."
+        }
+      ],
+      "walkthroughs": [
+        {
+          "id": "interview-tradeoff-review",
+          "title": "Defend a tradeoff",
+          "summary": "Authored interview discussion: clarify scope, use the existing estimate, trace boundaries, then change a constraint. Selection reveals reasoning and never executes a notification or grades the answer.",
+          "nodes": [
+            {
+              "id": "interviewer",
+              "title": "Interviewer",
+              "detail": "Changes requirements and asks for evidence, boundaries and alternatives."
+            },
+            {
+              "id": "candidate",
+              "title": "Candidate",
+              "detail": "Explains the original bounded case in their own words, with no automated score."
+            },
+            {
+              "id": "design",
+              "title": "Design notes",
+              "detail": "Authored assumptions, arithmetic and tradeoffs; manually inspected discussion, not an executed architecture."
+            },
+            {
+              "id": "store",
+              "title": "Record store",
+              "detail": "Proposed local work/identity authority with required conditional semantics."
+            },
+            {
+              "id": "worker",
+              "title": "Channel worker",
+              "detail": "Current authorization and external-call responsibility; separate from a provider."
+            },
+            {
+              "id": "provider",
+              "title": "External provider",
+              "detail": "Its documented effect/evidence contract can differ from local receipt protection."
+            }
+          ],
+          "steps": [
+            {
+              "id": "clarify-scope",
+              "title": "Clarify the product boundary",
+              "from": "interviewer",
+              "to": "candidate",
+              "detail": "Ask about transactional email/push, one recipient, timely usefulness, acceptable backlog and duplicate-versus-omission priority. Requirements has no numeric SLO; agree the population and target before claiming one."
+            },
+            {
+              "id": "name-identities",
+              "title": "Name the work and evidence",
+              "from": "candidate",
+              "to": "design",
+              "detail": "Use n42 for the accepted group, email-42/push-42 for two independent Intents, and a1/a2 for Attempts. Separate local acceptance, provider evidence and recipient evidence; another HTTP replay is not new intent work."
+            },
+            {
+              "id": "justify-estimate",
+              "title": "Explain an assumption",
+              "from": "candidate",
+              "to": "design",
+              "detail": "Use the existing 1-million-event/2-million-intent baseline and assumed mean 1.25 calls per Intent. The max 3 marker envelope is conservative authorization accounting under the one-invocation-per-marker assumption; do not call it measured provider throughput."
+            },
+            {
+              "id": "draw-baseline",
+              "title": "Choose the simplest authority",
+              "from": "candidate",
+              "to": "store",
+              "detail": "A proposed store retains accepted work and protection; workers may poll it directly. Optional hints accelerate discovery. A real store must supply the stated local conditional semantics; no DB/broker/provider atomic commit is implied."
+            },
+            {
+              "id": "trace-authorization",
+              "title": "Trace the current decision",
+              "from": "candidate",
+              "to": "worker",
+              "detail": "Explain current preference/version and ownership/state, persisted due time, original 15-minute cutoff, marker/unresolved and actual shared provider/recipient guards. Record the Attempt before calling; unfinished retry planning is not eligible."
+            },
+            {
+              "id": "locate-external-gap",
+              "title": "Name the uncertainty window",
+              "from": "worker",
+              "to": "provider",
+              "detail": "Discuss the marker-before-call crash and a lost provider response as authored alternatives. Neither a local replay key nor a hint ACK identifies the external effect. A later opt-out or local deadline cannot recall an old authorized call."
+            },
+            {
+              "id": "change-scale",
+              "title": "Address one bottleneck",
+              "from": "interviewer",
+              "to": "candidate",
+              "detail": "Email becomes slow while push still has capacity. Justify separate bounded channel resources, actual shared quota scope, recipient frequency and fair turns; more queue, workers or jitter alone does not create provider allowance."
+            },
+            {
+              "id": "defend-alternative",
+              "title": "Defend the risk choice",
+              "from": "candidate",
+              "to": "design",
+              "detail": "Hold unknown work by default and explain possible omission. Compare a simpler poller, documented provider cooperation or an explicit duplicate-risk policy without clearing history or promising safe automatic failover."
+            },
+            {
+              "id": "challenge-history",
+              "title": "Handle a changed condition",
+              "from": "interviewer",
+              "to": "candidate",
+              "detail": "Ask about opt-out during backoff, a delayed old worker, not-found-now, replay after seven-day protection or a restore missing markers. Keep original evidence, budgets and current eligibility guards instead of restarting identities."
+            },
+            {
+              "id": "recap-next",
+              "title": "Recap and invite the next constraint",
+              "from": "candidate",
+              "to": "interviewer",
+              "detail": "Summarize scope, one normal path, one failure and the chosen tradeoff. State what independent Java examples demonstrate and which human/hosted/prerequisite/publication checks remain. Self-checks are learner judgments, not a hiring prediction."
             }
           ]
         }

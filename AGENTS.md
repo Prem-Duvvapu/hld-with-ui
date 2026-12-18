@@ -14,18 +14,22 @@ key history, original receipts and caller observations. [HLD-19C](docs/work-item
 [HLD-20A](docs/work-items/HLD-20A.md) establishes the Notification Service workshop and
 catalog-derived experiment destinations. [HLD-20B](docs/work-items/HLD-20B.md) adds
 Estimates/API/Data; [HLD-20C](docs/work-items/HLD-20C.md) adds Baseline/Flows.
-[HLD-20D](docs/work-items/HLD-20D.md) extends the direct draft at
-`/case-studies/notification-service` to eight stages with Evolution/Failures, content 1.3.0.
-Ten manually selected paths contain 131 authored decisions with complete text equivalents.
-Alex Xu’s Volume 1 notification chapter guides coverage; all examples and E1 budgets are
-original conditional choices. Separate active/unresolved accounting, local waiting tasks,
-provider/recipient authorization buckets, fair turns and bounded retry/lookup budgets.
+[HLD-20D](docs/work-items/HLD-20D.md) adds Evolution/Failures;
+[HLD-20E](docs/work-items/HLD-20E.md) adds Operations/Defense, completing ten authored
+stages at `/case-studies/notification-service`, content 1.4.0. Thirteen manually selected
+paths contain 165 authored decisions with complete text equivalents. Alex Xu’s Volume 1
+notification chapter guides coverage; all examples and E1 budgets are original conditional
+choices. Operations separates intake/cohort/marker/evidence populations, scoped signals,
+guarded incident response and late original evidence. Defense supplies a concise pitch,
+interview scaffold, simpler alternatives and changed-condition follow-ups.
+Preserve active/unresolved accounting, persisted due time and unfinished retry planning,
+original cutoff, marker/lookup budgets and source-correlated history through recovery.
 A marker precedes the call; unknown hold can omit a pre-call-crash send, and a local cutoff
 cannot recall an already-authorized provider call. Independent Java examples do not execute
 this notification protocol. Older notes/IDs remain with current review required.
-Operations, Defense and human/hosted/prerequisite/publication gates remain pending. Consult
-actual checks in the work item, [decision 0045](docs/decisions/0045-bounded-notification-evolution.md)
-and [the handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md). Four topics remain published;
+Human/hosted/prerequisite/publication gates remain pending; consult actual checks in each
+work item, [decision 0045](docs/decisions/0045-bounded-notification-evolution.md) and
+[the handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md). Four topics remain published;
 six draft topics and two draft workshops stay outside discovery. URL-shortener content/IDs,
 all production Java models/versions and original examples remain unchanged. No notification
 provider, pipeline simulator, authentication, physical database or external-effect guarantee is added.

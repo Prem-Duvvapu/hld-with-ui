@@ -125,5 +125,40 @@
     "supports": "Resource/admission controls and rate/burst accounting have distinct scopes. The workshop recipient-turn scheduler and exact budgets are original conditional design choices, not an implementation of Amazon systems or a delivery-rate guarantee.",
     "reviewedAt": "2026-12-15",
     "accessStatus": "available"
+  },
+  {
+    "id": "sre-monitoring",
+    "title": "Monitoring Distributed Systems",
+    "author": "Rob Ewaschuk",
+    "organization": "Google",
+    "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+    "sourceType": "book-chapter",
+    "relevantSections": "Monitoring purposes, user symptoms and latency/traffic/errors/saturation",
+    "supports": "Supports connecting service symptoms to scoped observations and resource pressure. The notification metrics, synthetic cohort, limits and incident are original proposed choices, not Google service evidence.",
+    "reviewedAt": "2026-12-18",
+    "accessStatus": "available"
+  },
+  {
+    "id": "sre-service-objectives",
+    "title": "Service Level Objectives",
+    "author": "Chris Jones, John Wilkes, Niall Murphy and Cody Smith",
+    "organization": "Google",
+    "url": "https://sre.google/sre-book/service-level-objectives/",
+    "sourceType": "book-chapter",
+    "relevantSections": "Selecting and collecting indicators; objectives and user-observation boundaries",
+    "supports": "Supports defining meaningful indicators, observation points and objectives. This case chooses no numeric SLO and its synthetic snapshot is not an effectiveness or delivery measurement.",
+    "reviewedAt": "2026-12-18",
+    "accessStatus": "available"
+  },
+  {
+    "id": "owasp-rest-security",
+    "title": "REST Security Cheat Sheet",
+    "organization": "OWASP",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+    "sourceType": "documentation",
+    "relevantSections": "HTTPS, access control, API-key limitations, management endpoints and sensitive request information",
+    "supports": "Supports scoped endpoint/resource access, privileged operational boundaries and credential handling. The workshop adds no authentication or deployment security implementation.",
+    "reviewedAt": "2026-12-18",
+    "accessStatus": "available"
   }
 ]
