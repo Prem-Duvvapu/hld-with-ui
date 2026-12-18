@@ -303,7 +303,8 @@ public final class ScalingStateSimulator {
         private void failStore(StoreOutage outage) {
             store.available = false;
             store.downStarted = now;
-            var affectedReads = reads.stream().filter(Read::active).toList();
+            var affectedReads = reads.stream().filter(Read::active)
+                    .sorted(Comparator.comparingInt(read -> read.page.index)).toList();
             var affectedPages = pages.stream().filter(p -> p.phase == Phase.WAITING_FOR_STORE
                     && p.read != null && p.read.active()).toList();
             for (var read : affectedReads) {

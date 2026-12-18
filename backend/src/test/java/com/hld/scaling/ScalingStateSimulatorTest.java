@@ -242,6 +242,23 @@ class ScalingStateSimulatorTest {
                 .extracting(Event::requestId).containsExactly("r5", "r3", "r2", "r4");
     }
 
+    @Test void atomicStoreFailureListsAffectedIdentitiesInInputOrderEvenWhenReadsWereOfferedLater() {
+        var result = simulator.run(input(Placement.EXTERNAL, Routing.ROUND_ROBIN,
+                List.of(new Node("a", 1, 12), new Node("b", 1, 12)), new Store(1, 12, 500),
+                List.of(page("r1", 0, 600, false), page("r2", 0, 10, false),
+                        page("r3", 0, 10, false), page("r4", 0, 10, false)),
+                List.of(), List.of(new StoreOutage("out", 1200, 1500))));
+        assertThat(result.finalState().store().reads()).extracting(ReadState::requestId)
+                .containsExactly("r1", "r2", "r4", "r3");
+        var failure = event(result, Kind.STORE_DOWN);
+        assertThat(failure.affectedRequestIds()).containsExactly("r3", "r4");
+        assertThat(failure.affectedReadIds()).containsExactly("r3-read", "r4-read");
+        assertThat(failure.postState().store().reads().stream().filter(r -> r.phase() == ReadPhase.FAILED))
+                .extracting(ReadState::requestId).containsExactly("r4", "r3");
+        assertThat(result.metrics().store().completedReads()).isEqualTo(2);
+        assertThat(result.metrics().store().failedReads()).isEqualTo(2);
+    }
+
     @Test void snapshotsInputsAndNestedCollectionsOwnTheirDataAndRunsRemainIsolated() throws Exception {
         var requests = new ArrayList<>(List.of(page("r1", 0, 10, true)));
         var input = input(Placement.REQUEST_INPUT, Routing.ROUND_ROBIN, List.of(new Node("a", 1, 0)), null, requests, List.of(), List.of());

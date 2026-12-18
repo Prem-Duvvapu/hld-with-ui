@@ -61,8 +61,8 @@ Checks actually executed on 2026-12-18:
 | Check | Result and scope |
 | --- | --- |
 | Initial Java compile | `./mvnw -B -DskipTests compile` passed on Java 17 bytecode. |
-| Core semantic/validation | All 50 targeted cases passed: 17 hand-calculated semantic/failure/tie/immutability/parallel-isolation tests and 33 whole-input rejection cases. |
-| Full Java verification | `./mvnw -B verify` passed: 1,121 discovered / 1,120 executed, zero failures/errors, one existing opt-in performance skip. Two configured-mapper tests round-trip all nine presets, cover every emitted kind/page phase, compare repeated serialized replay and measure explicit boundary fixtures. |
+| Core semantic/validation | All 51 core semantic/validation cases passed in the final full gate: 18 hand-calculated semantic/failure/tie/immutability/parallel-isolation tests and 33 whole-input rejection cases. |
+| Full Java verification | `./mvnw -B verify` passed: 1,122 discovered / 1,121 executed, zero failures/errors, one existing opt-in performance skip. Two configured-mapper tests round-trip all nine presets, cover every emitted kind/page phase, compare repeated serialized replay and measure explicit boundary fixtures. |
 | Boundary serialization | The explicit fixtures below fit existing configured request/whole-response caps. They do not prove universal byte or hosted-memory bounds. |
 
 | Placement | Input bytes | Response bytes | Events | Final virtual time (ms) |
@@ -76,6 +76,10 @@ identities. `bash -n start.sh`, `git diff --check` and current content/DAG/capab
 validation passed (12 entries, 76 questions, 64 checkpoints, 20 workshop stages). The copied
 executable jar passed the full packaged-runtime smoke, including exact earlier resources,
 all required model baselines, discovery/path guards and owned process/port cleanup.
+Review fixed atomic store-failure affected-read IDs to follow request input order, while
+retaining actual read-history offer order. A targeted reversed-offer-order regression passed
+in the final full Java gate.
+
 Required final-head Quality/Packaged-runtime/Browser CI and squash-delivery evidence belong
 in the contribution PR. No new UI check or schema/golden execution is claimed for this core.
 
