@@ -37,6 +37,17 @@ const expectedPaths = [
       { id: "decision-deadline-and-old-holder", nodes: 6, steps: 10 },
     ],
   },
+  {
+    stage: "operations",
+    paths: [
+      { id: "diagnose-channel-pressure", nodes: 7, steps: 12 },
+      { id: "reconcile-late-evidence", nodes: 7, steps: 12 },
+    ],
+  },
+  {
+    stage: "defense",
+    paths: [{ id: "interview-tradeoff-review", nodes: 6, steps: 10 }],
+  },
 ];
 function pathFor(stageId: string, id: string): Walkthrough {
   return workshop.stages
@@ -51,7 +62,7 @@ const cases = expectedPaths.flatMap(({ stage, paths }) =>
   })),
 );
 
-it("preserves the authored ownership, flow, evolution and failure path identities", () => {
+it("preserves the authored ownership, flow, evolution, failure, operations and defense path identities", () => {
   expect(
     workshop.stages
       .filter((stage) => stage.walkthroughs?.length)

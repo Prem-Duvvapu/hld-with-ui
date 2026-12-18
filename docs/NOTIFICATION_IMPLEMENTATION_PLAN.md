@@ -38,11 +38,13 @@ implemented drafts; publication requires each prerequisite's independent release
    [HLD-20D](work-items/HLD-20D.md) records the eight-stage draft and actual checks;
    [decision 0045](decisions/0045-bounded-notification-evolution.md) fixes the illustrative E1
    budget/authorization/reconciliation policy and its migration limits.
-5. **Operations and Defense.** Define useful signals and observation windows, rollout and
+5. **HLD-20E — Operations and Defense.** Define useful signals and observation windows, rollout and
    recovery/reconciliation checks, privacy/tenant boundaries, alternatives and migration.
    Include a concise interview pitch, deeper walkthrough, changed-condition prompts and
    self-review rubric. Complete all ten named stages before claiming the technical case is
    complete; Requirements alone is not the requested final coverage.
+   [HLD-20E](work-items/HLD-20E.md) records the ten-stage draft, scoped accounting,
+   guarded incident/recovery paths and interview discussion; consult its actual checks.
 6. **Release review.** Check newcomer teach-back, keyboard/screen reader, themes/mobile/zoom,
    hosted artifact freshness, prerequisite publication and every case gate. Keep the case
    draft until the actual evidence permits publication.
@@ -132,3 +134,20 @@ requires documented known correlation and separate bounded query admission; thre
 observation authorizations do not create resend permission. The default keeps unknown
 history and its capacity accounting. Operations/Defense must carry these same populations,
 clock/old-holder limits, source claims and migration/rollback rules forward.
+
+## Operations and explanation boundaries
+
+Operations uses an original five-minute cohort and a separate current inspection. Its
+1,000 HTTP attempts include 800 new two-channel groups; 1,600 Intents partition into
+900 waiting, 400 observed provider acceptances, 100 permanent refusals, 50 suppressed and
+150 unknown. Under the stated one-marker-per-attempted-Intent assumption, 650 markers
+and 1,050 active cohort Intents do not establish actual calls, deliveries or whole-service
+per-channel occupancy. Requirements still has no invented numeric SLO.
+
+A separately arrived original a1 response needs a trustworthy source, known correlation,
+deduplication and current summary guards. It creates no fourth lookup after the observation
+budget. Incomplete restored marker history pauses affected new authorizations rather than
+resetting work. Rollout/rollback preserves E1 eligibility, counters, original expiry and old
+unknown authority. Defense teaches these boundaries with a short pitch, two-minute
+scaffold, simpler poller alternative and changed-condition follow-ups. All ten stages remain
+authored design discussion, separate from Java experiment execution and publication review.

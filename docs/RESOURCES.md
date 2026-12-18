@@ -106,3 +106,16 @@ For specialized modules, add primary references before implementation. The prese
 ## Maintenance
 
 Lesson resource entries should link directly to the relevant page/section, identify the claim supported, and record the review date. Recheck changing product behavior when its lesson is modified. Keep historical papers clearly labeled as describing their original systems. A broken external link should lead to a replacement source or honest unavailable label, not deletion of attribution.
+
+## Notification operations review (2026-12-18)
+
+HLD-20E carries the documented Volume 1 chapter 10 review forward. The official Google SRE
+[Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/)
+and [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/)
+chapters were opened for scoped signals, user-observation boundaries and objectives;
+[OWASP REST Security](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)
+was checked for endpoint/resource authorization, credentials and sensitive information.
+Reuse the existing source IDs for these same documents. Cohort numbers, E1 policies,
+recovery paths and interview dialogue are original authored exercises, not source-system
+measurements. No new full Volume 2 reading, provider, dashboard or security implementation
+is claimed. Exact source scopes are recorded with the Notification resource entries.

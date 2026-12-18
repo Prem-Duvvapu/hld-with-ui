@@ -76,12 +76,12 @@ class NotificationWorkshopFlowsTest {
                 .findFirst().orElseThrow().input());
     }
 
-    @Test void theCurrentDraftPreservesEveryEarlierAnswerIdentityAndCannotPassPublication() {
+    @Test void theTenStageDraftPreservesEarlierAnswerIdentityAndStillRequiresPublishedExperimentTargets() {
         var original = detail();
         assertThat(original.entry().status()).isEqualTo("draft");
-        assertThat(original.entry().contentVersion()).isEqualTo("1.3.0");
+        assertThat(original.entry().contentVersion()).isEqualTo("1.4.0");
         assertThat(original.workshop().stages()).extracting(Workshop.WorkshopStage::id)
-                .containsExactly("requirements", "estimates", "api", "data", "baseline", "flows", "evolution", "failures");
+                .containsExactly("requirements", "estimates", "api", "data", "baseline", "flows", "evolution", "failures", "operations", "defense");
         var originalRubrics = Map.of(
                 "requirements", List.of("meaning", "identity", "preferences", "limits", "objectives", "explain"),
                 "estimates", List.of("populations", "calculator", "storage", "boundary", "recovery", "explain"),
@@ -95,7 +95,7 @@ class NotificationWorkshopFlowsTest {
                 entry.lessonPath(), entry.questionsPath(), entry.resourcesPath(), entry.checkpointsPath(), entry.workshopPath(),
                 entry.simulationIds(), entry.estimatorIds(), entry.contentVersion(), entry.reviewedAt(), entry.sourceIds());
         assertThatThrownBy(() -> WorkshopValidator.validate(published, original.workshop(), catalog.publishedTopics()))
-                .isInstanceOf(IllegalStateException.class).hasMessageContaining("every design stage");
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("published workshops require published targets");
     }
 
     @Test void fourTypedAuthoredPathsHaveCompleteParticipantAndStepTextWithoutExecutionFields() {

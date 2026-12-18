@@ -361,7 +361,7 @@
     "id": "notification-service",
     "kind": "case-study",
     "title": "Notification Service",
-    "summary": "Evolve notification channels under load; explain scoped budgets, fair turns, bounded retries and uncertain provider outcomes.",
+    "summary": "Build and defend a notification design across ten draft stages, from acceptance and channel isolation to recovery, operations and interview reasoning.",
     "category": "Case Studies",
     "level": "Intermediate",
     "order": 12,
@@ -377,15 +377,16 @@
       "Explain bounded retries, provider isolation and an uncertain send without promising exactly-once delivery.",
       "Derive event, intent and attempt demand and defend bounded intake, retention and access paths.",
       "Trace normal, suppressed and unknown sends while separating work authority, local authorization and provider evidence.",
-      "Distinguish backlog, authorization frequency, channel isolation and fair turns; defend bounded retry/reconciliation and a safe policy migration."
+      "Distinguish backlog, authorization frequency, channel isolation and fair turns; defend bounded retry/reconciliation and a safe policy migration.",
+      "Diagnose channel pressure with scoped signals, preserve evidence through recovery and explain a simple design with changed-condition tradeoffs."
     ],
     "capabilities": ["case-study"],
     "workshopPath": "case-studies/notification-service/workshop.json",
     "resourcesPath": "case-studies/notification-service/resources.json",
     "simulationIds": [],
     "estimatorIds": [],
-    "contentVersion": "1.3.0",
-    "reviewedAt": "2026-12-15",
+    "contentVersion": "1.4.0",
+    "reviewedAt": "2026-12-18",
     "sourceIds": [
       "rfc-9110-http-semantics",
       "aws-sqs-at-least-once",
@@ -397,7 +398,10 @@
       "chubby-locks-sequencers",
       "alex-xu-notification-v1",
       "aws-retry-backoff-jitter",
-      "aws-multitenant-fairness"
+      "aws-multitenant-fairness",
+      "sre-monitoring",
+      "sre-service-objectives",
+      "owasp-rest-security"
     ]
   }
 ]
