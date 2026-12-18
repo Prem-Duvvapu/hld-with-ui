@@ -119,3 +119,19 @@ Reuse the existing source IDs for these same documents. Cohort numbers, E1 polic
 recovery paths and interview dialogue are original authored exercises, not source-system
 measurements. No new full Volume 2 reading, provider, dashboard or security implementation
 is claimed. Exact source scopes are recorded with the Notification resource entries.
+
+## Scaling-state core review (2026-12-18)
+
+Alex Xu Volume 1 chapter 1 is the primary coverage reference. The reviewed text covers
+single-server/database/scaling/balancer sections (one-based PDF pages 6–10), stateful and
+stateless web tiers (20–22), observability/next bottlenecks (26–27) and the scaling summary
+(32) in the owner-linked reading copy above. This is a section review; no whole chapter,
+embedded-figure or full Volume 2 review is claimed. No book asset or prose is copied.
+
+The [Spring Session reference](https://docs.spring.io/spring-session/reference/),
+[ALB stickiness documentation](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#sticky-sessions)
+and [Google SRE overload chapter](https://sre.google/sre-book/handling-overload/) were opened
+for narrow state-locality, affinity and resource-boundary questions. The Java core is an
+original read-only preference experiment, not those products' behavior, a real session
+library, authentication, replication or production performance evidence. Model assumptions
+and remaining gates are explicit in [the handoff](SCALING_STATE_IMPLEMENTATION_PLAN.md).

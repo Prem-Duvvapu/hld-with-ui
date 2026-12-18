@@ -124,6 +124,14 @@ and publication review remain pending in
 [the handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md). Four topics remain published;
 both workshops stay outside discovery.
 
+## Scaling & State Java core
+
+A bounded Java core compares complete requests, node-local preferences and an external
+read-only store. Nine original scenarios show added capacity, sticky-session skew, lost
+local state and shared-store pressure. This is not an available UI topic yet: standalone
+contract evidence and API/UI integration remain next. See [HLD-21A](docs/work-items/HLD-21A.md)
+and [the staged plan](docs/SCALING_STATE_IMPLEMENTATION_PLAN.md).
+
 ## Record your learning
 
 The first learning path separates saved answers from progress you explicitly record. Expand

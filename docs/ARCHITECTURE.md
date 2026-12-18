@@ -400,3 +400,13 @@ than inferred. HTTP 1.15.0 preserves canonical Workshop schema 1 and existing co
 identities. See [decision 0043](decisions/0043-catalog-derived-workshop-destinations.md) and
 [HLD-20A](work-items/HLD-20A.md) for actual verification. Notification is an authored workshop,
 not a new simulation or deployed notification system.
+
+## Unregistered scaling-state Java core
+
+[HLD-21A](work-items/HLD-21A.md) adds `com.hld.scaling`: pure input/result records,
+whole-input validation, nine presets and request-local execution. No Spring bean,
+controller, catalog topic, OpenAPI component or frontend capability is registered. The
+completed-only bounded core owns application/store workers, FIFO queues, state placement,
+affinity, failure transitions, knowledge and metrics. [Decision 0046](decisions/0046-scaling-state-ownership-and-failure.md)
+fixes ordering and ownership; [the handoff](SCALING_STATE_IMPLEMENTATION_PLAN.md) keeps
+standalone schema/golden evidence and actual API/UI integration as subsequent gates.
