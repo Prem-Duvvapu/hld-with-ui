@@ -125,7 +125,7 @@ test("notification Java detail reconciles canonical content and draft destinatio
   const detail = (await response.json()) as CaseStudyDetail;
   expect(valid(detail), JSON.stringify(valid.errors)).toBe(true);
   expect(detail.workshop).toEqual(content);
-  expect(detail.workshop.contentVersion).toBe("1.3.0");
+  expect(detail.workshop.contentVersion).toBe("1.4.0");
   expect(detail.entry.contentVersion).toBe(detail.workshop.contentVersion);
   expect(detail.workshop.stages.map((stage) => stage.id)).toEqual([
     "requirements",
@@ -136,6 +136,8 @@ test("notification Java detail reconciles canonical content and draft destinatio
     "flows",
     "evolution",
     "failures",
+    "operations",
+    "defense",
   ]);
   expect(
     detail.workshop.stages[0]!.rubric.map((criterion) => criterion.id),
@@ -211,7 +213,7 @@ test("notification Java detail reconciles canonical content and draft destinatio
   await page.goto(route);
   await expect(
     page.getByRole("region", { name: "Draft workshop", exact: true }),
-  ).toContainText("8 authored stages");
+  ).toContainText("10 authored stages");
   await expect(
     page.getByRole("button", { name: "Next stage", exact: true }),
   ).toBeEnabled();
@@ -276,7 +278,7 @@ test("notification related links open all seven actual renderers and history ret
   expect(posts).toHaveLength(0);
 });
 
-test("all eight notification stages preserve independent reasoning and self-checks through backup, reset, import and Home resume", async ({
+test("all ten notification stages preserve independent reasoning and self-checks through backup, reset, import and Home resume", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -306,6 +308,7 @@ test("all eight notification stages preserve independent reasoning and self-chec
       answer: { kind: "choice", optionId: index % 2 === 0 ? "yes" : "revisit" },
     })),
   ]);
+  expect(expected).toHaveLength(80);
   for (const stage of content.stages) {
     await chooseStage(page, stage);
     await expect(original(page)).toHaveValue("");
@@ -329,10 +332,10 @@ test("all eight notification stages preserve independent reasoning and self-chec
   }
   await page.reload();
   await expect(original(page)).toHaveValue(
-    "Original failures: name the boundary and assumptions.",
+    "Original defense: name the boundary and assumptions.",
   );
   await expect(revision(page)).toHaveValue(
-    "Revision failures: explain the failure and one alternative.",
+    "Revision defense: explain the failure and one alternative.",
   );
   const pending = page.waitForEvent("download");
   await page
@@ -396,10 +399,10 @@ test("all eight notification stages preserve independent reasoning and self-chec
     .getByRole("link", { name: "Continue saved work", exact: true })
     .click();
   await expect(page).toHaveURL(
-    /\/case-studies\/notification-service\?stage=failures$/,
+    /\/case-studies\/notification-service\?stage=defense$/,
   );
   await expect(original(page)).toHaveValue(
-    "Original failures: name the boundary and assumptions.",
+    "Original defense: name the boundary and assumptions.",
   );
   await page.goto("/case-studies/url-shortener?stage=requirements");
   await expect(original(page)).toHaveValue(/ownership and expiry/);
@@ -483,6 +486,41 @@ test("notification stage deep links and keyboard history retain distinct drafts 
   await page.reload();
   await expect(original(page)).toHaveValue(/unknown send/);
   await page.goto(`${route}?stage=operations`);
+  await expect(
+    page.getByRole("heading", { name: "Operations", level: 2, exact: true }),
+  ).toBeVisible();
+  await original(page).fill(
+    "Diagnose scoped pressure while preserving unknown history.",
+  );
+  await chooseStage(
+    page,
+    content.stages.find((stage) => stage.id === "defense")!,
+  );
+  await original(page).fill(
+    "Defend the smallest design with explicit boundaries and tradeoffs.",
+  );
+  await page.goBack();
+  await expect(page).toHaveURL(/stage=operations$/);
+  await expect(original(page)).toHaveValue(/scoped pressure/);
+  await expect(
+    page.getByRole("heading", { name: "Operations", level: 2, exact: true }),
+  ).toBeFocused();
+  await page.goForward();
+  await expect(page).toHaveURL(/stage=defense$/);
+  await expect(original(page)).toHaveValue(/smallest design/);
+  await expect(
+    page.getByRole("heading", { name: "Defense", level: 2, exact: true }),
+  ).toBeFocused();
+  await page.reload();
+  await expect(original(page)).toHaveValue(/smallest design/);
+  await page.goto(`${route}?stage=defense`);
+  await expect(
+    page.getByRole("heading", { name: "Defense", level: 2, exact: true }),
+  ).toBeVisible();
+  await expect(original(page)).toHaveValue(/smallest design/);
+  await page.goto(`${route}?stage=operations`);
+  await expect(original(page)).toHaveValue(/scoped pressure/);
+  await page.goto(`${route}?stage=future-stage`);
   await expect(
     page
       .getByRole("status")
@@ -648,11 +686,34 @@ const legacyNotificationStages = [
       "explain",
     ],
   },
+  {
+    id: "evolution",
+    checks: [
+      "bottleneck",
+      "admission",
+      "scope",
+      "frequency",
+      "fairness",
+      "migration",
+    ],
+  },
+  {
+    id: "failures",
+    checks: [
+      "classification",
+      "budget",
+      "unknown",
+      "overload",
+      "history",
+      "explain",
+    ],
+  },
 ];
 
 for (const previousVersion of [
   { version: "1.1.0", stages: legacyNotificationStages.slice(0, 4) },
-  { version: "1.2.0", stages: legacyNotificationStages },
+  { version: "1.2.0", stages: legacyNotificationStages.slice(0, 6) },
+  { version: "1.3.0", stages: legacyNotificationStages },
 ])
   test(`notification ${previousVersion.version} notes stay on their ${previousVersion.stages.length} stable stages while current references require fresh review`, async ({
     page,
@@ -792,6 +853,11 @@ const authoredNotificationPaths = [
       "decision-deadline-and-old-holder",
     ],
   },
+  {
+    stage: "operations",
+    ids: ["diagnose-channel-pressure", "reconcile-late-evidence"],
+  },
+  { stage: "defense", ids: ["interview-tradeoff-review"] },
 ];
 
 for (const expected of authoredNotificationPaths)
@@ -1065,7 +1131,7 @@ test("invalid notification destination metadata fails visibly, preserves answers
 });
 
 for (const theme of ["light", "dark"] as const) {
-  test(`all eight notification stages fit mobile tablet desktop with reduced motion in ${theme}`, async ({
+  test(`all ten notification stages fit mobile tablet desktop with reduced motion in ${theme}`, async ({
     page,
   }, info) => {
     test.setTimeout(120_000);

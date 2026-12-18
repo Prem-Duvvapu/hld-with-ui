@@ -74,13 +74,13 @@ class NotificationWorkshopEvolutionTest {
                 .findFirst().orElseThrow().input());
     }
 
-    @Test void eightStageMetadataKeepsAllSixEarlierRubricIdentitiesAndNoNotificationRuntime() {
+    @Test void tenStageMetadataKeepsAllSixEarlierRubricIdentitiesAndNoNotificationRuntime() {
         var detail = catalog.caseStudy("notification-service");
         assertThat(detail.entry().status()).isEqualTo("draft");
-        assertThat(detail.entry().contentVersion()).isEqualTo("1.3.0");
+        assertThat(detail.entry().contentVersion()).isEqualTo("1.4.0");
         assertThat(detail.workshop().contentVersion()).isEqualTo(detail.entry().contentVersion());
         assertThat(detail.workshop().stages()).extracting(Workshop.WorkshopStage::id)
-                .containsExactly("requirements", "estimates", "api", "data", "baseline", "flows", "evolution", "failures");
+                .containsExactly("requirements", "estimates", "api", "data", "baseline", "flows", "evolution", "failures", "operations", "defense");
         var previousRubrics = Map.of(
                 "requirements", List.of("meaning", "identity", "preferences", "limits", "objectives", "explain"),
                 "estimates", List.of("populations", "calculator", "storage", "boundary", "recovery", "explain"),

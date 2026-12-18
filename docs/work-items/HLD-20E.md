@@ -73,8 +73,11 @@ Checks actually executed on 2026-12-18:
 | Plan/content/launcher/whitespace | Plan validation passed: 142 documents, 762 local links, 59 curriculum IDs and 12 catalog identities. Current content validation passed: 12 entries, 76 questions, 64 checkpoints and 20 total workshop stages, including DAG/capability/source checks. `bash -n start.sh` and `git diff --check` passed. |
 | Java | Full `./mvnw -B verify` passed: 1,069 discovered / 1,068 executed, zero failures/errors and one existing opt-in performance skip. Ten added authored-contract tests check actual lesson operands and recovery/identity/knowledge boundaries; the executable jar includes the ten-stage content. |
 
-Contracts, frontend, copied runtime, browser/layout/zoom/capture verification and final-head
-CI remain pending. Do not treat this intermediate record as completed delivery evidence.
+| Contracts | `npm run contracts:check` passed: deterministic generation, no generated-file drift and all 1,090 fixtures passed. Current source validation also passed after the review correction. |
+| Reviewed Java package | After replacing the stale Failures-stage navigation sentence, the five affected Java/API test classes passed all 64 cases and repackaged the exact current content. |
+
+Frontend, final copied runtime, browser/layout/zoom/capture verification and final-head CI
+remain pending. Do not treat this intermediate record as completed delivery evidence.
 
 Source review: the documented Volume 1 chapter 10 reading is carried forward; no new full
 Volume 2 reading is claimed. The official SRE monitoring/SLO chapters and OWASP REST
