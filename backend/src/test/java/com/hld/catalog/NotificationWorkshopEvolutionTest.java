@@ -157,7 +157,8 @@ class NotificationWorkshopEvolutionTest {
         assertThat(step(path, "read-per-channel").detail()).contains("active100", "refill1/min burst3");
         assertThat(stage("evolution").reference()).contains("50,000", "1,000/channel", "16 tasks/channel/process",
                 "75 permits/s", "1 permit/minute", "not a frequency limit", "including retries",
-                "not global provider concurrency", "not establish equal tenant service");
+                "not global provider concurrency", "not establish equal tenant service",
+                "decisionTime >= current nextEligibleAt", "ineligible until", "clock/failover assumptions");
     }
 
     @Test void migrationDeniesNewStaleDecisionsButPreservesOldExternalAuthorityAndHistory() {
@@ -188,13 +189,14 @@ class NotificationWorkshopEvolutionTest {
         edge(path, "begin-second", "worker", "store");
         edge(path, "call-second", "worker", "provider");
         assertThat(step(path, "definitive-refusal").detail()).contains("hypothetical documented contract", "cannot execute later");
-        assertThat(step(path, "retain-refusal").detail()).contains("ordinal1 is never refunded");
+        assertThat(step(path, "retain-refusal").detail()).contains("ordinal1 is never refunded", "ineligible", "conditional plan");
         assertThat(step(path, "plan-retry").detail()).contains("0.8seconds", "2seconds", "neither ordinal2");
         assertThat(step(path, "current-preference").detail()).contains("version8", "would suppress instead");
-        assertThat(step(path, "begin-second").detail()).contains("no unresolved", "before the original cutoff", "charge together");
+        assertThat(step(path, "begin-second").detail()).contains("no unresolved", "before the original cutoff", "charge together", "decisionTime >= nextEligibleAt", "early or duplicate hint");
         assertThat(step(path, "retain-acceptance").detail()).contains("a1 refusal", "Push-42", "receipt is unchanged");
         assertThat(stage("failures").reference()).contains("3 persisted BEGIN_SEND markers", "including the original",
-                "[0, 1 second]", "[0, 2 seconds]", "equality closes the window", "Zero jitter is possible");
+                "[0, 1 second]", "[0, 2 seconds]", "equality closes the window", "Zero jitter is possible",
+                "authoritative store decision time", "reuse the winning plan", "early or duplicate hint");
     }
 
     @Test void unknownObservationNeedsRealCorrelationAndNeverTurnsQueryBudgetIntoSendPermission() {

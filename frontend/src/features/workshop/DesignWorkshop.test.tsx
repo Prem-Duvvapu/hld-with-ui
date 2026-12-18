@@ -445,16 +445,18 @@ it("keeps eight notification stages independently editable and preserves reviewe
   const navigation = screen.getByRole("navigation", {
     name: "Workshop stages",
   });
+  const focusedStage = (title: string) => {
+    const article = document.activeElement?.closest("article");
+    expect(article).toBeInstanceOf(HTMLElement);
+    const scope = within(article!);
+    expect(scope.getByRole("heading", { name: title, level: 2 })).toHaveFocus();
+    return scope;
+  };
   for (const stage of content.stages) {
     fireEvent.click(
       within(navigation).getByRole("button", { name: new RegExp(stage.title) }),
     );
-    const heading = screen.getByRole("heading", {
-      name: stage.title,
-      level: 2,
-    });
-    expect(heading).toHaveFocus();
-    const currentStage = within(heading.closest("article")!);
+    const currentStage = focusedStage(stage.title);
     expect(
       currentStage.getByRole("textbox", { name: "Your original answer" }),
     ).toHaveValue("");
@@ -482,11 +484,7 @@ it("keeps eight notification stages independently editable and preserves reviewe
     fireEvent.click(
       within(navigation).getByRole("button", { name: new RegExp(stage.title) }),
     );
-    const currentStage = within(
-      screen
-        .getByRole("heading", { name: stage.title, level: 2 })
-        .closest("article")!,
-    );
+    const currentStage = focusedStage(stage.title);
     expect(
       currentStage.getByRole("textbox", { name: "Your original answer" }),
     ).toHaveValue(`Original ${stage.id}: explain the boundary.`);

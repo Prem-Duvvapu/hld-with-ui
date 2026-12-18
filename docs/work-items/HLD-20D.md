@@ -61,7 +61,33 @@ is implemented; Operations and Defense follow separately.
 
 ## Verification evidence
 
-Implementation in progress. Record only checks actually executed and their final counts.
+Checks actually executed on 2026-12-15 and 2026-12-18 (browser/final-head CI still pending):
+
+| Check | Result and scope |
+| --- | --- |
+| Plan, launcher syntax and whitespace | `node scripts/validate-plan.mjs`, `bash -n start.sh` and `git diff --check` passed: 141 documents, 753 local links, 59 curriculum IDs and 12 catalog identities before review captures. |
+| Java | Final complete `./mvnw -B verify` passed: 1,059 discovered / 1,058 executed, zero failures/errors, one existing opt-in performance skip. Fifteen new tests cover typed/causal path contracts and independent limiter, retry and idempotency examples. |
+| Contracts/content | `npm run contracts:generate`, generated-file diff check and `npm run contracts:validate` passed: all 1,090 fixtures and 12 entries, 76 questions, 64 checkpoints, 18 total workshop stages. Generated types/schemas/OpenAPI and original model examples remain unchanged. |
+| Copied runtime | `python3 scripts/packaged-runtime-smoke.py --jar backend/target/hld-backend-0.1.0-SNAPSHOT.jar` passed: both exact workshop resources (Notification8, URL10), seven actual Notification destinations/model baselines, draft discovery/path guards and owned cleanup. |
+| Reviewed content/API package | After the timing-contract review, `./mvnw -B -Dtest=NotificationWorkshopEvolutionTest,NotificationWorkshopApiTest,NotificationWorkshopFlowsTest,NotificationWorkshopDesignTest verify` passed all 54 cases and repackaged the exact final content. |
+| Frontend gate | Typecheck, lint, formatting, all 995 tests in 93 files with `--maxWorkers=1`, and production build passed. After the reviewed prose clarification, the three affected workshop/page files passed all 36 cases. |
+| Focused answer regression | All 15 `DesignWorkshop.test.tsx` cases passed after scoping the eight-stage test to the focused article. The same stage-heading focus and every original/revision/check persistence assertion remain, with the same five-second timeout. |
+
+The initial full Java run found a new assertion expecting the word “before” while the
+reference used “precedes.” It now binds the actual marker-before-handoff wording; final
+complete Java verification passed. Some local verification commands were interrupted and
+were not counted as passes; only completed reruns are reported here. The first complete
+frontend run passed 994 cases and timed out in its eight-stage test. Scoping that test's
+queries avoids scanning hidden revealed stages; this is a test-query change, not a
+production performance benchmark. The subsequent full frontend gate passed all 995 cases.
+
+Independent review found a missing learner-facing due-time guard. BEGIN_SEND now explicitly
+rechecks authoritative decision time against current persisted nextEligibleAt. A temporary
+no-effect result leaves work ineligible until its conditional retry plan publishes, and
+recovery reuses that winning plan. Migration preserves planning/unknown states. The Java
+checks bind these conditions; the reviewer found no remaining issue in the corrected
+contract. A stale Requirements sentence now identifies only Operations/Defense as pending.
+Browser and final-head CI results follow before merge.
 
 Source review on 2026-12-15: the owner-provided Volume 1 copy was downloaded for reading
 outside the repository. Chapter 10 occupies PDF pages 151–165 in that copy; scope, initial

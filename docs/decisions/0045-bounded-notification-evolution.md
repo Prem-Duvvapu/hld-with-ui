@@ -43,6 +43,12 @@ assumptions. Closing that local window cannot revoke an old authorized call.
 Only a documented definitive transient no-effect result makes automatic retry eligible.
 For the two retries, choose and persist full-jitter delays from [0, 1 s] and [0, 2 s], also
 respecting any documented provider minimum wait. Recheck every gate at the actual decision.
+New work is initially eligible at acceptance. A temporary no-effect outcome leaves the
+Intent ineligible until a conditional update publishes retry-wait and its chosen
+`nextEligibleAt`; recover unfinished planning and reuse the winning plan. BEGIN_SEND
+rechecks authoritative decision time against that current persisted due time, even for
+early or duplicate hints.
+
 Permanent rejection closes retry eligibility. Generic HTTP status, timeout, a missing
 response, uncertain local marker acknowledgment or not-found-now cannot prove no effect.
 
