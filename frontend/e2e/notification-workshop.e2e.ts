@@ -499,18 +499,19 @@ test("notification stage deep links and keyboard history retain distinct drafts 
   await original(page).fill(
     "Defend the smallest design with explicit boundaries and tradeoffs.",
   );
+  // Browser history restores the stage and notes; explicit stage controls own heading focus.
   await page.goBack();
   await expect(page).toHaveURL(/stage=operations$/);
   await expect(original(page)).toHaveValue(/scoped pressure/);
   await expect(
     page.getByRole("heading", { name: "Operations", level: 2, exact: true }),
-  ).toBeFocused();
+  ).toBeVisible();
   await page.goForward();
   await expect(page).toHaveURL(/stage=defense$/);
   await expect(original(page)).toHaveValue(/smallest design/);
   await expect(
     page.getByRole("heading", { name: "Defense", level: 2, exact: true }),
-  ).toBeFocused();
+  ).toBeVisible();
   await page.reload();
   await expect(original(page)).toHaveValue(/smallest design/);
   await page.goto(`${route}?stage=defense`);
@@ -1131,14 +1132,16 @@ test("invalid notification destination metadata fails visibly, preserves answers
 });
 
 for (const theme of ["light", "dark"] as const) {
-  test(`all ten notification stages fit mobile tablet desktop with reduced motion in ${theme}`, async ({
-    page,
-  }, info) => {
-    test.setTimeout(120_000);
-    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-    await page.addInitScript(() => localStorage.removeItem("hld-practice-v1"));
-    const posts = observe(page);
-    for (const width of [320, 768, 1440]) {
+  for (const width of [320, 768, 1440]) {
+    test(`all ten notification stages fit mobile tablet desktop at ${width}px with reduced motion in ${theme}`, async ({
+      page,
+    }, info) => {
+      test.setTimeout(120_000);
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.addInitScript(() =>
+        localStorage.removeItem("hld-practice-v1"),
+      );
+      const posts = observe(page);
       await page.setViewportSize({ width, height: 960 });
       await page.goto(`${route}?stage=requirements`);
       for (const stage of content.stages) {
@@ -1178,7 +1181,7 @@ for (const theme of ["light", "dark"] as const) {
           });
         }
       }
-    }
-    expect(posts).toHaveLength(0);
-  });
+      expect(posts).toHaveLength(0);
+    });
+  }
 }

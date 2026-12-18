@@ -202,7 +202,7 @@ class NotificationWorkshopOperationsTest {
         assertThat(step(defense, "clarify-scope").detail()).contains("no numeric SLO");
         assertThat(step(defense, "draw-baseline").detail()).contains("workers may poll it directly", "Optional hints", "no DB/broker/provider atomic commit");
         assertThat(step(defense, "defend-alternative").detail()).contains("possible omission", "simpler poller", "without clearing history");
-        assertThat(step(defense, "recap-next").detail()).contains("human/hosted/prerequisite/publication", "not a hiring prediction");
+        assertThat(step(defense, "recap-next").detail()).contains("human, hosted, prerequisite and publication", "not a hiring prediction");
         var reference = stage("defense").reference();
         assertThat(reference).contains("An opening pitch you can adapt", "Build a two-minute explanation", "instead of claiming exactly-once delivery",
                 "not one composed notification run", "Seven-day expiry", "Protection expiry is neither cancellation");

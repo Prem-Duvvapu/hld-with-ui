@@ -70,14 +70,19 @@ Checks actually executed on 2026-12-18:
 
 | Check | Result and scope |
 | --- | --- |
-| Plan/content/launcher/whitespace | Plan validation passed: 142 documents, 762 local links, 59 curriculum IDs and 12 catalog identities. Current content validation passed: 12 entries, 76 questions, 64 checkpoints and 20 total workshop stages, including DAG/capability/source checks. `bash -n start.sh` and `git diff --check` passed. |
+| Plan/content/launcher/whitespace | Plan validation passed: 142 documents, 766 local links, 59 curriculum IDs and 12 catalog identities. Current content validation passed: 12 entries, 76 questions, 64 checkpoints and 20 total workshop stages, including DAG/capability/source checks. `bash -n start.sh` and `git diff --check` passed. |
 | Java | Full `./mvnw -B verify` passed: 1,069 discovered / 1,068 executed, zero failures/errors and one existing opt-in performance skip. Ten added authored-contract tests check actual lesson operands and recovery/identity/knowledge boundaries; the executable jar includes the ten-stage content. |
-
 | Contracts | `npm run contracts:check` passed: deterministic generation, no generated-file drift and all 1,090 fixtures passed. Current source validation also passed after the review correction. |
-| Reviewed Java package | After replacing the stale Failures-stage navigation sentence, the five affected Java/API test classes passed all 64 cases and repackaged the exact current content. |
+| Reviewed Java package | After replacing the stale Failures-stage navigation sentence, the five affected Java/API test classes passed all 64 cases and repackaged the exact current content. After the mobile wording correction, those 64 cases passed again; the three affected UI files also passed all 40 cases. |
+| Frontend | Typecheck, lint, formatting, all 999 tests in 93 files (`--maxWorkers=1`) and the production build passed. Ten-stage persistence retains every original/revision/check assertion and the original timeout. |
+| Copied runtime | The final repackaged jar passed `python3 scripts/packaged-runtime-smoke.py --jar backend/target/hld-backend-0.1.0-SNAPSHOT.jar`: Notification10/URL10 exact canonical resources, seven real destinations, model baselines, discovery/path guards and owned cleanup. |
+| Browser functional | Final corrected package: all 16 functional journeys passed in one completed run (2.5m), including exact Java/canonical delivery, all 165 decisions, 80 current stage records plus one URL answer through backup/reset/import/Home resume, direct/history routes, older 1.0/1.1/1.2/1.3 review, independent calculator transfer and metadata failure/retry. |
+| Responsive layout | All six viewport/theme cases passed, covering all ten stages and thirteen paths at 320/768/1440 widths in both themes with reduced motion. Light widths took 44.9/30.4/51.7s; dark 50.1/29.0/47.9s. Complete transcript, bounded diagram/table scroll, keyboard focus and no page overflow were checked. Each case retains the original 120-second timeout. |
+| Native zoom | Both actual Chromium extension 200% zoom cases passed: all ten stages/thirteen paths in light and dark at physical 1440/640 widths (CSS 720/320 with doubled DPR), with keyboard controls, related links and no page overflow. Each completed command took 1.7m. |
+| Captures/cleanup | Four final raw viewport captures were inspected in both themes after browser verification. The final copied-runtime rerun passed the exact current canonical resources; all owned runtime/capture/browser servers stopped and their ports were released. |
 
-Frontend, final copied runtime, browser/layout/zoom/capture verification and final-head CI
-remain pending. Do not treat this intermediate record as completed delivery evidence.
+Final-head required CI and squash-delivery evidence belong in the contribution PR; this
+local verification record does not replace those gates.
 
 Source review: the documented Volume 1 chapter 10 reading is carried forward; no new full
 Volume 2 reading is claimed. The official SRE monitoring/SLO chapters and OWASP REST
@@ -85,6 +90,32 @@ Security guidance were opened on 2026-12-18. All diagrams, example arithmetic, i
 interview paths are original. Supporting source IDs reuse the existing documents’ identities.
 Independent review of the proposal found no substantive E1/cohort/recovery contradiction;
 minor arithmetic/text spacing was corrected before integration.
+
+Runtime review found and corrected two issues. The new history test had assumed heading
+focus on browser Back/Forward, while the established renderer deliberately focuses only
+explicit stage controls. The test now checks history URL/content/notes and retains the
+strict keyboard-control focus checks; its corrected journey passed. A long slash-separated
+review phrase in the Defense transcript caused 17px page overflow at 320px. It now uses a
+plain-language list, with the Java authored-contract assertion updated. The initial layout
+runs correctly failed on that overflow. A later complete three-width run reached the
+existing 120-second test limit; responsive cases now separate each viewport/theme while
+retaining all ten stages, paths, assertions and the same timeout. The final clean functional/layout/native-zoom runs reported above passed after these corrections.
+
+
+## Visual review
+
+These selected raw viewport captures show the current manual path, diagram, controls and
+inspector. Narrow captures show the vertical reading order and bounded diagram region;
+complete transcripts and offscreen inspector content are verified by the browser checks.
+No image editing was applied.
+
+- [Operations, desktop light](../evidence/HLD-20E/notification-operations-1440-light.png)
+- [Operations, mobile dark](../evidence/HLD-20E/notification-operations-320-dark.png)
+- [Defense, mobile light](../evidence/HLD-20E/notification-defense-320-light.png)
+- [Defense, desktop dark](../evidence/HLD-20E/notification-defense-1440-dark.png)
+
+These artifacts do not establish newcomer comprehension, a screen-reader walkthrough,
+hosted backend freshness, prerequisite publication or release readiness.
 
 ## Handoff
 

@@ -2250,7 +2250,7 @@
               "title": "Recap and invite the next constraint",
               "from": "candidate",
               "to": "interviewer",
-              "detail": "Summarize scope, one normal path, one failure and the chosen tradeoff. State what independent Java examples demonstrate and which human/hosted/prerequisite/publication checks remain. Self-checks are learner judgments, not a hiring prediction."
+              "detail": "Summarize scope, one normal path, one failure and the chosen tradeoff. State what independent Java examples demonstrate and which human, hosted, prerequisite and publication checks remain. Self-checks are learner judgments, not a hiring prediction."
             }
           ]
         }
