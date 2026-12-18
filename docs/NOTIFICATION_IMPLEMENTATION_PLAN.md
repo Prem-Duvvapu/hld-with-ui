@@ -30,11 +30,14 @@ implemented drafts; publication requires each prerequisite's independent release
    fictional cross-model execution. [HLD-20C](work-items/HLD-20C.md) records the six-stage
    draft's actual technical checks; [decision 0044](decisions/0044-notification-work-list-and-send-cutoff.md)
    fixes the conditional work-list/authorization/unknown-hold boundary.
-4. **Evolution and Failures.** Address bounded fan-out/backlog, provider isolation, quota
+4. **HLD-20D — Evolution and Failures.** Address bounded fan-out/backlog, provider isolation, quota
    scope, recipient fairness, retry budgets/deadlines and dead-letter/reconciliation policy.
    Include opt-out during waiting, duplicate delivery, replay beyond retention and provider
    acceptance with a lost response. Explain when failover can repeat a send. Outbox/CDC or
    durable delivery claims require their own prerequisite implementation or explicit limits.
+   [HLD-20D](work-items/HLD-20D.md) records the eight-stage draft and actual checks;
+   [decision 0045](decisions/0045-bounded-notification-evolution.md) fixes the illustrative E1
+   budget/authorization/reconciliation policy and its migration limits.
 5. **Operations and Defense.** Define useful signals and observation windows, rollout and
    recovery/reconciliation checks, privacy/tenant boundaries, alternatives and migration.
    Include a concise interview pitch, deeper walkthrough, changed-condition prompts and
@@ -113,3 +116,19 @@ Append late evidence to its original Attempt and guard summary updates. The sele
 paths leave push independently pending, and provider acceptance remains distinct from
 recipient delivery. Evolution/Failures must preserve these boundaries while adding bounded
 admission, retry/reconciliation and provider-isolation policies.
+
+## Primary book reference and evolved policy
+
+Use Alex Xu’s System Design Interview, Volume 1, chapter 10 as the main teaching reference
+for this notification case: identify the scope, start simply, expose a bottleneck, evolve
+channel processing, and examine reliability and notification controls. The chapter was read
+on 2026-12-15; [the source register](RESOURCES.md) records what was actually consulted.
+E1 is the project’s original bounded design, not a copy of book figures or a provider claim.
+
+Preserve the distinction between persisted send authorizations, actual calls and effects.
+At most three markers, a 15-minute new-decision cutoff, shared provider/recipient buckets,
+active/unresolved slots and fair recipient turns remain separate guards. Reconciliation
+requires documented known correlation and separate bounded query admission; three consumed
+observation authorizations do not create resend permission. The default keeps unknown
+history and its capacity accounting. Operations/Defense must carry these same populations,
+clock/old-holder limits, source claims and migration/rollback rules forward.

@@ -13,22 +13,33 @@ key history, original receipts and caller observations. [HLD-19C](docs/work-item
 
 [HLD-20A](docs/work-items/HLD-20A.md) establishes the Notification Service workshop and
 catalog-derived experiment destinations. [HLD-20B](docs/work-items/HLD-20B.md) adds
-Estimates/API/Data. [HLD-20C](docs/work-items/HLD-20C.md) extends the draft at
-`/case-studies/notification-service` to six stages with Baseline ownership and three manual
-Flows paths, content 1.2.0. Paths are authored illustrations with complete text equivalents;
-independent Java examples do not execute the proposed notification protocol. The store is
-the proposed work authority, queue hints are advisory, and a local BEGIN_SEND marker means
-a provider call may have started. Default unknown hold can omit a pre-call-crash send;
-authorization is not provider fencing or recipient evidence. Older notes/IDs remain while
-current reference/check review is required. Evolution, Failures, Operations, Defense and
-human/hosted/prerequisite/publication gates remain pending; consult actual checks in the
-work item, [decision 0044](docs/decisions/0044-notification-work-list-and-send-cutoff.md) and
-[the handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md). Four topics remain published;
-six draft topics and two draft workshops stay outside discovery. Existing URL-shortener
-content/IDs and all model versions/examples remain unchanged. No notification provider,
-pipeline simulator, authentication, physical database or external-effect guarantee is added.
+Estimates/API/Data; [HLD-20C](docs/work-items/HLD-20C.md) adds Baseline/Flows.
+[HLD-20D](docs/work-items/HLD-20D.md) extends the direct draft at
+`/case-studies/notification-service` to eight stages with Evolution/Failures, content 1.3.0.
+Ten manually selected paths contain 131 authored decisions with complete text equivalents.
+Alex Xu’s Volume 1 notification chapter guides coverage; all examples and E1 budgets are
+original conditional choices. Separate active/unresolved accounting, local waiting tasks,
+provider/recipient authorization buckets, fair turns and bounded retry/lookup budgets.
+A marker precedes the call; unknown hold can omit a pre-call-crash send, and a local cutoff
+cannot recall an already-authorized provider call. Independent Java examples do not execute
+this notification protocol. Older notes/IDs remain with current review required.
+Operations, Defense and human/hosted/prerequisite/publication gates remain pending. Consult
+actual checks in the work item, [decision 0045](docs/decisions/0045-bounded-notification-evolution.md)
+and [the handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md). Four topics remain published;
+six draft topics and two draft workshops stay outside discovery. URL-shortener content/IDs,
+all production Java models/versions and original examples remain unchanged. No notification
+provider, pipeline simulator, authentication, physical database or external-effect guarantee is added.
 
 The owner considers **lld-with-ui the best existing project**. Use it as the primary product reference: shared module shell, hands-on operations, guided simulation, architecture/sequence diagrams, and design details. Other sibling repositories are secondary references. Their repository-specific agent rules do not automatically govern this repository.
+
+The owner selects **Alex Xu's System Design Interview, Volumes 1 and 2** as the primary
+content references (Volume 2 is coauthored with Sahn Lam). Start with the relevant book
+chapter for coverage, a simple baseline, bottlenecks and design tradeoffs; make the result
+understandable and explainable in the UI. Use official documentation and original papers
+to check precise mechanisms and current product guarantees. Record which sections were
+actually consulted; a contents page is coverage evidence, not a completed chapter review.
+Write original explanations, examples and diagrams. See [the source register](docs/RESOURCES.md).
+
 
 ## Read before working
 

@@ -76,12 +76,12 @@ class NotificationWorkshopFlowsTest {
                 .findFirst().orElseThrow().input());
     }
 
-    @Test void theSixStageDraftPreservesEveryEarlierAnswerIdentityAndCannotPassPublication() {
+    @Test void theCurrentDraftPreservesEveryEarlierAnswerIdentityAndCannotPassPublication() {
         var original = detail();
         assertThat(original.entry().status()).isEqualTo("draft");
-        assertThat(original.entry().contentVersion()).isEqualTo("1.2.0");
+        assertThat(original.entry().contentVersion()).isEqualTo("1.3.0");
         assertThat(original.workshop().stages()).extracting(Workshop.WorkshopStage::id)
-                .containsExactly("requirements", "estimates", "api", "data", "baseline", "flows");
+                .containsExactly("requirements", "estimates", "api", "data", "baseline", "flows", "evolution", "failures");
         var originalRubrics = Map.of(
                 "requirements", List.of("meaning", "identity", "preferences", "limits", "objectives", "explain"),
                 "estimates", List.of("populations", "calculator", "storage", "boundary", "recovery", "explain"),

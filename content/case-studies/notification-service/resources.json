@@ -5,9 +5,9 @@
     "organization": "IETF",
     "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3",
     "sourceType": "standard",
-    "relevantSections": "15.3.3: 202 Accepted; 15.5.10: 409 Conflict; 15.5.14: 413 Content Too Large",
-    "supports": "HTTP acceptance describes unfinished processing; conflict and content-size errors have distinct meanings. The workshop chooses its endpoint, exact status policy, limits, retention and product rules.",
-    "reviewedAt": "2026-12-07",
+    "relevantSections": "15.3.3: 202 Accepted; 15.5.10: 409 Conflict; 15.5.14: 413 Content Too Large; 10.2.3: Retry-After",
+    "supports": "HTTP acceptance describes unfinished processing; conflict and content-size errors have distinct meanings. The workshop chooses its endpoint, exact status policy, limits, retention and product rules. Retry-After communicates a wait interval/date, not proof that no effect occurred.",
+    "reviewedAt": "2026-12-15",
     "accessStatus": "available"
   },
   {
@@ -88,6 +88,42 @@
     "relevantSections": "2.4 Locks and sequencers (OSDI 2006)",
     "supports": "The protected recipient must check a sequencer for validity. Application-local ownership or fencing alone does not make an unrelated provider reject an old call. This is a narrow boundary illustration, not a Chubby, lease or consensus implementation.",
     "reviewedAt": "2026-12-07",
+    "accessStatus": "available"
+  },
+  {
+    "id": "alex-xu-notification-v1",
+    "title": "System Design Interview — An Insider's Guide, Volume 1: chapter 10",
+    "author": "Alex Xu",
+    "organization": "Byte Code LLC",
+    "url": "https://github.com/aasthas2022/SDE-Interview-and-Prep-Roadmap/blob/main/System%20Design/Resources/System%20Design%20Interview%20by%20Alex%20Xu.pdf",
+    "sourceType": "book-chapter",
+    "relevantSections": "Chapter 10, PDF pages 151–165 in the owner-provided reading copy: scope, baseline/evolution, reliability and notification controls",
+    "supports": "Primary teaching reference for the notification case progression and coverage. The workshop uses original diagrams, workload and conditional policies; it does not reproduce the chapter or infer provider guarantees from its simplified example. Chapter text was actually consulted outside the repository.",
+    "reviewedAt": "2026-12-15",
+    "accessStatus": "available"
+  },
+  {
+    "id": "aws-retry-backoff-jitter",
+    "title": "Timeouts, retries, and backoff with jitter",
+    "author": "Marc Brooker",
+    "organization": "Amazon Web Services",
+    "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+    "sourceType": "engineering-article",
+    "relevantSections": "Timeouts, retries/backoff, jitter and effects after timeout",
+    "supports": "Retries consume dependency capacity; backoff and jitter address retry timing, while a timeout does not establish absence of an effect. The workshop marker caps, time windows and provider-effect classification are original illustrative choices.",
+    "reviewedAt": "2026-12-15",
+    "accessStatus": "available"
+  },
+  {
+    "id": "aws-multitenant-fairness",
+    "title": "Fairness in multi-tenant systems",
+    "author": "David Yanacek",
+    "organization": "Amazon Web Services",
+    "url": "https://builder.aws.com/content/3Eupj3d2bo4fEvlzYbICMZNhQ3B/fairness-in-multi-tenant-systems",
+    "sourceType": "engineering-article",
+    "relevantSections": "Admission control, token buckets, quota scope and workload isolation",
+    "supports": "Resource/admission controls and rate/burst accounting have distinct scopes. The workshop recipient-turn scheduler and exact budgets are original conditional design choices, not an implementation of Amazon systems or a delivery-rate guarantee.",
+    "reviewedAt": "2026-12-15",
     "accessStatus": "available"
   }
 ]

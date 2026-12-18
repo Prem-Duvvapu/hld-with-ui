@@ -8,29 +8,68 @@ import type {
 import { WorkshopWalkthrough } from "./WorkshopWalkthrough";
 
 const workshop = authored as Workshop;
-const baseline = workshop.stages.find(
-  (stage) => stage.id === "baseline",
-)!.walkthroughs!;
-const flows = workshop.stages.find(
-  (stage) => stage.id === "flows",
-)!.walkthroughs!;
-const cases = [
-  { stage: "baseline", id: "state-and-hints", steps: 8 },
-  { stage: "flows", id: "normal-send", steps: 14 },
-  { stage: "flows", id: "preference-suppressed", steps: 12 },
-  { stage: "flows", id: "provider-response-lost", steps: 15 },
+const expectedPaths = [
+  {
+    stage: "baseline",
+    paths: [{ id: "state-and-hints", nodes: 7, steps: 8 }],
+  },
+  {
+    stage: "flows",
+    paths: [
+      { id: "normal-send", nodes: 7, steps: 14 },
+      { id: "preference-suppressed", nodes: 7, steps: 12 },
+      { id: "provider-response-lost", nodes: 7, steps: 15 },
+    ],
+  },
+  {
+    stage: "evolution",
+    paths: [
+      { id: "channel-isolation-and-fairness", nodes: 8, steps: 14 },
+      { id: "guarded-policy-migration", nodes: 7, steps: 12 },
+    ],
+  },
+  {
+    stage: "failures",
+    paths: [
+      { id: "retry-known-no-effect", nodes: 7, steps: 16 },
+      { id: "unknown-reconciliation", nodes: 7, steps: 18 },
+      { id: "backlog-admission", nodes: 8, steps: 12 },
+      { id: "decision-deadline-and-old-holder", nodes: 6, steps: 10 },
+    ],
+  },
 ];
 function pathFor(stageId: string, id: string): Walkthrough {
   return workshop.stages
     .find((stage) => stage.id === stageId)!
     .walkthroughs!.find((path) => path.id === id)!;
 }
+const cases = expectedPaths.flatMap(({ stage, paths }) =>
+  paths.map((path) => ({
+    stage,
+    ...path,
+    path: pathFor(stage, path.id),
+  })),
+);
+
+it("preserves the authored ownership, flow, evolution and failure path identities", () => {
+  expect(
+    workshop.stages
+      .filter((stage) => stage.walkthroughs?.length)
+      .map((stage) => ({
+        stage: stage.id,
+        paths: stage.walkthroughs!.map((path) => ({
+          id: path.id,
+          nodes: path.nodes.length,
+          steps: path.steps.length,
+        })),
+      })),
+  ).toEqual(expectedPaths);
+});
 
 it.each(cases)(
   "renders every authored participant and decision in $id without substituting model outcomes",
-  ({ stage, id, steps }) => {
-    const path = pathFor(stage, id);
-    expect(path.nodes).toHaveLength(7);
+  ({ path, nodes, steps }) => {
+    expect(path.nodes).toHaveLength(nodes);
     expect(path.steps).toHaveLength(steps);
     render(<WorkshopWalkthrough walkthroughs={[path]} />);
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
@@ -107,42 +146,42 @@ it.each(cases)(
   },
 );
 
-it("retains different manual positions for each notification flow and includes its own complete transcript", () => {
-  expect(baseline.map((path) => path.id)).toEqual(["state-and-hints"]);
-  expect(flows.map((path) => path.id)).toEqual([
-    "normal-send",
-    "preference-suppressed",
-    "provider-response-lost",
-  ]);
-  render(<WorkshopWalkthrough walkthroughs={flows} />);
-  const picker = screen.getByRole("combobox", { name: "Choose a walkthrough" });
-  flows.forEach((path, index) => {
-    fireEvent.change(picker, { target: { value: path.id } });
-    expect(screen.getByRole("status")).toHaveTextContent(
-      `Step 1 of ${path.steps.length}`,
-    );
-    const decisions = within(
-      screen.getByRole("list", { name: "Choose a decision" }),
-    ).getAllByRole("button");
-    fireEvent.click(decisions[index + 1]!);
-    expect(screen.getByLabelText("Selected decision")).toHaveTextContent(
-      path.steps[index + 1]!.detail,
-    );
-  });
-  flows.forEach((path, index) => {
-    fireEvent.change(picker, { target: { value: path.id } });
-    expect(screen.getByRole("status")).toHaveTextContent(
-      `Step ${index + 2} of ${path.steps.length}`,
-    );
-    expect(screen.getByLabelText("Selected decision")).toHaveTextContent(
-      path.steps[index + 1]!.detail,
-    );
-    const transcript = screen
-      .getByText("Complete text equivalent: participants and steps")
-      .closest("details")!;
-    for (const node of path.nodes)
-      expect(transcript).toHaveTextContent(node.detail);
-    for (const step of path.steps)
-      expect(transcript).toHaveTextContent(step.detail);
-  });
-});
+it.each(expectedPaths.filter((stage) => stage.paths.length > 1))(
+  "retains independent manual positions and complete text for every $stage path",
+  ({ stage, paths: expected }) => {
+    const paths = expected.map((path) => pathFor(stage, path.id));
+    render(<WorkshopWalkthrough walkthroughs={paths} />);
+    const picker = screen.getByRole("combobox", {
+      name: "Choose a walkthrough",
+    });
+    paths.forEach((path, index) => {
+      fireEvent.change(picker, { target: { value: path.id } });
+      expect(screen.getByRole("status")).toHaveTextContent(
+        `Step 1 of ${path.steps.length}`,
+      );
+      const decisions = within(
+        screen.getByRole("list", { name: "Choose a decision" }),
+      ).getAllByRole("button");
+      fireEvent.click(decisions[index + 1]!);
+      expect(screen.getByLabelText("Selected decision")).toHaveTextContent(
+        path.steps[index + 1]!.detail,
+      );
+    });
+    paths.forEach((path, index) => {
+      fireEvent.change(picker, { target: { value: path.id } });
+      expect(screen.getByRole("status")).toHaveTextContent(
+        `Step ${index + 2} of ${path.steps.length}`,
+      );
+      expect(screen.getByLabelText("Selected decision")).toHaveTextContent(
+        path.steps[index + 1]!.detail,
+      );
+      const transcript = screen
+        .getByText("Complete text equivalent: participants and steps")
+        .closest("details")!;
+      for (const node of path.nodes)
+        expect(transcript).toHaveTextContent(node.detail);
+      for (const step of path.steps)
+        expect(transcript).toHaveTextContent(step.detail);
+    });
+  },
+);
