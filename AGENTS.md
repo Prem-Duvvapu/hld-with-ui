@@ -34,6 +34,15 @@ six draft topics and two draft workshops stay outside discovery. URL-shortener c
 all production Java models/versions and original examples remain unchanged. No notification
 provider, pipeline simulator, authentication, physical database or external-effect guarantee is added.
 
+[HLD-21A](docs/work-items/HLD-21A.md) adds an unregistered pure Java `scaling-state`
+core with nine read-only preference scenarios, immutable snapshots and explicit routing,
+worker/FIFO, node-loss and external-store semantics. It models no authentication, real
+session library, database, replication or production measurements. See the work item for
+actual checks and [the handoff](docs/SCALING_STATE_IMPLEMENTATION_PLAN.md) for remaining
+standalone schemas/goldens, strict API/UI, Guided/design and release gates. No new catalog
+entry, HTTP endpoint or frontend route is introduced by this core; four published topics,
+six draft topics and two draft workshops remain unchanged.
+
 The owner considers **lld-with-ui the best existing project**. Use it as the primary product reference: shared module shell, hands-on operations, guided simulation, architecture/sequence diagrams, and design details. Other sibling repositories are secondary references. Their repository-specific agent rules do not automatically govern this repository.
 
 The owner selects **Alex Xu's System Design Interview, Volumes 1 and 2** as the primary

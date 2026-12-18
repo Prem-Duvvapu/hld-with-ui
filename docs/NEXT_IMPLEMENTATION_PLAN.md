@@ -84,6 +84,16 @@ verification belongs in each work item/PR;
 human/hosted/prerequisite publication gates remain open. No actual notification endpoints,
 provider, physical database or combined pipeline simulator are introduced by these stages.
 
+## Current scaling-state Java core
+
+[HLD-21A](work-items/HLD-21A.md) adds the pure Java core for preference ownership and
+application-node capacity, with nine scenarios and immutable returned evidence. Its
+[handoff](SCALING_STATE_IMPLEMENTATION_PLAN.md) keeps standalone contract/golden evidence
+as the next bounded contribution, before strict API and runnable frontend registration.
+It is not an available topic; current catalog/discovery and all earlier models remain
+unchanged. This foundation supports the later Rate Limiter workshop, which also requires
+replication. Consult the work item/PR for actual verification and remaining gates.
+
 ## 1. Objective and scope
 
 Deliver an excellent first learning path:

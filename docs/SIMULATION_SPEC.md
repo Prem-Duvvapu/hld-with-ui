@@ -486,3 +486,33 @@ remain distinct. Three clearly authored manual sequences contain 27 Java-verifie
 manual stepping sends no simulation request and is independent of Playground edits.
 Schema 1.0 / model 1.0.0 and all original examples remain unchanged. Human/hosted and
 publication review are separate from these technical checks.
+
+## Scaling & State Java core
+
+[HLD-21A](work-items/HLD-21A.md) adds unregistered `scaling-state`, with declared Java
+schema/model versions 1.0 / 1.0.0 and nine pure Java presets. There is no random seed, HTTP
+endpoint, catalog capability, standalone JSON schema/golden or frontend renderer yet.
+[The handoff](SCALING_STATE_IMPLEMENTATION_PLAN.md) defines those remaining contributions.
+
+Complete requests carry a non-sensitive theme; local sessions use only the selected node;
+external sessions read one bounded separate map. Workers remain occupied while waiting
+for a read. Affinity is independent from ownership, never searches the map, and recovery
+restores no preferences. A failed node loses its pages/rows but leaves admitted read work
+alive. Store outage atomically fails its reads and live callers while retaining rows by
+explicit assumption. Atomic affected-ID lists and whole post-states prevent half-failure
+snapshots. READ_RESPONSE_READY separates a completed lookup from its next local response.
+
+Each timestamp completes app work then reads, applies node/store DOWN then UP transitions,
+promotes store then node FIFO work, and admits input-ordered arrivals. Configured node/
+worker order breaks completion ties before request order; completion equality wins, but
+old queued work cannot start before that timestamp's failure. Settle the timestamp before
+termination; future no-op recovery alone cannot extend the trace. An orphan read can drain
+after its failed caller, with separate cumulative history and current outstanding gauge.
+
+Inputs cap nodes 3, per-node workers 3 / waiting 12, session rows 8, requests 12, node failures 3
+and store outages 2. Positive app/read durations and finite populations bound completion;
+256-event/callback and 60,000 ms assertions fail internally rather than emit false completed
+results. Metrics distinguish observed lookup from returned page, success latency from
+failure duration, actual partial work from scheduled finish, and UP-idle from DOWN worker
+intervals. Concrete boundary serialization measurements are fixture evidence, not a
+universal byte/memory or production throughput proof. Existing model behavior is unchanged.
