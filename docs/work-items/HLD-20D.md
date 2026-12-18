@@ -61,16 +61,17 @@ is implemented; Operations and Defense follow separately.
 
 ## Verification evidence
 
-Checks actually executed on 2026-12-15 and 2026-12-18 (browser/final-head CI still pending):
+Checks actually executed on 2026-12-15 and 2026-12-18 (final-head CI is recorded in the PR):
 
 | Check | Result and scope |
 | --- | --- |
 | Plan, launcher syntax and whitespace | `node scripts/validate-plan.mjs`, `bash -n start.sh` and `git diff --check` passed: 141 documents, 753 local links, 59 curriculum IDs and 12 catalog identities before review captures. |
-| Java | Final complete `./mvnw -B verify` passed: 1,059 discovered / 1,058 executed, zero failures/errors, one existing opt-in performance skip. Fifteen new tests cover typed/causal path contracts and independent limiter, retry and idempotency examples. |
+| Java | Complete `./mvnw -B verify` baseline passed: 1,059 discovered / 1,058 executed, zero failures/errors, one existing opt-in performance skip. Fifteen new tests cover typed/causal path contracts and independent limiter, retry and idempotency examples. |
 | Contracts/content | `npm run contracts:generate`, generated-file diff check and `npm run contracts:validate` passed: all 1,090 fixtures and 12 entries, 76 questions, 64 checkpoints, 18 total workshop stages. Generated types/schemas/OpenAPI and original model examples remain unchanged. |
 | Copied runtime | `python3 scripts/packaged-runtime-smoke.py --jar backend/target/hld-backend-0.1.0-SNAPSHOT.jar` passed: both exact workshop resources (Notification8, URL10), seven actual Notification destinations/model baselines, draft discovery/path guards and owned cleanup. |
 | Reviewed content/API package | After the timing-contract review, `./mvnw -B -Dtest=NotificationWorkshopEvolutionTest,NotificationWorkshopApiTest,NotificationWorkshopFlowsTest,NotificationWorkshopDesignTest verify` passed all 54 cases and repackaged the exact final content. |
 | Frontend gate | Typecheck, lint, formatting, all 995 tests in 93 files with `--maxWorkers=1`, and production build passed. After the reviewed prose clarification, the three affected workshop/page files passed all 36 cases. |
+| Browser journeys | All 17 targeted checks passed in five completed groups: 13 functional, one responsive check per theme and one native-zoom check per theme. Functional coverage traverses all 131 authored decisions, semantic participants, keyboard controls, transcripts, saved answers, history and legacy versions. Layout checks cover 320/768/1440 widths in both themes with reduced motion; native Chromium 200% zoom covers all eight stages and walkthroughs at physical 1440/640 widths. Owned servers stopped and ports were released after each group. |
 | Focused answer regression | All 15 `DesignWorkshop.test.tsx` cases passed after scoping the eight-stage test to the focused article. The same stage-heading focus and every original/revision/check persistence assertion remain, with the same five-second timeout. |
 
 The initial full Java run found a new assertion expecting the word “before” while the
@@ -87,7 +88,7 @@ no-effect result leaves work ineligible until its conditional retry plan publish
 recovery reuses that winning plan. Migration preserves planning/unknown states. The Java
 checks bind these conditions; the reviewer found no remaining issue in the corrected
 contract. A stale Requirements sentence now identifies only Operations/Defense as pending.
-Browser and final-head CI results follow before merge.
+The completed browser groups passed without assertion failures. An earlier combined run was interrupted and is not counted as a successful run; the smaller completed groups provide the reported evidence. Final-head full CI and merge evidence are recorded in the PR.
 
 Source review on 2026-12-15: the owner-provided Volume 1 copy was downloaded for reading
 outside the repository. Chapter 10 occupies PDF pages 151–165 in that copy; scope, initial
@@ -96,6 +97,22 @@ public volume comparison and companion links were reviewed. Full Volume 2 chapte
 was not inspected; its public chapter map informs future coverage only. All scenarios,
 policy values, explanations and diagrams here are original project adaptations. Supporting
 AWS retry/fairness articles and RFC 9110 Retry-After were checked for their narrow claims.
+
+## Visual review
+
+Selected walkthrough viewport captures were generated from the packaged Java API and production
+frontend, inspected in both themes, and copied without image editing. Desktop captures show
+the selected decision, controls and inspector; narrow captures show the vertical reading order
+and bounded diagram region. Complete inspector/transcript content and all steps are covered
+by the browser checks, rather than by these viewport crops.
+
+- [Evolution, desktop light](../evidence/HLD-20D/notification-evolution-1440-light.png)
+- [Evolution, mobile dark](../evidence/HLD-20D/notification-evolution-320-dark.png)
+- [Failures, mobile light](../evidence/HLD-20D/notification-failures-320-light.png)
+- [Failures, desktop dark](../evidence/HLD-20D/notification-failures-1440-dark.png)
+
+These checks do not establish newcomer comprehension, a screen-reader walkthrough, hosted
+backend identity or publication readiness. Those gates remain open.
 
 ## Handoff
 
