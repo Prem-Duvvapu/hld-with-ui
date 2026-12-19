@@ -409,4 +409,8 @@ controller, catalog topic, OpenAPI component or frontend capability is registere
 completed-only bounded core owns application/store workers, FIFO queues, state placement,
 affinity, failure transitions, knowledge and metrics. [Decision 0046](decisions/0046-scaling-state-ownership-and-failure.md)
 fixes ordering and ownership; [the handoff](SCALING_STATE_IMPLEMENTATION_PLAN.md) keeps
-standalone schema/golden evidence and actual API/UI integration as subsequent gates.
+actual API/UI integration as subsequent gates. [HLD-21B](work-items/HLD-21B.md) adds closed
+standalone schemas and 13 configured-Java input/result pairs without HTTP/OpenAPI registration.
+The content gate checks every pair; Java verifies exact parsed replay without writing, while
+strict Node fixtures check nested types, absence, modes and local state/event applicability.
+Cross-array references, schedules, causality and accounting remain Java responsibilities.

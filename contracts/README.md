@@ -297,3 +297,33 @@ route. Java resolves canonical references; the lazy detail schema and client gua
 shape, coverage, uniqueness and status/path identity. Canonical Workshop schema 1, existing
 URL-shortener content/version and simulation contracts remain unchanged. Draft eligibility
 is separate from published workshop/prerequisite gates. See [HLD-20A](../docs/work-items/HLD-20A.md).
+
+## Standalone Scaling & State contracts
+
+`scaling-state.input.schema.json` and `.result.schema.json` describe the bounded read-only
+preference model (schema `1.0`, model `1.0.0`). The 13 `examples/scaling-state-*-{input,result}.json`
+pairs come from the configured Java mapper: nine canonical presets plus zero web waiting
+capacity, recovery/arrival, running orphan and queued orphan/missing-lookup fixtures.
+There is no HTTP endpoint, OpenAPI component, catalog capability or frontend renderer yet.
+
+The content gate validates every pair. Strict Node fixtures check closed nested objects,
+versions, enums, types and bounds; placement-specific fields; page/read/worker knowledge;
+atomic failure membership fields; and population-specific latency availability. Store reads
+that outlive a failed caller keep their own history without creating a returned page.
+Input permits absent/null inapplicable fields; result serialization omits absent facts,
+so an explicit null result fact is invalid. Embedded input shape is checked against the
+standalone input schema. Schemas do not prove cross-array references, ordered schedules,
+causality, arithmetic, duplicate JSON-key rejection or integer token spelling. Java domain
+and semantic tests own relational/execution validation; raw transport is a later API gate.
+
+Ordinary `ScalingStateGoldenTest` compares parsed JSON with actual Java serialization,
+round-trips records and checks repeat replay; it never repairs examples. Intentional authoring:
+
+```bash
+(cd backend && ./mvnw -B -Dtest=ScalingStateGoldenTest -Dhld.writeScalingStateGoldens=true test)
+(cd frontend && npx prettier --write '../contracts/examples/scaling-state-*.json')
+```
+
+Review those diffs before running ordinary verification. This flag touches only Scaling &
+State examples. Production Java, other model goldens, versions and generated API types are
+unchanged. See [HLD-21B](../docs/work-items/HLD-21B.md) and [the staged plan](../docs/SCALING_STATE_IMPLEMENTATION_PLAN.md).

@@ -12,8 +12,10 @@ the future `rate-limiter-workshop` alongside the still-pending replication prere
 it does not add a prerequisite to the already published limiter concept.
 
 [HLD-21A](work-items/HLD-21A.md) records the bounded Java core and actual checks. The user
-requested delivery of the changes already in progress, so this contribution does not claim
+requested delivery of the changes already in progress, so that contribution did not claim
 standalone schemas/goldens, HTTP registration, catalog capability or a runnable frontend.
+[HLD-21B](work-items/HLD-21B.md) adds the standalone schema/golden gate: 13 actual configured-Java
+pairs and strict shape/applicability fixtures, with no model/version or HTTP/UI registration change.
 [Decision 0046](decisions/0046-scaling-state-ownership-and-failure.md) freezes its semantics.
 All later contributions begin from updated main on a fresh branch and retain their gates.
 
@@ -23,11 +25,13 @@ All later contributions begin from updated main on a fresh branch and retain the
    presets, deterministic execution, immutable snapshots, semantic/failure/tie/isolation
    tests and actual configured serialization/boundary measurements. Consult its work item
    for execution evidence; a Java core is not a complete available learning module.
-2. **Standalone contract evidence.** Add closed input/result JSON Schemas and canonical
-   configured-Java input/result pairs after reviewing existing semantic tests. Ordinary
-   verification compares without writing; author only the new model's goldens behind an
-   explicit opt-in flag. Add schema/type/unknown-field/mode/absence fixtures, domain-reference
-   tests and bounded serialization evidence. No HTTP/capability until this evidence passes.
+2. **HLD-21B — standalone contract evidence.** Closed input/result JSON Schemas and 13
+   configured-Java pairs cover all nine presets plus web-queue rejection, recovery/arrival
+   and running/queued orphan drains (including a known missing lookup). Ordinary verification
+   compares without writing; explicit authoring affects only this model. Strict fixtures check
+   type/bounds/unknown-field/mode/absence/event applicability. Existing Java domain-reference
+   and bounded serialization tests remain authoritative. Consult the work item for actual checks.
+   No HTTP/capability is registered by this contribution.
 3. **Strict API and runnable draft.** Connect descriptor/run endpoints to this unchanged
    core, existing byte/admission guards and generated frontend types. Register one draft
    topic from the canonical catalog. Build meaningful input controls, initial/post-event
@@ -60,8 +64,8 @@ nulls for explicit validation before execution; no silent sorting or repair occu
 | IDs | Authored ASCII `[a-z][a-z0-9-]{0,31}`; reserve session-store from app-node IDs |
 | Defensive bounds | 256 scheduled callbacks, 256 emitted events, 60000 virtual milliseconds; an internal breach throws instead of returning false completed evidence |
 
-A subsequent JSON contract must accept configured omission of inapplicable nulls while
-requiring applicable fields, reject non-null inapplicable fields and close nested objects.
+The standalone JSON contract accepts configured omission of inapplicable nulls while
+requiring applicable fields, rejects non-null inapplicable fields and closes nested objects.
 JSON Schema checks parsed shape/types/bounds/mode applicability; Java validates references,
 unique identities, temporal programs and execution. Do not claim schemas alone establish
 causality, duplicate JSON-key rejection or integer token spelling. Strict raw transport
