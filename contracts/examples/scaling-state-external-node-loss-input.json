@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "placement": "EXTERNAL",
+  "routing": "SESSION_AFFINITY",
+  "nodes": [
+    { "id": "a", "workers": 1, "queueCapacity": 12 },
+    { "id": "b", "workers": 1, "queueCapacity": 12 }
+  ],
+  "initialSessions": [
+    { "id": "session-asha", "theme": "BLUE", "ownerId": "session-store" }
+  ],
+  "store": { "workers": 1, "queueCapacity": 12, "readTimeMs": 10 },
+  "requests": [
+    {
+      "id": "r1",
+      "arrivalTimeMs": 0,
+      "appTimeMs": 100,
+      "sessionId": "session-asha"
+    },
+    {
+      "id": "r2",
+      "arrivalTimeMs": 200,
+      "appTimeMs": 100,
+      "sessionId": "session-asha"
+    },
+    {
+      "id": "r3",
+      "arrivalTimeMs": 450,
+      "appTimeMs": 100,
+      "sessionId": "session-asha"
+    }
+  ],
+  "nodeFailures": [
+    { "id": "lose-a", "nodeId": "a", "failAtMs": 50, "recoverAtMs": 400 }
+  ],
+  "storeOutages": []
+}

@@ -1,0 +1,538 @@
+{
+  "simulationId": "scaling-state",
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "kind": "simulation",
+  "status": "completed",
+  "input": {
+    "schemaVersion": "1.0",
+    "modelVersion": "1.0.0",
+    "placement": "EXTERNAL",
+    "routing": "ROUND_ROBIN",
+    "nodes": [{ "id": "a", "workers": 1, "queueCapacity": 12 }],
+    "initialSessions": [
+      { "id": "s", "theme": "BLUE", "ownerId": "session-store" }
+    ],
+    "store": { "workers": 1, "queueCapacity": 12, "readTimeMs": 100 },
+    "requests": [
+      { "id": "r1", "arrivalTimeMs": 0, "appTimeMs": 10, "sessionId": "s" }
+    ],
+    "nodeFailures": [
+      { "id": "loss", "nodeId": "a", "failAtMs": 50, "recoverAtMs": 200 }
+    ],
+    "storeOutages": []
+  },
+  "initialState": {
+    "timeMs": 0,
+    "nodes": [
+      {
+        "id": "a",
+        "available": true,
+        "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+        "queuedRequestIds": [],
+        "localSessions": []
+      }
+    ],
+    "bindings": [],
+    "store": {
+      "available": true,
+      "sessions": [{ "id": "s", "theme": "BLUE", "ownerId": "session-store" }],
+      "workers": [{ "id": "store-worker-1" }],
+      "queuedReadIds": [],
+      "reads": [],
+      "outstandingOrphanReads": 0
+    },
+    "requests": [
+      {
+        "id": "r1",
+        "arrivalTimeMs": 0,
+        "phase": "NOT_ARRIVED",
+        "webQueueWaitMs": 0,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 0
+      }
+    ]
+  },
+  "events": [
+    {
+      "sequence": 1,
+      "timeMs": 0,
+      "kind": "REQUEST_ARRIVED",
+      "requestId": "r1",
+      "sessionId": "s",
+      "explanation": "The authored page request arrives; it has not completed or selected state yet.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "store": {
+          "available": true,
+          "sessions": [
+            { "id": "s", "theme": "BLUE", "ownerId": "session-store" }
+          ],
+          "workers": [{ "id": "store-worker-1" }],
+          "queuedReadIds": [],
+          "reads": [],
+          "outstandingOrphanReads": 0
+        },
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 2,
+      "timeMs": 0,
+      "kind": "REQUEST_ROUTED",
+      "requestId": "r1",
+      "nodeId": "a",
+      "sessionId": "s",
+      "explanation": "Routing selects this available node without searching the preference-owner map.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "store": {
+          "available": true,
+          "sessions": [
+            { "id": "s", "theme": "BLUE", "ownerId": "session-store" }
+          ],
+          "workers": [{ "id": "store-worker-1" }],
+          "queuedReadIds": [],
+          "reads": [],
+          "outstandingOrphanReads": 0
+        },
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 3,
+      "timeMs": 0,
+      "kind": "WEB_STARTED",
+      "requestId": "r1",
+      "nodeId": "a",
+      "sessionId": "s",
+      "workerId": "a-worker-1",
+      "explanation": "This page owns a synchronous application worker; any external lookup keeps it occupied.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              { "id": "a-worker-1", "requestId": "r1", "phase": "STARTING" }
+            ],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "store": {
+          "available": true,
+          "sessions": [
+            { "id": "s", "theme": "BLUE", "ownerId": "session-store" }
+          ],
+          "workers": [{ "id": "store-worker-1" }],
+          "queuedReadIds": [],
+          "reads": [],
+          "outstandingOrphanReads": 0
+        },
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 4,
+      "timeMs": 0,
+      "kind": "STORE_READ_STARTED",
+      "requestId": "r1",
+      "nodeId": "session-store",
+      "sessionId": "s",
+      "readId": "r1-read",
+      "workerId": "store-worker-1",
+      "explanation": "The store starts this owned read; an orphaned read can consume capacity without reviving its failed page.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "WAITING_FOR_STORE"
+              }
+            ],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "store": {
+          "available": true,
+          "sessions": [
+            { "id": "s", "theme": "BLUE", "ownerId": "session-store" }
+          ],
+          "workers": [
+            {
+              "id": "store-worker-1",
+              "readId": "r1-read",
+              "scheduledFinishAtMs": 100
+            }
+          ],
+          "queuedReadIds": [],
+          "reads": [
+            {
+              "id": "r1-read",
+              "requestId": "r1",
+              "nodeId": "a",
+              "sessionId": "s",
+              "phase": "RUNNING",
+              "offeredAtMs": 0,
+              "admittedAtMs": 0,
+              "startedAtMs": 0,
+              "queueWaitMs": 0,
+              "callerWaiting": true,
+              "everOrphanedByNodeLoss": false
+            }
+          ],
+          "outstandingOrphanReads": 0
+        },
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "WAITING_FOR_STORE",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "readId": "r1-read",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 5,
+      "timeMs": 50,
+      "kind": "NODE_FAILED",
+      "nodeId": "a",
+      "scheduleId": "loss",
+      "affectedRequestIds": ["r1"],
+      "affectedReadIds": ["r1-read"],
+      "erasedSessionIds": [],
+      "reason": "NODE_LOST",
+      "explanation": "The node atomically loses assigned pages and local rows. Independent admitted store reads are not canceled.",
+      "postState": {
+        "timeMs": 50,
+        "nodes": [
+          {
+            "id": "a",
+            "available": false,
+            "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "store": {
+          "available": true,
+          "sessions": [
+            { "id": "s", "theme": "BLUE", "ownerId": "session-store" }
+          ],
+          "workers": [
+            {
+              "id": "store-worker-1",
+              "readId": "r1-read",
+              "scheduledFinishAtMs": 100
+            }
+          ],
+          "queuedReadIds": [],
+          "reads": [
+            {
+              "id": "r1-read",
+              "requestId": "r1",
+              "nodeId": "a",
+              "sessionId": "s",
+              "phase": "RUNNING",
+              "offeredAtMs": 0,
+              "admittedAtMs": 0,
+              "startedAtMs": 0,
+              "queueWaitMs": 0,
+              "callerWaiting": false,
+              "everOrphanedByNodeLoss": true,
+              "orphanedAtMs": 50
+            }
+          ],
+          "outstandingOrphanReads": 1
+        },
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "FAILED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "readId": "r1-read",
+            "finishedAtMs": 50,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "reason": "NODE_LOST"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 6,
+      "timeMs": 100,
+      "kind": "STORE_READ_COMPLETED",
+      "requestId": "r1",
+      "nodeId": "session-store",
+      "sessionId": "s",
+      "readId": "r1-read",
+      "workerId": "store-worker-1",
+      "explanation": "The independent read completes, but its already failed page stays failed.",
+      "postState": {
+        "timeMs": 100,
+        "nodes": [
+          {
+            "id": "a",
+            "available": false,
+            "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "store": {
+          "available": true,
+          "sessions": [
+            { "id": "s", "theme": "BLUE", "ownerId": "session-store" }
+          ],
+          "workers": [{ "id": "store-worker-1" }],
+          "queuedReadIds": [],
+          "reads": [
+            {
+              "id": "r1-read",
+              "requestId": "r1",
+              "nodeId": "a",
+              "sessionId": "s",
+              "phase": "COMPLETED",
+              "offeredAtMs": 0,
+              "admittedAtMs": 0,
+              "startedAtMs": 0,
+              "finishedAtMs": 100,
+              "queueWaitMs": 0,
+              "lookupResult": "FOUND",
+              "observedTheme": "BLUE",
+              "callerWaiting": false,
+              "everOrphanedByNodeLoss": true,
+              "orphanedAtMs": 50
+            }
+          ],
+          "outstandingOrphanReads": 0
+        },
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "FAILED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "readId": "r1-read",
+            "finishedAtMs": 50,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "reason": "NODE_LOST"
+          }
+        ]
+      }
+    }
+  ],
+  "finalState": {
+    "timeMs": 100,
+    "nodes": [
+      {
+        "id": "a",
+        "available": false,
+        "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+        "queuedRequestIds": [],
+        "localSessions": []
+      }
+    ],
+    "bindings": [],
+    "store": {
+      "available": true,
+      "sessions": [{ "id": "s", "theme": "BLUE", "ownerId": "session-store" }],
+      "workers": [{ "id": "store-worker-1" }],
+      "queuedReadIds": [],
+      "reads": [
+        {
+          "id": "r1-read",
+          "requestId": "r1",
+          "nodeId": "a",
+          "sessionId": "s",
+          "phase": "COMPLETED",
+          "offeredAtMs": 0,
+          "admittedAtMs": 0,
+          "startedAtMs": 0,
+          "finishedAtMs": 100,
+          "queueWaitMs": 0,
+          "lookupResult": "FOUND",
+          "observedTheme": "BLUE",
+          "callerWaiting": false,
+          "everOrphanedByNodeLoss": true,
+          "orphanedAtMs": 50
+        }
+      ],
+      "outstandingOrphanReads": 0
+    },
+    "requests": [
+      {
+        "id": "r1",
+        "arrivalTimeMs": 0,
+        "phase": "FAILED",
+        "nodeId": "a",
+        "workerId": "a-worker-1",
+        "webStartedAtMs": 0,
+        "readId": "r1-read",
+        "finishedAtMs": 50,
+        "webQueueWaitMs": 0,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 0,
+        "reason": "NODE_LOST"
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "requestId": "r1",
+      "nodeId": "a",
+      "outcome": "FAILED",
+      "reason": "NODE_LOST",
+      "arrivalTimeMs": 0,
+      "webStartedAtMs": 0,
+      "finishedAtMs": 50,
+      "durationMs": 50,
+      "webQueueWaitMs": 0,
+      "storeQueueWaitMs": 0,
+      "appWorkMs": 0
+    }
+  ],
+  "metrics": {
+    "offeredRequests": 1,
+    "succeededRequests": 0,
+    "failedRequests": 1,
+    "unfinishedRequests": 0,
+    "failures": {
+      "sessionMissing": 0,
+      "noHealthyNode": 0,
+      "webQueueFull": 0,
+      "storeQueueFull": 0,
+      "storeUnavailable": 0,
+      "nodeLost": 1
+    },
+    "sessionHits": 1,
+    "sessionMisses": 0,
+    "lostLocalSessions": 0,
+    "lastRequestFinishedAtMs": 50,
+    "finalTraceTimeMs": 100,
+    "meanFailureDurationMs": 50.0,
+    "maxFailureDurationMs": 50,
+    "nodes": [
+      {
+        "id": "a",
+        "peakQueue": 0,
+        "appWorkMs": 0,
+        "occupiedWorkerMs": 50,
+        "idleWorkerMs": 0,
+        "upWorkerMs": 50,
+        "downWorkerMs": 50
+      }
+    ],
+    "store": {
+      "offeredReads": 1,
+      "admittedReads": 1,
+      "completedReads": 1,
+      "failedReads": 0,
+      "refusedUnavailable": 0,
+      "refusedFull": 0,
+      "foundReads": 1,
+      "missingReads": 0,
+      "peakRunning": 1,
+      "peakQueue": 0,
+      "readsOrphanedByNodeLoss": 1,
+      "readWorkerMs": 100,
+      "idleWorkerMs": 0,
+      "upWorkerMs": 100,
+      "downWorkerMs": 0
+    }
+  },
+  "assumptions": [
+    "This bounded read-only theme-preference model is not authentication, mutable business state, a database or an infrastructure benchmark.",
+    "REQUEST_INPUT carries a complete non-sensitive theme; NODE_LOCAL reads only the selected node; EXTERNAL reads one separate logical store.",
+    "Both complete-input requests and external state permit stateless application nodes; the external system still owns state.",
+    "Workers are synchronous: an external lookup holds an application worker. FIFO capacities exclude running work, and idle slots work with zero waiting capacity.",
+    "Round robin skips known-down nodes immediately. Affinity reuses an available binding and never searches the session-owner map.",
+    "A failed node loses running/queued pages and local preference rows. Recovery restores empty capacity, not preferences or failed requests.",
+    "Store outages fail admitted reads and refuse new ones. The external immutable map survives this availability toggle by assumption, not by a durability protocol.",
+    "Node loss does not cancel an admitted read. Its independent store work drains, but cannot revive its failed caller.",
+    "Completions precede DOWN, then UP, FIFO promotions, then input-ordered arrivals. App completions precede store completions; node/worker order breaks their ties.",
+    "A completion exactly at failure resolves first; queued work is not promoted ahead of that same-time failure.",
+    "Full snapshots include zero-time local response steps; scheduled finish times are not evidence of completed work.",
+    "Successful latency and failure duration have separate populations. Worker-ms describes authored occupancy, not measured CPU use.",
+    "No retries, timeouts, session writes, migration, replication, real networking, physical recovery, autoscaling or production capacity guarantee is modeled."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "placement": "REQUEST_INPUT",
+  "routing": "ROUND_ROBIN",
+  "nodes": [{ "id": "a", "workers": 1, "queueCapacity": 0 }],
+  "initialSessions": [],
+  "requests": [
+    {
+      "id": "r1",
+      "arrivalTimeMs": 0,
+      "appTimeMs": 10,
+      "suppliedTheme": "BLUE"
+    },
+    {
+      "id": "r2",
+      "arrivalTimeMs": 20,
+      "appTimeMs": 10,
+      "suppliedTheme": "BLUE"
+    }
+  ],
+  "nodeFailures": [
+    { "id": "loss", "nodeId": "a", "failAtMs": 0, "recoverAtMs": 20 }
+  ],
+  "storeOutages": []
+}

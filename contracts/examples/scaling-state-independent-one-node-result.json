@@ -1,0 +1,4252 @@
+{
+  "simulationId": "scaling-state",
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "kind": "simulation",
+  "status": "completed",
+  "input": {
+    "schemaVersion": "1.0",
+    "modelVersion": "1.0.0",
+    "placement": "REQUEST_INPUT",
+    "routing": "ROUND_ROBIN",
+    "nodes": [{ "id": "a", "workers": 1, "queueCapacity": 12 }],
+    "initialSessions": [],
+    "requests": [
+      {
+        "id": "r1",
+        "arrivalTimeMs": 0,
+        "appTimeMs": 100,
+        "suppliedTheme": "BLUE"
+      },
+      {
+        "id": "r2",
+        "arrivalTimeMs": 0,
+        "appTimeMs": 100,
+        "suppliedTheme": "BLUE"
+      },
+      {
+        "id": "r3",
+        "arrivalTimeMs": 0,
+        "appTimeMs": 100,
+        "suppliedTheme": "BLUE"
+      },
+      {
+        "id": "r4",
+        "arrivalTimeMs": 0,
+        "appTimeMs": 100,
+        "suppliedTheme": "BLUE"
+      },
+      {
+        "id": "r5",
+        "arrivalTimeMs": 0,
+        "appTimeMs": 100,
+        "suppliedTheme": "BLUE"
+      },
+      {
+        "id": "r6",
+        "arrivalTimeMs": 0,
+        "appTimeMs": 100,
+        "suppliedTheme": "BLUE"
+      }
+    ],
+    "nodeFailures": [],
+    "storeOutages": []
+  },
+  "initialState": {
+    "timeMs": 0,
+    "nodes": [
+      {
+        "id": "a",
+        "available": true,
+        "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+        "queuedRequestIds": [],
+        "localSessions": []
+      }
+    ],
+    "bindings": [],
+    "requests": [
+      {
+        "id": "r1",
+        "arrivalTimeMs": 0,
+        "phase": "NOT_ARRIVED",
+        "webQueueWaitMs": 0,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 0
+      },
+      {
+        "id": "r2",
+        "arrivalTimeMs": 0,
+        "phase": "NOT_ARRIVED",
+        "webQueueWaitMs": 0,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 0
+      },
+      {
+        "id": "r3",
+        "arrivalTimeMs": 0,
+        "phase": "NOT_ARRIVED",
+        "webQueueWaitMs": 0,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 0
+      },
+      {
+        "id": "r4",
+        "arrivalTimeMs": 0,
+        "phase": "NOT_ARRIVED",
+        "webQueueWaitMs": 0,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 0
+      },
+      {
+        "id": "r5",
+        "arrivalTimeMs": 0,
+        "phase": "NOT_ARRIVED",
+        "webQueueWaitMs": 0,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 0
+      },
+      {
+        "id": "r6",
+        "arrivalTimeMs": 0,
+        "phase": "NOT_ARRIVED",
+        "webQueueWaitMs": 0,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 0
+      }
+    ]
+  },
+  "events": [
+    {
+      "sequence": 1,
+      "timeMs": 0,
+      "kind": "REQUEST_ARRIVED",
+      "requestId": "r1",
+      "explanation": "The authored page request arrives; it has not completed or selected state yet.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 2,
+      "timeMs": 0,
+      "kind": "REQUEST_ROUTED",
+      "requestId": "r1",
+      "nodeId": "a",
+      "explanation": "Routing selects this available node without searching the preference-owner map.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 3,
+      "timeMs": 0,
+      "kind": "WEB_STARTED",
+      "requestId": "r1",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "This page owns a synchronous application worker; any external lookup keeps it occupied.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              { "id": "a-worker-1", "requestId": "r1", "phase": "STARTING" }
+            ],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 4,
+      "timeMs": 0,
+      "kind": "SESSION_RESOLVED",
+      "requestId": "r1",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "The page has resolved the theme, but application work and a successful response are still separate.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              { "id": "a-worker-1", "requestId": "r1", "phase": "STARTING" }
+            ],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 5,
+      "timeMs": 0,
+      "kind": "APP_WORK_STARTED",
+      "requestId": "r1",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "Authored application work starts; the scheduled finish is not an observed response.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 6,
+      "timeMs": 0,
+      "kind": "REQUEST_ARRIVED",
+      "requestId": "r2",
+      "explanation": "The authored page request arrives; it has not completed or selected state yet.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 7,
+      "timeMs": 0,
+      "kind": "REQUEST_ROUTED",
+      "requestId": "r2",
+      "nodeId": "a",
+      "explanation": "Routing selects this available node without searching the preference-owner map.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 8,
+      "timeMs": 0,
+      "kind": "WEB_QUEUED",
+      "requestId": "r2",
+      "nodeId": "a",
+      "explanation": "All selected-node workers are occupied, so this page waits in its finite FIFO.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": ["r2"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 9,
+      "timeMs": 0,
+      "kind": "REQUEST_ARRIVED",
+      "requestId": "r3",
+      "explanation": "The authored page request arrives; it has not completed or selected state yet.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": ["r2"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 10,
+      "timeMs": 0,
+      "kind": "REQUEST_ROUTED",
+      "requestId": "r3",
+      "nodeId": "a",
+      "explanation": "Routing selects this available node without searching the preference-owner map.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": ["r2"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 11,
+      "timeMs": 0,
+      "kind": "WEB_QUEUED",
+      "requestId": "r3",
+      "nodeId": "a",
+      "explanation": "All selected-node workers are occupied, so this page waits in its finite FIFO.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": ["r2", "r3"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 12,
+      "timeMs": 0,
+      "kind": "REQUEST_ARRIVED",
+      "requestId": "r4",
+      "explanation": "The authored page request arrives; it has not completed or selected state yet.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": ["r2", "r3"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 13,
+      "timeMs": 0,
+      "kind": "REQUEST_ROUTED",
+      "requestId": "r4",
+      "nodeId": "a",
+      "explanation": "Routing selects this available node without searching the preference-owner map.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": ["r2", "r3"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 14,
+      "timeMs": 0,
+      "kind": "WEB_QUEUED",
+      "requestId": "r4",
+      "nodeId": "a",
+      "explanation": "All selected-node workers are occupied, so this page waits in its finite FIFO.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": ["r2", "r3", "r4"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 15,
+      "timeMs": 0,
+      "kind": "REQUEST_ARRIVED",
+      "requestId": "r5",
+      "explanation": "The authored page request arrives; it has not completed or selected state yet.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": ["r2", "r3", "r4"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 16,
+      "timeMs": 0,
+      "kind": "REQUEST_ROUTED",
+      "requestId": "r5",
+      "nodeId": "a",
+      "explanation": "Routing selects this available node without searching the preference-owner map.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": ["r2", "r3", "r4"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 17,
+      "timeMs": 0,
+      "kind": "WEB_QUEUED",
+      "requestId": "r5",
+      "nodeId": "a",
+      "explanation": "All selected-node workers are occupied, so this page waits in its finite FIFO.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": ["r2", "r3", "r4", "r5"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "NOT_ARRIVED",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 18,
+      "timeMs": 0,
+      "kind": "REQUEST_ARRIVED",
+      "requestId": "r6",
+      "explanation": "The authored page request arrives; it has not completed or selected state yet.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": ["r2", "r3", "r4", "r5"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 19,
+      "timeMs": 0,
+      "kind": "REQUEST_ROUTED",
+      "requestId": "r6",
+      "nodeId": "a",
+      "explanation": "Routing selects this available node without searching the preference-owner map.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": ["r2", "r3", "r4", "r5"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 20,
+      "timeMs": 0,
+      "kind": "WEB_QUEUED",
+      "requestId": "r6",
+      "nodeId": "a",
+      "explanation": "All selected-node workers are occupied, so this page waits in its finite FIFO.",
+      "postState": {
+        "timeMs": 0,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r1",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedRequestIds": ["r2", "r3", "r4", "r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 21,
+      "timeMs": 100,
+      "kind": "REQUEST_SUCCEEDED",
+      "requestId": "r1",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "The application work completes and returns the resolved theme for this page.",
+      "postState": {
+        "timeMs": 100,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+            "queuedRequestIds": ["r2", "r3", "r4", "r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 22,
+      "timeMs": 100,
+      "kind": "WEB_STARTED",
+      "requestId": "r2",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "This page owns a synchronous application worker; any external lookup keeps it occupied.",
+      "postState": {
+        "timeMs": 100,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              { "id": "a-worker-1", "requestId": "r2", "phase": "STARTING" }
+            ],
+            "queuedRequestIds": ["r3", "r4", "r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 23,
+      "timeMs": 100,
+      "kind": "SESSION_RESOLVED",
+      "requestId": "r2",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "The page has resolved the theme, but application work and a successful response are still separate.",
+      "postState": {
+        "timeMs": 100,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              { "id": "a-worker-1", "requestId": "r2", "phase": "STARTING" }
+            ],
+            "queuedRequestIds": ["r3", "r4", "r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 24,
+      "timeMs": 100,
+      "kind": "APP_WORK_STARTED",
+      "requestId": "r2",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "Authored application work starts; the scheduled finish is not an observed response.",
+      "postState": {
+        "timeMs": 100,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r2",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 200
+              }
+            ],
+            "queuedRequestIds": ["r3", "r4", "r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 25,
+      "timeMs": 200,
+      "kind": "REQUEST_SUCCEEDED",
+      "requestId": "r2",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "The application work completes and returns the resolved theme for this page.",
+      "postState": {
+        "timeMs": 200,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+            "queuedRequestIds": ["r3", "r4", "r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 26,
+      "timeMs": 200,
+      "kind": "WEB_STARTED",
+      "requestId": "r3",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "This page owns a synchronous application worker; any external lookup keeps it occupied.",
+      "postState": {
+        "timeMs": 200,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              { "id": "a-worker-1", "requestId": "r3", "phase": "STARTING" }
+            ],
+            "queuedRequestIds": ["r4", "r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 27,
+      "timeMs": 200,
+      "kind": "SESSION_RESOLVED",
+      "requestId": "r3",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "The page has resolved the theme, but application work and a successful response are still separate.",
+      "postState": {
+        "timeMs": 200,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              { "id": "a-worker-1", "requestId": "r3", "phase": "STARTING" }
+            ],
+            "queuedRequestIds": ["r4", "r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 28,
+      "timeMs": 200,
+      "kind": "APP_WORK_STARTED",
+      "requestId": "r3",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "Authored application work starts; the scheduled finish is not an observed response.",
+      "postState": {
+        "timeMs": 200,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r3",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 300
+              }
+            ],
+            "queuedRequestIds": ["r4", "r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 29,
+      "timeMs": 300,
+      "kind": "REQUEST_SUCCEEDED",
+      "requestId": "r3",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "The application work completes and returns the resolved theme for this page.",
+      "postState": {
+        "timeMs": 300,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+            "queuedRequestIds": ["r4", "r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "finishedAtMs": 300,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 30,
+      "timeMs": 300,
+      "kind": "WEB_STARTED",
+      "requestId": "r4",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "This page owns a synchronous application worker; any external lookup keeps it occupied.",
+      "postState": {
+        "timeMs": 300,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              { "id": "a-worker-1", "requestId": "r4", "phase": "STARTING" }
+            ],
+            "queuedRequestIds": ["r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "finishedAtMs": 300,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 300,
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 31,
+      "timeMs": 300,
+      "kind": "SESSION_RESOLVED",
+      "requestId": "r4",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "The page has resolved the theme, but application work and a successful response are still separate.",
+      "postState": {
+        "timeMs": 300,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              { "id": "a-worker-1", "requestId": "r4", "phase": "STARTING" }
+            ],
+            "queuedRequestIds": ["r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "finishedAtMs": 300,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 300,
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 32,
+      "timeMs": 300,
+      "kind": "APP_WORK_STARTED",
+      "requestId": "r4",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "Authored application work starts; the scheduled finish is not an observed response.",
+      "postState": {
+        "timeMs": 300,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r4",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 400
+              }
+            ],
+            "queuedRequestIds": ["r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "finishedAtMs": 300,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 300,
+            "appStartedAtMs": 300,
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 33,
+      "timeMs": 400,
+      "kind": "REQUEST_SUCCEEDED",
+      "requestId": "r4",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "The application work completes and returns the resolved theme for this page.",
+      "postState": {
+        "timeMs": 400,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+            "queuedRequestIds": ["r5", "r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "finishedAtMs": 300,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 300,
+            "appStartedAtMs": 300,
+            "finishedAtMs": 400,
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 400,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 400,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 34,
+      "timeMs": 400,
+      "kind": "WEB_STARTED",
+      "requestId": "r5",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "This page owns a synchronous application worker; any external lookup keeps it occupied.",
+      "postState": {
+        "timeMs": 400,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              { "id": "a-worker-1", "requestId": "r5", "phase": "STARTING" }
+            ],
+            "queuedRequestIds": ["r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "finishedAtMs": 300,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 300,
+            "appStartedAtMs": 300,
+            "finishedAtMs": 400,
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 400,
+            "webQueueWaitMs": 400,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 400,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 35,
+      "timeMs": 400,
+      "kind": "SESSION_RESOLVED",
+      "requestId": "r5",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "The page has resolved the theme, but application work and a successful response are still separate.",
+      "postState": {
+        "timeMs": 400,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              { "id": "a-worker-1", "requestId": "r5", "phase": "STARTING" }
+            ],
+            "queuedRequestIds": ["r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "finishedAtMs": 300,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 300,
+            "appStartedAtMs": 300,
+            "finishedAtMs": 400,
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 400,
+            "webQueueWaitMs": 400,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 400,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 36,
+      "timeMs": 400,
+      "kind": "APP_WORK_STARTED",
+      "requestId": "r5",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "Authored application work starts; the scheduled finish is not an observed response.",
+      "postState": {
+        "timeMs": 400,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r5",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 500
+              }
+            ],
+            "queuedRequestIds": ["r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "finishedAtMs": 300,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 300,
+            "appStartedAtMs": 300,
+            "finishedAtMs": 400,
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 400,
+            "appStartedAtMs": 400,
+            "webQueueWaitMs": 400,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 400,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 37,
+      "timeMs": 500,
+      "kind": "REQUEST_SUCCEEDED",
+      "requestId": "r5",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "The application work completes and returns the resolved theme for this page.",
+      "postState": {
+        "timeMs": 500,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+            "queuedRequestIds": ["r6"],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "finishedAtMs": 300,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 300,
+            "appStartedAtMs": 300,
+            "finishedAtMs": 400,
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 400,
+            "appStartedAtMs": 400,
+            "finishedAtMs": 500,
+            "webQueueWaitMs": 400,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "WEB_QUEUED",
+            "nodeId": "a",
+            "webQueueWaitMs": 500,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 38,
+      "timeMs": 500,
+      "kind": "WEB_STARTED",
+      "requestId": "r6",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "This page owns a synchronous application worker; any external lookup keeps it occupied.",
+      "postState": {
+        "timeMs": 500,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              { "id": "a-worker-1", "requestId": "r6", "phase": "STARTING" }
+            ],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "finishedAtMs": 300,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 300,
+            "appStartedAtMs": 300,
+            "finishedAtMs": 400,
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 400,
+            "appStartedAtMs": 400,
+            "finishedAtMs": 500,
+            "webQueueWaitMs": 400,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 500,
+            "webQueueWaitMs": 500,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 39,
+      "timeMs": 500,
+      "kind": "SESSION_RESOLVED",
+      "requestId": "r6",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "The page has resolved the theme, but application work and a successful response are still separate.",
+      "postState": {
+        "timeMs": 500,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              { "id": "a-worker-1", "requestId": "r6", "phase": "STARTING" }
+            ],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "finishedAtMs": 300,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 300,
+            "appStartedAtMs": 300,
+            "finishedAtMs": 400,
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 400,
+            "appStartedAtMs": 400,
+            "finishedAtMs": 500,
+            "webQueueWaitMs": 400,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "READY",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 500,
+            "webQueueWaitMs": 500,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 40,
+      "timeMs": 500,
+      "kind": "APP_WORK_STARTED",
+      "requestId": "r6",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "Authored application work starts; the scheduled finish is not an observed response.",
+      "postState": {
+        "timeMs": 500,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [
+              {
+                "id": "a-worker-1",
+                "requestId": "r6",
+                "phase": "APP_WORK",
+                "scheduledFinishAtMs": 600
+              }
+            ],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "finishedAtMs": 300,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 300,
+            "appStartedAtMs": 300,
+            "finishedAtMs": 400,
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 400,
+            "appStartedAtMs": 400,
+            "finishedAtMs": 500,
+            "webQueueWaitMs": 400,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "APP_WORK",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 500,
+            "appStartedAtMs": 500,
+            "webQueueWaitMs": 500,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 0,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 41,
+      "timeMs": 600,
+      "kind": "REQUEST_SUCCEEDED",
+      "requestId": "r6",
+      "nodeId": "a",
+      "workerId": "a-worker-1",
+      "explanation": "The application work completes and returns the resolved theme for this page.",
+      "postState": {
+        "timeMs": 600,
+        "nodes": [
+          {
+            "id": "a",
+            "available": true,
+            "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+            "queuedRequestIds": [],
+            "localSessions": []
+          }
+        ],
+        "bindings": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 0,
+            "appStartedAtMs": 0,
+            "finishedAtMs": 100,
+            "webQueueWaitMs": 0,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 100,
+            "appStartedAtMs": 100,
+            "finishedAtMs": 200,
+            "webQueueWaitMs": 100,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 200,
+            "appStartedAtMs": 200,
+            "finishedAtMs": 300,
+            "webQueueWaitMs": 200,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 300,
+            "appStartedAtMs": 300,
+            "finishedAtMs": 400,
+            "webQueueWaitMs": 300,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 400,
+            "appStartedAtMs": 400,
+            "finishedAtMs": 500,
+            "webQueueWaitMs": 400,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "phase": "SUCCEEDED",
+            "nodeId": "a",
+            "workerId": "a-worker-1",
+            "webStartedAtMs": 500,
+            "appStartedAtMs": 500,
+            "finishedAtMs": 600,
+            "webQueueWaitMs": 500,
+            "storeQueueWaitMs": 0,
+            "appWorkElapsedMs": 100,
+            "lookupResult": "SUPPLIED",
+            "resolvedTheme": "BLUE",
+            "returnedTheme": "BLUE"
+          }
+        ]
+      }
+    }
+  ],
+  "finalState": {
+    "timeMs": 600,
+    "nodes": [
+      {
+        "id": "a",
+        "available": true,
+        "workers": [{ "id": "a-worker-1", "phase": "IDLE" }],
+        "queuedRequestIds": [],
+        "localSessions": []
+      }
+    ],
+    "bindings": [],
+    "requests": [
+      {
+        "id": "r1",
+        "arrivalTimeMs": 0,
+        "phase": "SUCCEEDED",
+        "nodeId": "a",
+        "workerId": "a-worker-1",
+        "webStartedAtMs": 0,
+        "appStartedAtMs": 0,
+        "finishedAtMs": 100,
+        "webQueueWaitMs": 0,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 100,
+        "lookupResult": "SUPPLIED",
+        "resolvedTheme": "BLUE",
+        "returnedTheme": "BLUE"
+      },
+      {
+        "id": "r2",
+        "arrivalTimeMs": 0,
+        "phase": "SUCCEEDED",
+        "nodeId": "a",
+        "workerId": "a-worker-1",
+        "webStartedAtMs": 100,
+        "appStartedAtMs": 100,
+        "finishedAtMs": 200,
+        "webQueueWaitMs": 100,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 100,
+        "lookupResult": "SUPPLIED",
+        "resolvedTheme": "BLUE",
+        "returnedTheme": "BLUE"
+      },
+      {
+        "id": "r3",
+        "arrivalTimeMs": 0,
+        "phase": "SUCCEEDED",
+        "nodeId": "a",
+        "workerId": "a-worker-1",
+        "webStartedAtMs": 200,
+        "appStartedAtMs": 200,
+        "finishedAtMs": 300,
+        "webQueueWaitMs": 200,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 100,
+        "lookupResult": "SUPPLIED",
+        "resolvedTheme": "BLUE",
+        "returnedTheme": "BLUE"
+      },
+      {
+        "id": "r4",
+        "arrivalTimeMs": 0,
+        "phase": "SUCCEEDED",
+        "nodeId": "a",
+        "workerId": "a-worker-1",
+        "webStartedAtMs": 300,
+        "appStartedAtMs": 300,
+        "finishedAtMs": 400,
+        "webQueueWaitMs": 300,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 100,
+        "lookupResult": "SUPPLIED",
+        "resolvedTheme": "BLUE",
+        "returnedTheme": "BLUE"
+      },
+      {
+        "id": "r5",
+        "arrivalTimeMs": 0,
+        "phase": "SUCCEEDED",
+        "nodeId": "a",
+        "workerId": "a-worker-1",
+        "webStartedAtMs": 400,
+        "appStartedAtMs": 400,
+        "finishedAtMs": 500,
+        "webQueueWaitMs": 400,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 100,
+        "lookupResult": "SUPPLIED",
+        "resolvedTheme": "BLUE",
+        "returnedTheme": "BLUE"
+      },
+      {
+        "id": "r6",
+        "arrivalTimeMs": 0,
+        "phase": "SUCCEEDED",
+        "nodeId": "a",
+        "workerId": "a-worker-1",
+        "webStartedAtMs": 500,
+        "appStartedAtMs": 500,
+        "finishedAtMs": 600,
+        "webQueueWaitMs": 500,
+        "storeQueueWaitMs": 0,
+        "appWorkElapsedMs": 100,
+        "lookupResult": "SUPPLIED",
+        "resolvedTheme": "BLUE",
+        "returnedTheme": "BLUE"
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "requestId": "r1",
+      "nodeId": "a",
+      "outcome": "SUCCESS",
+      "arrivalTimeMs": 0,
+      "webStartedAtMs": 0,
+      "finishedAtMs": 100,
+      "durationMs": 100,
+      "webQueueWaitMs": 0,
+      "storeQueueWaitMs": 0,
+      "appWorkMs": 100,
+      "resolvedTheme": "BLUE",
+      "returnedTheme": "BLUE"
+    },
+    {
+      "requestId": "r2",
+      "nodeId": "a",
+      "outcome": "SUCCESS",
+      "arrivalTimeMs": 0,
+      "webStartedAtMs": 100,
+      "finishedAtMs": 200,
+      "durationMs": 200,
+      "webQueueWaitMs": 100,
+      "storeQueueWaitMs": 0,
+      "appWorkMs": 100,
+      "resolvedTheme": "BLUE",
+      "returnedTheme": "BLUE"
+    },
+    {
+      "requestId": "r3",
+      "nodeId": "a",
+      "outcome": "SUCCESS",
+      "arrivalTimeMs": 0,
+      "webStartedAtMs": 200,
+      "finishedAtMs": 300,
+      "durationMs": 300,
+      "webQueueWaitMs": 200,
+      "storeQueueWaitMs": 0,
+      "appWorkMs": 100,
+      "resolvedTheme": "BLUE",
+      "returnedTheme": "BLUE"
+    },
+    {
+      "requestId": "r4",
+      "nodeId": "a",
+      "outcome": "SUCCESS",
+      "arrivalTimeMs": 0,
+      "webStartedAtMs": 300,
+      "finishedAtMs": 400,
+      "durationMs": 400,
+      "webQueueWaitMs": 300,
+      "storeQueueWaitMs": 0,
+      "appWorkMs": 100,
+      "resolvedTheme": "BLUE",
+      "returnedTheme": "BLUE"
+    },
+    {
+      "requestId": "r5",
+      "nodeId": "a",
+      "outcome": "SUCCESS",
+      "arrivalTimeMs": 0,
+      "webStartedAtMs": 400,
+      "finishedAtMs": 500,
+      "durationMs": 500,
+      "webQueueWaitMs": 400,
+      "storeQueueWaitMs": 0,
+      "appWorkMs": 100,
+      "resolvedTheme": "BLUE",
+      "returnedTheme": "BLUE"
+    },
+    {
+      "requestId": "r6",
+      "nodeId": "a",
+      "outcome": "SUCCESS",
+      "arrivalTimeMs": 0,
+      "webStartedAtMs": 500,
+      "finishedAtMs": 600,
+      "durationMs": 600,
+      "webQueueWaitMs": 500,
+      "storeQueueWaitMs": 0,
+      "appWorkMs": 100,
+      "resolvedTheme": "BLUE",
+      "returnedTheme": "BLUE"
+    }
+  ],
+  "metrics": {
+    "offeredRequests": 6,
+    "succeededRequests": 6,
+    "failedRequests": 0,
+    "unfinishedRequests": 0,
+    "failures": {
+      "sessionMissing": 0,
+      "noHealthyNode": 0,
+      "webQueueFull": 0,
+      "storeQueueFull": 0,
+      "storeUnavailable": 0,
+      "nodeLost": 0
+    },
+    "sessionHits": 0,
+    "sessionMisses": 0,
+    "lostLocalSessions": 0,
+    "lastRequestFinishedAtMs": 600,
+    "finalTraceTimeMs": 600,
+    "meanSuccessfulLatencyMs": 350.0,
+    "maxSuccessfulLatencyMs": 600,
+    "nodes": [
+      {
+        "id": "a",
+        "peakQueue": 5,
+        "appWorkMs": 600,
+        "occupiedWorkerMs": 600,
+        "idleWorkerMs": 0,
+        "upWorkerMs": 600,
+        "downWorkerMs": 0
+      }
+    ]
+  },
+  "assumptions": [
+    "This bounded read-only theme-preference model is not authentication, mutable business state, a database or an infrastructure benchmark.",
+    "REQUEST_INPUT carries a complete non-sensitive theme; NODE_LOCAL reads only the selected node; EXTERNAL reads one separate logical store.",
+    "Both complete-input requests and external state permit stateless application nodes; the external system still owns state.",
+    "Workers are synchronous: an external lookup holds an application worker. FIFO capacities exclude running work, and idle slots work with zero waiting capacity.",
+    "Round robin skips known-down nodes immediately. Affinity reuses an available binding and never searches the session-owner map.",
+    "A failed node loses running/queued pages and local preference rows. Recovery restores empty capacity, not preferences or failed requests.",
+    "Store outages fail admitted reads and refuse new ones. The external immutable map survives this availability toggle by assumption, not by a durability protocol.",
+    "Node loss does not cancel an admitted read. Its independent store work drains, but cannot revive its failed caller.",
+    "Completions precede DOWN, then UP, FIFO promotions, then input-ordered arrivals. App completions precede store completions; node/worker order breaks their ties.",
+    "A completion exactly at failure resolves first; queued work is not promoted ahead of that same-time failure.",
+    "Full snapshots include zero-time local response steps; scheduled finish times are not evidence of completed work.",
+    "Successful latency and failure duration have separate populations. Worker-ms describes authored occupancy, not measured CPU use.",
+    "No retries, timeouts, session writes, migration, replication, real networking, physical recovery, autoscaling or production capacity guarantee is modeled."
+  ]
+}

@@ -75,6 +75,31 @@ for (const example of ["request-flow-baseline", "request-flow-overload"]) {
 }
 
 // Standalone model examples do not register endpoints or publication capabilities.
+for (const scenario of [
+  "independent-one-node",
+  "independent-two-nodes",
+  "local-round-robin-miss",
+  "local-affinity-skew",
+  "external-any-node",
+  "local-node-loss",
+  "external-node-loss",
+  "external-store-pressure",
+  "external-store-outage",
+  "zero-web-queue",
+  "recovery-arrival",
+  "orphan-running",
+  "orphan-queued-missing",
+]) {
+  for (const kind of ["input", "result"]) {
+    const example = `scaling-state-${scenario}-${kind}`;
+    validateSchema(
+      `contracts/scaling-state.${kind}.schema.json`,
+      readJson(`contracts/examples/${example}.json`),
+      example,
+    );
+  }
+}
+
 for (const model of ["queue-capacity", "queue-delivery", "data-access"]) {
   for (const kind of ["input", "result"]) {
     const example = `${model}-baseline-${kind}`;
