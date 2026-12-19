@@ -39,7 +39,11 @@ core with nine read-only preference scenarios, immutable snapshots and explicit 
 worker/FIFO, node-loss and external-store semantics. It models no authentication, real
 session library, database, replication or production measurements. See the work item for
 actual checks and [the handoff](docs/SCALING_STATE_IMPLEMENTATION_PLAN.md) for remaining
-standalone schemas/goldens, strict API/UI, Guided/design and release gates. No new catalog
+strict API/UI, Guided/design and release gates. [HLD-21B](docs/work-items/HLD-21B.md) adds
+closed standalone input/result schemas, 13 configured-Java pairs and strict structural fixtures.
+Ordinary Java verification compares without rewriting; opt-in authoring touches only this model.
+Schemas validate parsed shape and local applicability; Java validates relational/temporal behavior.
+No raw-transport, HTTP or UI support is claimed. No new catalog
 entry, HTTP endpoint or frontend route is introduced by this core; four published topics,
 six draft topics and two draft workshops remain unchanged.
 

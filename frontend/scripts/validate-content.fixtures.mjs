@@ -20,6 +20,7 @@ import "./validate-reservation-http-contract.fixtures.mjs";
 import "./validate-content-atomicity.fixtures.mjs";
 import "./validate-retries-contract.fixtures.mjs";
 import "./validate-idempotency-contract.fixtures.mjs";
+import "./validate-scaling-state-contract.fixtures.mjs";
 import "./validate-retry-http-contract.fixtures.mjs";
 import "./validate-idempotency-http-contract.fixtures.mjs";
 import "./validate-workshop-http-contract.fixtures.mjs";
@@ -91,6 +92,24 @@ function checkChange(
 function rejectChange(...args) {
   checkChange(...args);
 }
+
+for (const kind of ["input", "result"])
+  test(`canonical checker rejects malformed Scaling & State ${kind} evidence`, () => {
+    rejectChange(
+      () => {},
+      new RegExp(`scaling-state-orphan-running-${kind}.*additional properties`),
+      () => {},
+      (fixture) => {
+        const path = join(
+          fixture,
+          `contracts/examples/scaling-state-orphan-running-${kind}.json`,
+        );
+        const example = JSON.parse(readFileSync(path, "utf8"));
+        example.unmodeled = true;
+        writeFileSync(path, JSON.stringify(example));
+      },
+    );
+  });
 
 for (const [variant, kind, mutate] of [
   [

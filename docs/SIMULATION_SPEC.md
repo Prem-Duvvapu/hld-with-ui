@@ -491,8 +491,13 @@ publication review are separate from these technical checks.
 
 [HLD-21A](work-items/HLD-21A.md) adds unregistered `scaling-state`, with declared Java
 schema/model versions 1.0 / 1.0.0 and nine pure Java presets. There is no random seed, HTTP
-endpoint, catalog capability, standalone JSON schema/golden or frontend renderer yet.
-[The handoff](SCALING_STATE_IMPLEMENTATION_PLAN.md) defines those remaining contributions.
+endpoint, catalog capability or frontend renderer yet. [HLD-21B](work-items/HLD-21B.md) adds
+closed standalone input/result schemas and 13 actual configured-Java pairs: the nine presets
+plus zero web waiting capacity, recovery/arrival, running orphan and queued orphan/missing
+lookup. Ordinary golden verification does not write. Strict schema fixtures enforce parsed
+shape, bounds, conditional field availability and omitted null result facts; Java still owns
+references, temporal ordering, execution and arithmetic. Raw transport is not yet registered.
+[The handoff](SCALING_STATE_IMPLEMENTATION_PLAN.md) defines the remaining contributions.
 
 Complete requests carry a non-sensitive theme; local sessions use only the selected node;
 external sessions read one bounded separate map. Workers remain occupied while waiting

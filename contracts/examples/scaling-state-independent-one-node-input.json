@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "placement": "REQUEST_INPUT",
+  "routing": "ROUND_ROBIN",
+  "nodes": [{ "id": "a", "workers": 1, "queueCapacity": 12 }],
+  "initialSessions": [],
+  "requests": [
+    {
+      "id": "r1",
+      "arrivalTimeMs": 0,
+      "appTimeMs": 100,
+      "suppliedTheme": "BLUE"
+    },
+    {
+      "id": "r2",
+      "arrivalTimeMs": 0,
+      "appTimeMs": 100,
+      "suppliedTheme": "BLUE"
+    },
+    {
+      "id": "r3",
+      "arrivalTimeMs": 0,
+      "appTimeMs": 100,
+      "suppliedTheme": "BLUE"
+    },
+    {
+      "id": "r4",
+      "arrivalTimeMs": 0,
+      "appTimeMs": 100,
+      "suppliedTheme": "BLUE"
+    },
+    {
+      "id": "r5",
+      "arrivalTimeMs": 0,
+      "appTimeMs": 100,
+      "suppliedTheme": "BLUE"
+    },
+    {
+      "id": "r6",
+      "arrivalTimeMs": 0,
+      "appTimeMs": 100,
+      "suppliedTheme": "BLUE"
+    }
+  ],
+  "nodeFailures": [],
+  "storeOutages": []
+}

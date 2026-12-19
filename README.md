@@ -128,9 +128,10 @@ both workshops stay outside discovery.
 
 A bounded Java core compares complete requests, node-local preferences and an external
 read-only store. Nine original scenarios show added capacity, sticky-session skew, lost
-local state and shared-store pressure. This is not an available UI topic yet: standalone
-contract evidence and API/UI integration remain next. See [HLD-21A](docs/work-items/HLD-21A.md)
-and [the staged plan](docs/SCALING_STATE_IMPLEMENTATION_PLAN.md).
+local state and shared-store pressure. [HLD-21B](docs/work-items/HLD-21B.md) adds closed standalone
+JSON contracts and 13 Java-generated input/result pairs, including four failure/drain fixtures.
+This is not an available UI topic yet: strict API and actual UI integration remain next. See
+[HLD-21A](docs/work-items/HLD-21A.md) and [the staged plan](docs/SCALING_STATE_IMPLEMENTATION_PLAN.md).
 
 ## Record your learning
 
