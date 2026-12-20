@@ -1,3 +1,4 @@
+import scalingQuestions from "../../../../content/topics/scaling-state/questions.json";
 import idempotencyCheckpoints from "../../../../content/topics/idempotency/checkpoints.json";
 import idempotencyQuestions from "../../../../content/topics/idempotency/questions.json";
 import retryQuestions from "../../../../content/topics/timeouts-retries/questions.json";
@@ -454,7 +455,16 @@ const retry = {
     "Caller waiting and accepted server work have separate lifetimes.",
 } as TopicDetail;
 
-it.each([idempotency, retry])(
+it.each([
+  idempotency,
+  retry,
+  {
+    topic: entries.find((entry) => entry.id === "scaling-state")!,
+    questions: scalingQuestions,
+    checkpoints: [],
+    lessonMarkdown: "Locate the state needed by another application node.",
+  } as TopicDetail,
+])(
   "resumes the implemented $topic.id draft at its exact authored Practice question while preserving older saved work",
   (detail) => {
     const question = detail.questions[1]!;
