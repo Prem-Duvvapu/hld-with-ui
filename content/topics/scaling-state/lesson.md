@@ -4,8 +4,10 @@ Six pages arrive together. A second application node has spare capacity, but can
 the preference needed to answer them? Learn to separate available workers from available
 state, then explain what moving that state costs.
 
-This direct draft uses a harmless read-only BLUE/GREEN theme. Its three views are
-Playground, Study and Practice. Guided checkpoints and inspectable design views are later work.
+This direct draft uses a harmless read-only BLUE/GREEN theme. Use Playground to edit a
+workload, Guided to predict selected Java evidence, Architecture to inspect ownership,
+Request sequence to follow authored paths, and Study and Practice to explain your choice.
+Human, hosted and publication review remain pending.
 
 ## Learning outcomes
 
@@ -140,6 +142,39 @@ facts. A store read can complete after its app node failed. That orphan read may
 found value without reviving the failed page. The cumulative orphan count preserves
 history; outstanding orphan reads counts current queued/running work and drains to zero.
 
+### Predict one transition in Guided
+
+Eight checkpoints use the same Java presets as Playground. Write a prediction, reveal the
+selected event, explain its evidence, then choose a tradeoff. The first two compare r6 at
+600 ms with r6 at 300 ms under added usable capacity. The local miss and affinity examples
+then ask whether the selected node can answer and whether another node actually helps.
+
+At the read-ready checkpoint, a completed lookup at 10 ms has resolved BLUE without
+returning a page. The three fault checkpoints select the entire named fault and show all
+its affected pages, reads and erased rows together. A node or store failure can affect
+several things at once; it is not a separate direct failure event for each listed page.
+In the local loss checkpoint, r2 and r3 have not arrived at 50 ms. In the external loss
+checkpoint, r1 has done 40 ms of app work and its read already completed, so there is no
+orphan read to count. Explain that selected snapshot before discussing later outcomes.
+
+Changing checkpoints does not run a workload automatically. After reloading, run explicitly
+to regenerate Java evidence for your saved prediction. A reveal helps you compare reasoning;
+it does not grade your explanation or certify mastery.
+
+### Inspect ownership and follow a request
+
+In **Architecture**, select a component to inspect its responsibility and failure boundary.
+Compare complete input, node-local state and external state. Ask where the preference lives,
+which worker holds the page, and which finite queue could fill. These are alternative
+ownership designs for this bounded model; both complete input and external state permit
+stateless app nodes. The external design still depends on a stateful shared store.
+
+In **Request sequence**, step through three authored paths or read their complete text:
+a normal external lookup and page completion, a lost local owner, and a comparison of
+app-node and external-store failures. Each segment names its separate Java preset. Manual steps make the causal order easier
+to discuss; they do not execute a second simulator. Editing a Playground workload does not
+rewrite these authored paths. Use its actual playback to investigate an edited workload.
+
 ## Failures and tradeoffs
 
 | Alternative                   | When it is reasonable                                    | Cost or remaining question                                      |
@@ -220,4 +255,6 @@ reference reading and saved answers do not prove mastery.
 
 Actual book review on 2026-12-19 covered chapter 1 text on one-based PDF pages 6–10,
 20–22, 26–27 and 32. Figures, the whole chapter/book and Volume 2 were not reviewed for
-this contribution. Explanations, diagrams, workloads and model timings above are original.
+this contribution. The same cached stateful/stateless web-tier text on PDF pages 20–22
+was reconsulted on 2026-12-20 for Guided and ownership explanations; this adds no chapter
+or figure review scope. Explanations, diagrams, workloads and model timings above are original.

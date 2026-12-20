@@ -546,7 +546,7 @@ test("atomicity target rejects malformed identity, unknown kind, mixed family an
     assert.equal(validatesTarget(target), false, JSON.stringify(target));
 });
 
-test("retry request and attempt selector branches derive exactly the actual eleven event capabilities", () => {
+test("shared request target derives retry and scaling kinds while retry preserves its eleven capabilities", () => {
   const references = {
     "#/components/schemas/RetryIdentifier": schemas.RetryIdentifier,
     "#/components/schemas/RetryAttemptIdentifier":
@@ -564,8 +564,40 @@ test("retry request and attempt selector branches derive exactly the actual elev
   ).filter((kind) => !attemptKinds.includes(kind));
   assert.equal(requestKinds.length, 3);
   assert.equal(attemptKinds.length, 8);
+  const scalingEvent = {
+    ...schemas.ScalingEvent,
+    properties: {
+      ...schemas.ScalingEvent.properties,
+      kind: schemas.ScalingEventKind,
+    },
+  };
+  const scalingReferences = {
+    "#/components/schemas/ScalingEvidenceIdentifier":
+      schemas.ScalingEvidenceIdentifier,
+  };
+  const scalingRequestKinds = kindsSupportingSelectors(
+    scalingEvent,
+    ["requestId"],
+    scalingReferences,
+  );
+  const scalingScheduleKinds = kindsSupportingSelectors(
+    scalingEvent,
+    ["scheduleId"],
+    scalingReferences,
+  );
+  assert.equal(scalingRequestKinds.length, 11);
+  assert.deepEqual(scalingScheduleKinds, [
+    "NODE_FAILED",
+    "NODE_RECOVERED",
+    "STORE_DOWN",
+    "STORE_UP",
+  ]);
+  const faultTarget = checkpoints.items.properties.target.oneOf.find((branch) =>
+    branch.required.includes("scheduleId"),
+  );
+  assert.deepEqual(faultTarget.properties.kind.enum, scalingScheduleKinds);
   for (const [withAttempt, kinds] of [
-    [false, requestKinds],
+    [false, [...new Set([...requestKinds, ...scalingRequestKinds])]],
     [true, attemptKinds],
   ]) {
     const target = checkpoints.items.properties.target.oneOf.find(

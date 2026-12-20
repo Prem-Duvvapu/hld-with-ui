@@ -426,3 +426,11 @@ canonically with Java's omitted-null echo. Atomic failure membership and histori
 lookup facts remain explicit. [Decision 0047](decisions/0047-scaling-state-draft-integration.md)
 records the boundary. Historical core-only descriptions above do not describe current
 availability. Guided/design and human/hosted/publication gates remain separate.
+
+### Scaling & State Guided and design
+
+[HLD-21D](work-items/HLD-21D.md) adds eight Java-targeted Guided checkpoints, inspectable Architecture
+and three authored Request sequences. The direct draft now has six views. Scheduled
+faults select the complete transition by schedule identity; request events use direct
+request identity. Twenty-five manual states are checked against actual Java without
+rewriting evidence. Consult actual checks in its work item; human/hosted/publication gates remain.

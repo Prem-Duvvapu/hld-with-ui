@@ -416,3 +416,11 @@ condition. Atomicity compares split writes with private preparation and revision
 publication/discard, with separate conservation and aborted-effect history. It does not emulate a database engine or implement
 isolation levels, rollback, retries, durability or idempotency. Human/hosted/publication gates remain pending. Follow the
 [transaction handoff](docs/TRANSACTIONS_IMPLEMENTATION_PLAN.md) for the next bounded contribution.
+
+### Scaling & State Guided and design
+
+[HLD-21D](docs/work-items/HLD-21D.md) adds eight Java-targeted Guided checkpoints, inspectable Architecture
+and three authored Request sequences. The direct draft now has six views. Scheduled
+faults select the complete transition by schedule identity; request events use direct
+request identity. Twenty-five manual states are checked against actual Java without
+rewriting evidence. Consult actual checks in its work item; human/hosted/publication gates remain.

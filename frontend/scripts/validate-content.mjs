@@ -257,7 +257,13 @@ function eventSchema(simulationId, collection = "events") {
   const event = ref(
     openapi.components.schemas[ref(result)]?.properties?.[collection]?.items,
   );
-  return openapi.components.schemas[event];
+  const schema = openapi.components.schemas[event];
+  // Scaling Kind has one canonical scalar enum owner. Keep the selector helper closed.
+  if (simulationId === "scaling-state" && schema?.properties?.kind?.$ref) {
+    const kind = openapi.components.schemas[ref(schema.properties.kind)];
+    return { ...schema, properties: { ...schema.properties, kind } };
+  }
+  return schema;
 }
 function eventKinds(simulationId, collection = "events") {
   return new Set(
@@ -464,6 +470,7 @@ for (const entry of catalog.filter((item) => item.status !== "planned")) {
         "operationId",
         "stepId",
         "requestId",
+        "scheduleId",
       ]) {
         if (
           Object.hasOwn(checkpoint.target ?? {}, selector) &&
@@ -501,6 +508,13 @@ for (const entry of catalog.filter((item) => item.status !== "planned")) {
       )
         errors.push(
           `${checkpoint.id}: attemptId must belong to the selected requestId and supported attempt range`,
+        );
+      if (
+        checkpoint.simulationId === "scaling-state" &&
+        checkpoint.target?.occurrence !== 1
+      )
+        errors.push(
+          `${checkpoint.id}: scaling-state targets require occurrence 1`,
         );
       const optionIds = (checkpoint.tradeoff?.options ?? []).map(
         (option) => option.id,

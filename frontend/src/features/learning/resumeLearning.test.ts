@@ -1,3 +1,4 @@
+import scalingCheckpoints from "../../../../content/topics/scaling-state/checkpoints.json";
 import scalingQuestions from "../../../../content/topics/scaling-state/questions.json";
 import idempotencyCheckpoints from "../../../../content/topics/idempotency/checkpoints.json";
 import idempotencyQuestions from "../../../../content/topics/idempotency/questions.json";
@@ -602,5 +603,40 @@ it.each(["prediction", "tradeoff"])(
         },
       }),
     ).toMatchObject({ path: "/draft/topics/idempotency", removed: true });
+  },
+);
+
+it.each(["prediction", "tradeoff"])(
+  "resumes Scaling Guided %s without changing saved content version",
+  (suffix) => {
+    const detail = {
+      ...idempotency,
+      topic: {
+        ...idempotency.topic,
+        id: "scaling-state",
+        title: "Scaling & State",
+        contentVersion: "1.1.0",
+        simulationIds: ["scaling-state"],
+      },
+      checkpoints: scalingCheckpoints,
+    } as TopicDetail;
+    const checkpoint = detail.checkpoints[5]!;
+    const record: PracticeAnswer = {
+      ...saved,
+      topicId: "scaling-state",
+      activityId: `${checkpoint.id}-${suffix}`,
+      contentVersion: "1.0.0",
+    };
+    expect(draftTopicResumeTarget(record, detail)).toMatchObject({
+      path: `/draft/topics/scaling-state?view=guided&checkpoint=${checkpoint.id}`,
+      removed: false,
+    });
+    expect(record.contentVersion).toBe("1.0.0");
+    expect(
+      draftTopicResumeTarget(
+        { ...record, activityId: "retired-scaling-prediction" },
+        detail,
+      ),
+    ).toMatchObject({ path: "/draft/topics/scaling-state", removed: true });
   },
 );

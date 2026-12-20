@@ -1274,3 +1274,176 @@ for (const [name, mutateApi] of [
       1,
       mutateApi,
     ));
+
+function checkScalingCheckpoint(
+  target,
+  expected,
+  status = 1,
+  mutateApi = () => {},
+) {
+  checkChange(
+    () => {},
+    expected,
+    () => {},
+    (fixture) => {
+      const path = join(
+        fixture,
+        "content/topics/scaling-state/checkpoints.json",
+      );
+      const checkpoints = JSON.parse(readFileSync(path, "utf8"));
+      checkpoints[0].target = target;
+      writeFileSync(path, JSON.stringify(checkpoints));
+      const apiPath = join(fixture, "contracts/openapi.json");
+      const api = JSON.parse(readFileSync(apiPath, "utf8"));
+      mutateApi(api);
+      writeFileSync(apiPath, JSON.stringify(api));
+    },
+    status,
+  );
+}
+const scalingRequestTarget = {
+  requestId: "r1",
+  kind: "STORE_READ_COMPLETED",
+  occurrence: 1,
+};
+const scalingScheduleTarget = {
+  scheduleId: "lose-a",
+  kind: "NODE_FAILED",
+  occurrence: 1,
+};
+for (const target of [
+  scalingRequestTarget,
+  scalingScheduleTarget,
+  { requestId: "r6", kind: "REQUEST_SUCCEEDED", occurrence: 1 },
+  { scheduleId: "store-out", kind: "STORE_DOWN", occurrence: 1 },
+]) {
+  test(`accept actual scaling scalar ${target.kind} selector capability`, () =>
+    checkScalingCheckpoint(target, /Validated/, 0));
+}
+for (const [name, target, expected] of [
+  [
+    "mixed schedule and direct request",
+    { ...scalingScheduleTarget, requestId: "r1" },
+    /must NOT have additional properties/,
+  ],
+  [
+    "atomic fault pretending to be direct request",
+    { requestId: "r1", kind: "NODE_FAILED", occurrence: 1 },
+    /events do not support target selector requestId/,
+  ],
+  [
+    "direct event pretending to be schedule",
+    { scheduleId: "lose-a", kind: "REQUEST_FAILED", occurrence: 1 },
+    /events do not support target selector scheduleId/,
+  ],
+  [
+    "affected array pretending to be scalar identity",
+    { affectedRequestIds: ["r1"], kind: "NODE_FAILED", occurrence: 1 },
+    /must NOT have additional properties/,
+  ],
+  [
+    "retry attempt on scaling event",
+    {
+      requestId: "r1",
+      attemptId: "r1-a1",
+      kind: "REQUEST_SUCCEEDED",
+      occurrence: 1,
+    },
+    /events do not support target selector attemptId/,
+  ],
+  [
+    "retry-only kind on scaling",
+    {
+      requestId: "r1",
+      attemptId: "r1-a1",
+      kind: "ATTEMPT_SENT",
+      occurrence: 1,
+    },
+    /scaling-state never emits ATTEMPT_SENT/,
+  ],
+  [
+    "repeated overlapping request kind",
+    { requestId: "r1", kind: "REQUEST_FAILED", occurrence: 2 },
+    /scaling-state targets require occurrence 1/,
+  ],
+  [
+    "repeated schedule",
+    { ...scalingScheduleTarget, occurrence: 2 },
+    /must be equal to constant/,
+  ],
+  [
+    "malformed schedule ID",
+    { ...scalingScheduleTarget, scheduleId: "lose-a\n" },
+    /must NOT be valid/,
+  ],
+  [
+    "unknown schedule kind",
+    { ...scalingScheduleTarget, kind: "UNKNOWN" },
+    /scaling-state never emits UNKNOWN/,
+  ],
+])
+  test(`reject scaling checkpoint ${name}`, () =>
+    checkScalingCheckpoint(target, expected));
+
+test("reject scaling-only direct request kind on retry even though requestId is shared", () => {
+  checkRetryCheckpoint(
+    scalingRequestTarget,
+    /timeouts-retries never emits STORE_READ_COMPLETED/,
+  );
+});
+test("reject scaling schedule identity on retry", () => {
+  checkRetryCheckpoint(
+    scalingScheduleTarget,
+    /events do not support target selector scheduleId/,
+  );
+});
+test("reject scaling scalar identity whose canonical owner becomes nullable", () => {
+  checkScalingCheckpoint(
+    scalingScheduleTarget,
+    /events do not support target selector scheduleId/,
+    1,
+    (api) => {
+      api.components.schemas.ScalingEvidenceIdentifier.type = [
+        "string",
+        "null",
+      ];
+    },
+  );
+});
+test("reject unresolved scaling scalar owner", () => {
+  checkScalingCheckpoint(
+    scalingRequestTarget,
+    /events do not support target selector requestId/,
+    1,
+    (api) => {
+      api.components.schemas.ScalingEvent.properties.requestId = {
+        $ref: "#/components/schemas/MissingScalingIdentifier",
+      };
+    },
+  );
+});
+test("reject scaling schedule identity made optional by applicability drift", () => {
+  checkScalingCheckpoint(
+    scalingScheduleTarget,
+    /events do not support target selector scheduleId/,
+    1,
+    (api) => {
+      for (const branch of api.components.schemas.ScalingEvent.allOf) {
+        if (branch.if.properties.kind.const === "NODE_FAILED")
+          branch.then.required = branch.then.required.filter(
+            (field) => field !== "scheduleId",
+          );
+      }
+    },
+  );
+});
+test("reject missing canonical scaling Kind enum instead of assuming selector support", () => {
+  checkScalingCheckpoint(
+    scalingRequestTarget,
+    /scaling-state never emits STORE_READ_COMPLETED/,
+    1,
+    (api) => {
+      delete api.components.schemas.ScalingEventKind.enum;
+    },
+  );
+});

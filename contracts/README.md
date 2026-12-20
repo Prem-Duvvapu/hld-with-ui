@@ -338,3 +338,14 @@ input references and generates TypeScript. Ordinary descriptor verification comp
 writing; intentional authoring uses `-Dtest=ScalingStateApiTest -Dhld.writeScalingStateDescriptor=true`.
 The direct draft advertises study/simulation/practice only; published discovery is unchanged.
 See [HLD-21C](../docs/work-items/HLD-21C.md). Earlier standalone-only descriptions are historical.
+
+## Scaling Guided targets (HLD-21D)
+
+HTTP1.17.0 extends the shared checkpoint target with `scheduleId`, kind and occurrence1
+for a whole Scaling node/store fault. Direct request events use `requestId`; Scaling never
+combines the two identities or selects one affected member of an atomic fault. Canonical
+kind applicability drives the generator/client. The shared request branch includes both
+retry and Scaling kinds; model-aware validation preserves retry's prior capability/bounds
+and requires Scaling occurrence1 and preset-owned request/schedule IDs. The Guided adapter
+requires exactly one actual event before revealing explanations. Java model/schema versions
+and prior serialized model examples remain unchanged.

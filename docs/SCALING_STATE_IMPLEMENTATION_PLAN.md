@@ -156,6 +156,14 @@ No Spring Session dependency, real cookie protocol or provider behavior is imple
 ## Current integration evidence
 
 [HLD-21C](work-items/HLD-21C.md) implements the third contribution: strict APIs and a direct
-draft with three real views. Consult actual check results there and in its PR. Next add
-Guided and design views on a fresh branch after delivery; do not advertise those capabilities
-before their Java/content/UI checks. Human/hosted/prerequisite/publication reviews remain.
+draft initially containing three real views. Consult actual check results there and in its
+PR. HLD-21D below implements the subsequent Guided/design contribution.
+Human/hosted/prerequisite/publication reviews remain.
+
+## HLD-21D implementation
+
+[HLD-21D](work-items/HLD-21D.md) adds Guided, Architecture and Request sequence to the
+direct draft: eight Java-targeted checkpoints and 25 curated states in three manual paths.
+Shared targets select a direct request or a whole scheduled fault, with exactly one match.
+Technical checks are recorded in its work item; human/hosted/prerequisite/publication gates remain
+pending. Earlier three-view descriptions record HLD-21C scope, not the current UI.

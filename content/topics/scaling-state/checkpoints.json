@@ -1,0 +1,282 @@
+[
+  {
+    "id": "scaling-one-node-finish",
+    "title": "One worker finishes the sixth page",
+    "simulationId": "scaling-state",
+    "presetId": "independent-one-node",
+    "target": {
+      "requestId": "r6",
+      "kind": "REQUEST_SUCCEEDED",
+      "occurrence": 1
+    },
+    "prompt": "Six complete requests arrive at 0 ms. Each needs 100 ms of application work, and a has one worker with enough waiting space. When does r6 return, and how much of its time is waiting?",
+    "lookFor": "Inspect r6 at REQUEST_SUCCEEDED: finishedAtMs, webQueueWaitMs, appWorkElapsedMs and returnedTheme. Then inspect the now-idle worker; historical workerId on a finished request does not mean it still owns that worker.",
+    "explanation": "At 600 ms r6 has succeeded with BLUE. Its single worker processed r1 through r5 first, so r6 waited 500 ms and then performed 100 ms of app work: 500 + 100 = 600 ms from arrival. The worker is now idle. The other five pages have also completed by this selected snapshot. More waiting space could admit a larger burst, but it would not make this worker execute pages in parallel.",
+    "tradeoff": {
+      "prompt": "A similar service has spare memory but its one worker stays occupied. What change could reduce this burst completion time under these assumptions?",
+      "options": [
+        {
+          "id": "capacity",
+          "label": "Add usable worker capacity while keeping each request answerable",
+          "feedback": "Independent complete requests can overlap on additional workers. Confirm that work and dependencies can actually use the added capacity, then measure the real workload before sizing."
+        },
+        {
+          "id": "queue",
+          "label": "Only increase the number of waiting slots",
+          "feedback": "The current six pages already fit. Additional waiting slots add no execution capacity and do not shorten r6's 500 ms wait here."
+        },
+        {
+          "id": "zero-wait",
+          "label": "Report only 100 ms as caller latency",
+          "feedback": "The 100 ms app duration omits 500 ms waiting. The caller observed the full 600 ms operation boundary."
+        }
+      ],
+      "recommendedOptionId": "capacity"
+    }
+  },
+  {
+    "id": "scaling-two-node-finish",
+    "title": "The same work overlaps on two nodes",
+    "simulationId": "scaling-state",
+    "presetId": "independent-two-nodes",
+    "target": {
+      "requestId": "r6",
+      "kind": "REQUEST_SUCCEEDED",
+      "occurrence": 1
+    },
+    "prompt": "Keep the same six complete requests and 100 ms app duration, but use a and b with one worker each. Predict r6's node, finish time and waiting time.",
+    "lookFor": "Inspect r6's nodeId, finishedAtMs, webQueueWaitMs and appWorkElapsedMs. Compare the completed page order with the one-node example; both workers are idle after this event.",
+    "explanation": "At 300 ms r6 succeeds on b. Round robin assigned r2, r4 and r6 to b; r6 waited 200 ms before its 100 ms app work. The finish times are 100/100/200/200/300/300 ms. All six still require 600 worker-ms of app work altogether; two nodes overlap the work rather than reducing work per page. Complete input lets either node answer without remembering a preference from an earlier request.",
+    "tradeoff": {
+      "prompt": "A teammate concludes that doubling app nodes always halves every caller's latency. Which response fits this evidence?",
+      "options": [
+        {
+          "id": "conditions",
+          "label": "Explain which requests overlap and check state and dependency capacity",
+          "feedback": "This finite burst ends sooner because both workers can answer complete requests. The first pair still takes 100 ms; state locality, skew or a constrained dependency could limit a different workload."
+        },
+        {
+          "id": "universal",
+          "label": "Apply a universal twofold latency improvement to production",
+          "feedback": "The preset has fixed work, zero routing overhead and enough waiting capacity. It cannot establish the same improvement for every request or real workload."
+        },
+        {
+          "id": "less-work",
+          "label": "Claim that each page now requires half as much app work",
+          "feedback": "Each page still performs 100 ms of authored app work. Added capacity changes overlap, not the work required by a page."
+        }
+      ],
+      "recommendedOptionId": "conditions"
+    }
+  },
+  {
+    "id": "scaling-local-miss",
+    "title": "A quick miss is still a failed page",
+    "simulationId": "scaling-state",
+    "presetId": "local-round-robin-miss",
+    "target": {
+      "requestId": "r2",
+      "kind": "REQUEST_FAILED",
+      "occurrence": 1
+    },
+    "prompt": "The BLUE preference exists only on a. Round robin sends r1 to a and r2 to b. Before revealing r2's failure event, predict its lookup result, elapsed app work and returned theme.",
+    "lookFor": "Inspect b's empty local rows and r2's SESSION_MISSING reason, MISSING lookup and absent returnedTheme. r1 is still doing app work; later equal-time arrivals have not all been processed in this microstep.",
+    "explanation": "r2 fails at 0 ms because b has no session-asha row. It performs 0 ms of app work and returns no theme. a still owns the BLUE row and is working on r1. At this selected event r3 through r6 remain NOT_ARRIVED, even though their authored arrival time is also 0 ms: events at the same time are ordered. The missing page is a failure, not a zero-latency successful sample.",
+    "tradeoff": {
+      "prompt": "Another node is available but lacks the needed row. What should guide the next design choice?",
+      "options": [
+        {
+          "id": "locate",
+          "label": "Locate the needed state and choose an explicit placement or routing policy",
+          "feedback": "Availability of a worker does not prove it can answer. Complete harmless input, a deliberate local-affinity policy or shared state can be reasonable under different loss, skew and trust requirements."
+        },
+        {
+          "id": "ignore",
+          "label": "Count immediate misses as successful low-latency pages",
+          "feedback": "Fast failures do not satisfy the request. Separate failure duration from successful latency and inspect whether the expected preference was returned."
+        },
+        {
+          "id": "discover",
+          "label": "Assume round robin will discover which node owns the row",
+          "feedback": "This router chooses available nodes without inspecting row ownership. It neither discovers nor copies the missing preference."
+        }
+      ],
+      "recommendedOptionId": "locate"
+    }
+  },
+  {
+    "id": "scaling-affinity-skew",
+    "title": "One sticky binding leaves spare capacity idle",
+    "simulationId": "scaling-state",
+    "presetId": "local-affinity-skew",
+    "target": {
+      "requestId": "r6",
+      "kind": "REQUEST_SUCCEEDED",
+      "occurrence": 1
+    },
+    "prompt": "Both app nodes have one worker, but all six requests use session-asha. Its first affinity binding is a, where the BLUE row lives. When will r6 finish, and what useful work does b perform?",
+    "lookFor": "Inspect r6's node and finish, the retained session-asha binding, and the assignments of all six completed requests. b has no assigned pages in this snapshot.",
+    "explanation": "r6 succeeds on a at 600 ms after 500 ms web waiting and 100 ms app work. All six pages used the same available binding to a, so b performed no app work. Affinity preserves the chosen locality for this workload; it does not spread a hot binding over both workers, discover the row owner or replicate the row. The successful theme shows that the selected node had the state, not that both nodes could answer.",
+    "tradeoff": {
+      "prompt": "One user dominates traffic under affinity. Which investigation is useful before adding more app nodes?",
+      "options": [
+        {
+          "id": "skew",
+          "label": "Inspect per-binding skew and decide how other nodes could get the state",
+          "feedback": "An extra node may remain unused by this hot binding. Complete input or shared state could permit a different routing choice, with their own input, read and dependency costs."
+        },
+        {
+          "id": "nodes",
+          "label": "Assume every added node shares this binding's requests automatically",
+          "feedback": "Affinity reuses a single available binding. More nodes alone do not distribute these six requests."
+        },
+        {
+          "id": "copy",
+          "label": "Treat the binding as a replicated copy of the preference",
+          "feedback": "A binding records a routing choice. Only a owns this local row, so node loss still threatens its state and in-flight pages."
+        }
+      ],
+      "recommendedOptionId": "skew"
+    }
+  },
+  {
+    "id": "scaling-read-ready",
+    "title": "A completed lookup has not returned the page",
+    "simulationId": "scaling-state",
+    "presetId": "external-any-node",
+    "target": {
+      "requestId": "r1",
+      "kind": "STORE_READ_COMPLETED",
+      "occurrence": 1
+    },
+    "prompt": "r1 starts a 10 ms external read before 100 ms app work. At its STORE_READ_COMPLETED event, has r1 returned BLUE? Predict its page phase and whether it still owns an app worker.",
+    "lookFor": "Inspect r1 and a-worker-1 in READ_RESPONSE_READY, the completed r1-read with callerWaiting false, and the absent appStartedAtMs and returnedTheme. r2's same-time read completion is a separate event.",
+    "explanation": "At 10 ms the read has found BLUE and r1 has resolvedTheme BLUE, but no successful page has returned. The page and its app worker are READ_RESPONSE_READY; app work has not started in this microstep. r1-read is COMPLETED and callerWaiting is false because the store response is known. The synchronous app worker remains occupied until the local response step and subsequent app work finish. A completed lookup and a completed page are different evidence.",
+    "tradeoff": {
+      "prompt": "A dashboard counts successful preference lookups. How should you explain what that number establishes?",
+      "options": [
+        {
+          "id": "separate",
+          "label": "Report lookup observations separately from returned successful pages",
+          "feedback": "A found preference is useful evidence, but the page still needs app work and a successful return. Node loss can intervene, and an orphan lookup may finish after its page failed."
+        },
+        {
+          "id": "page",
+          "label": "Treat every found preference as a successful page response",
+          "feedback": "This selected snapshot has BLUE resolved with no returned page. Counting it as a page success would cross an uncompleted boundary."
+        },
+        {
+          "id": "free",
+          "label": "Assume the app worker became free as soon as the store replied",
+          "feedback": "The model keeps the page on its synchronous worker through the response-ready step and app work. The free store slot and the occupied app slot are different resources."
+        }
+      ],
+      "recommendedOptionId": "separate"
+    }
+  },
+  {
+    "id": "scaling-local-loss",
+    "title": "Node loss erases its local preference",
+    "simulationId": "scaling-state",
+    "presetId": "local-node-loss",
+    "target": {
+      "scheduleId": "lose-a",
+      "kind": "NODE_FAILED",
+      "occurrence": 1
+    },
+    "prompt": "The authored lose-a fault takes a down at 50 ms while r1 is running. Predict the whole fault's affected pages, erased rows and the observed phases of r2 and r3.",
+    "lookFor": "Inspect the whole NODE_FAILED event: affectedRequestIds, erasedSessionIds, a's availability and local rows. Then inspect all request phases; the fault has no single direct requestId.",
+    "explanation": "At 50 ms lose-a atomically fails r1 with NODE_LOST and erases session-asha, the one local row. a is DOWN with empty workers and rows. r1 has performed 50 ms of its 100 ms app work and returns no theme. r2 and r3 are still NOT_ARRIVED at this snapshot; their configured arrival times do not establish later outcomes here. The binding still names a at this event, so the router has not yet observed a later request and rebound it. Recovery restores empty capacity, not the erased row or the failed page.",
+    "tradeoff": {
+      "prompt": "A teammate says a planned recovery will restore both the preference and r1. Which response is accurate?",
+      "options": [
+        {
+          "id": "boundary",
+          "label": "Separate recovery of node availability from recovery of data and requests",
+          "feedback": "The model restores availability with empty workers and rows and does not retry failed pages. A real recovery strategy needs an explicit state and request contract."
+        },
+        {
+          "id": "restore",
+          "label": "Assume recovery reloads every local row and resumes the page",
+          "feedback": "No reload or request-resumption mechanism exists here. The original fault already failed r1 and erased the local preference."
+        },
+        {
+          "id": "future",
+          "label": "Describe later-arriving pages as already failed at 50 ms",
+          "feedback": "r2 and r3 have not arrived in this selected snapshot. Explain the observed fault first, then inspect later events separately."
+        }
+      ],
+      "recommendedOptionId": "boundary"
+    }
+  },
+  {
+    "id": "scaling-external-loss",
+    "title": "Retained state does not save in-flight work",
+    "simulationId": "scaling-state",
+    "presetId": "external-node-loss",
+    "target": {
+      "scheduleId": "lose-a",
+      "kind": "NODE_FAILED",
+      "occurrence": 1
+    },
+    "prompt": "Use the same lose-a fault at 50 ms, but keep the preference in the external store with a 10 ms read. Predict whether r1 succeeds, whether the row survives and whether this fault orphans its read.",
+    "lookFor": "Inspect affectedRequestIds, affectedReadIds and erasedSessionIds for the whole fault. Compare r1's app work and returned theme with the completed read history and the store's retained row.",
+    "explanation": "At 50 ms r1 fails NODE_LOST without returning a theme. It resolved BLUE at 10 ms and performed 40 ms of app work before losing a. The external BLUE row remains available by assumption. This fault affects r1 but orphans no read: affectedReadIds and erasedSessionIds are empty, r1-read already completed at 10 ms with everOrphanedByNodeLoss false, and outstandingOrphanReads is 0. r2 and r3 have not arrived yet. Moving state out of an app node preserves this row across app loss; it does not rescue the page already running there.",
+    "tradeoff": {
+      "prompt": "Which explanation should accompany a shared-state design during an app-node incident?",
+      "options": [
+        {
+          "id": "boundaries",
+          "label": "Explain retained state, failed in-flight work and any independent reads separately",
+          "feedback": "A surviving row can help a later request on another node, but does not complete the original page. Check whether a read was still active before calling it an orphan."
+        },
+        {
+          "id": "success",
+          "label": "Call the original page successful because its lookup found BLUE",
+          "feedback": "The returned theme is absent and the page is NODE_LOST. A successful earlier lookup does not override that terminal page outcome."
+        },
+        {
+          "id": "orphan",
+          "label": "Count every lookup made by a failed node as orphaned",
+          "feedback": "An orphan here was queued or running when its app node failed. This read completed before the fault, so it is historical lookup evidence without orphan history."
+        }
+      ],
+      "recommendedOptionId": "boundaries"
+    }
+  },
+  {
+    "id": "scaling-store-down",
+    "title": "Store failure crosses the live read boundary",
+    "simulationId": "scaling-state",
+    "presetId": "external-store-outage",
+    "target": {
+      "scheduleId": "store-out",
+      "kind": "STORE_DOWN",
+      "occurrence": 1
+    },
+    "prompt": "store-out takes the external store down at 50 ms while r1's 100 ms read is active. Predict the atomic event's affected read and page, the retained row and the phases of later requests.",
+    "lookFor": "Inspect the whole STORE_DOWN event and both affected-ID lists. Compare r1-read and r1 terminal reasons, the store's availability and sessions, and the NOT_ARRIVED phases of r2 and r3.",
+    "explanation": "At 50 ms store-out fails admitted r1-read and its live waiting page r1 with STORE_UNAVAILABLE. affectedReadIds contains r1-read and affectedRequestIds contains r1. r1 has performed 0 ms app work and returns no theme. The store is DOWN with no running or queued read; its immutable BLUE row is retained by an explicit model assumption. r2 and r3 are still NOT_ARRIVED. A later refused read belongs to a different event and admission population; do not report that later evidence as observed at this fault.",
+    "tradeoff": {
+      "prompt": "An optional display theme depends on a shared store that is currently unavailable. Which decision makes the failure contract explicit?",
+      "options": [
+        {
+          "id": "contract",
+          "label": "Choose a documented fallback or failure policy and bound store demand",
+          "feedback": "A harmless default may be acceptable under the product requirement, while another service may need to fail. The current model fails these pages; it does not execute a fallback or prove physical persistence."
+        },
+        {
+          "id": "nodes",
+          "label": "Only add app workers and assume store availability follows",
+          "feedback": "App capacity does not repair a shared unavailable dependency. More callers can instead offer more work to that tier after recovery."
+        },
+        {
+          "id": "durable",
+          "label": "Claim retained rows demonstrate database durability and automatic retries",
+          "feedback": "The rows survive this availability toggle by assumption. No physical storage or retry mechanism is executed, and the failed original page stays failed."
+        }
+      ],
+      "recommendedOptionId": "contract"
+    }
+  }
+]

@@ -5,6 +5,9 @@ import { ErrorState, LoadingState } from "../components/AsyncState";
 import { ModuleShell } from "../components/ModuleShell";
 import { StudyView } from "../features/learning/StudyView";
 import { PracticeView } from "../features/learning/PracticeView";
+import { ScalingGuided } from "../features/scaling/ScalingGuided";
+import { ScalingArchitectureView } from "../features/scaling/ScalingArchitectureView";
+import { ScalingSequenceView } from "../features/scaling/ScalingSequenceView";
 import { ScalingPlayground } from "../features/scaling/ScalingPlayground";
 import { NotFoundPage } from "./NotFoundPage";
 const id = "scaling-state";
@@ -23,16 +26,16 @@ export function ScalingStatePage() {
       api.draftTopic(id, request.signal),
       api.getScalingState(request.signal),
     ])
-      .then(([topic, descriptor]) => {
+      .then(async ([topic, descriptor]) => {
         if (!active) return;
         if (
           topic.topic?.id !== id ||
           topic.topic.kind !== "topic" ||
           topic.topic.status !== "draft" ||
           !Array.isArray(topic.topic.capabilities) ||
-          topic.topic.capabilities.length !== 3 ||
-          !(["study", "simulation", "practice"] as const).every((capability) =>
-            topic.topic.capabilities.includes(capability),
+          topic.topic.capabilities.length !== 4 ||
+          !(["study", "simulation", "guided", "practice"] as const).every(
+            (capability) => topic.topic.capabilities.includes(capability),
           ) ||
           !Array.isArray(topic.topic.simulationIds) ||
           topic.topic.simulationIds.length !== 1 ||
@@ -46,7 +49,7 @@ export function ScalingStatePage() {
               question.topicId !== id || typeof question.id !== "string",
           ) ||
           !Array.isArray(topic.checkpoints) ||
-          topic.checkpoints.length > 0 ||
+          !topic.checkpoints.length ||
           descriptor.id !== id
         ) {
           setError(
@@ -54,7 +57,10 @@ export function ScalingStatePage() {
           );
           return;
         }
-        setData({ topic, descriptor });
+        const { assertScalingCheckpoints } =
+          await import("../api/scalingCompatibility");
+        assertScalingCheckpoints(topic.checkpoints, descriptor);
+        if (active) setData({ topic, descriptor });
       })
       .catch((cause: unknown) => {
         if (!active) return;
@@ -110,6 +116,9 @@ export function ScalingStatePage() {
         topic={data.topic.topic}
         tabs={[
           { id: "playground", label: "Playground" },
+          { id: "guided", label: "Guided" },
+          { id: "architecture", label: "Architecture" },
+          { id: "sequence", label: "Request sequence" },
           { id: "study", label: "Study" },
           { id: "practice", label: "Practice" },
         ]}
@@ -121,6 +130,15 @@ export function ScalingStatePage() {
               descriptor={data.descriptor}
             />
           ),
+          guided: (
+            <ScalingGuided
+              checkpoints={data.topic.checkpoints}
+              descriptor={data.descriptor}
+              contentVersion={data.topic.topic.contentVersion}
+            />
+          ),
+          architecture: <ScalingArchitectureView />,
+          sequence: <ScalingSequenceView descriptor={data.descriptor} />,
           study: (
             <StudyView
               markdown={data.topic.lessonMarkdown}

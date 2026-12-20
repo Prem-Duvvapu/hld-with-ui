@@ -135,3 +135,11 @@ for narrow state-locality, affinity and resource-boundary questions. The Java co
 original read-only preference experiment, not those products' behavior, a real session
 library, authentication, replication or production performance evidence. Model assumptions
 and remaining gates are explicit in [the handoff](SCALING_STATE_IMPLEMENTATION_PLAN.md).
+
+## Scaling Guided/design consultation (2026-12-20)
+
+For HLD-21D, the content contributor reconsulted the cached Alex Xu Volume1 PDF pages20–22
+(stateful/stateless web-tier discussion). The existing broader scaling review remains its
+previously recorded scope; this adds no whole-chapter or Volume2 review claim. Guided
+prompts, ownership explanations and manual path narration are original; numerical evidence
+comes from the frozen Java model and ordinary verification, not production measurements.
