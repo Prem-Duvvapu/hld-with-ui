@@ -327,3 +327,14 @@ round-trips records and checks repeat replay; it never repairs examples. Intenti
 Review those diffs before running ordinary verification. This flag touches only Scaling &
 State examples. Production Java, other model goldens, versions and generated API types are
 unchanged. See [HLD-21B](../docs/work-items/HLD-21B.md) and [the staged plan](../docs/SCALING_STATE_IMPLEMENTATION_PLAN.md).
+
+## Scaling & State HTTP integration
+
+HTTP1.16.0 adds `GET /api/v1/simulations/scaling-state` and `POST .../runs`. Closed raw parsing
+rejects duplicate keys, trailing roots, coercions and nonintegral tokens before Java execution.
+Existing request/whole-response/admission guards apply. The standalone descriptor and actual
+Java example join the canonical input/result schemas; deterministic export retains embedded
+input references and generates TypeScript. Ordinary descriptor verification compares without
+writing; intentional authoring uses `-Dtest=ScalingStateApiTest -Dhld.writeScalingStateDescriptor=true`.
+The direct draft advertises study/simulation/practice only; published discovery is unchanged.
+See [HLD-21C](../docs/work-items/HLD-21C.md). Earlier standalone-only descriptions are historical.

@@ -30,7 +30,7 @@ this notification protocol. Older notes/IDs remain with current review required.
 Human/hosted/prerequisite/publication gates remain pending; consult actual checks in each
 work item, [decision 0045](docs/decisions/0045-bounded-notification-evolution.md) and
 [the handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md). Four topics remain published;
-six draft topics and two draft workshops stay outside discovery. URL-shortener content/IDs,
+seven draft topics and two draft workshops stay outside discovery. URL-shortener content/IDs,
 all production Java models/versions and original examples remain unchanged. No notification
 provider, pipeline simulator, authentication, physical database or external-effect guarantee is added.
 
@@ -43,9 +43,15 @@ strict API/UI, Guided/design and release gates. [HLD-21B](docs/work-items/HLD-21
 closed standalone input/result schemas, 13 configured-Java pairs and strict structural fixtures.
 Ordinary Java verification compares without rewriting; opt-in authoring touches only this model.
 Schemas validate parsed shape and local applicability; Java validates relational/temporal behavior.
-No raw-transport, HTTP or UI support is claimed. No new catalog
-entry, HTTP endpoint or frontend route is introduced by this core; four published topics,
-six draft topics and two draft workshops remain unchanged.
+Those foundation contributions did not register HTTP or UI capabilities; the current
+integration and availability are described next.
+
+[HLD-21C](docs/work-items/HLD-21C.md) integrates strict descriptor/run APIs and the direct
+Scaling & State draft at `/draft/topics/scaling-state`. Nine editable Java scenarios,
+initial/post-event playback, Study and ten Practice questions are implemented. The earlier
+core/contract-only boundaries above are historical; current capabilities are study,
+simulation and practice. Guided/design and human/hosted/publication gates remain pending.
+Four topics remain published; seven draft topics and two workshops stay outside discovery.
 
 The owner considers **lld-with-ui the best existing project**. Use it as the primary product reference: shared module shell, hands-on operations, guided simulation, architecture/sequence diagrams, and design details. Other sibling repositories are secondary references. Their repository-specific agent rules do not automatically govern this repository.
 
