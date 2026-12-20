@@ -208,8 +208,8 @@ export function ScalingPlayback({ result }: { result: ScalingStateResult }) {
         </label>
         <p className="scaling-muted">
           Filtering changes visible event rows only. Atomic failure events
-          include every affected request; the selected snapshot still shows the
-          whole system.
+          include affected requests and their independent reads; the selected
+          snapshot still shows the whole system.
         </p>
         <ol className="scaling-trace-list">
           {result.events
@@ -218,7 +218,12 @@ export function ScalingPlayback({ result }: { result: ScalingStateResult }) {
               ({ event }) =>
                 !filter ||
                 event.requestId === filter ||
-                event.affectedRequestIds?.includes(filter),
+                event.affectedRequestIds?.includes(filter) ||
+                event.affectedReadIds?.some((id) =>
+                  event.postState.store?.reads.some(
+                    (read) => read.id === id && read.requestId === filter,
+                  ),
+                ),
             )
             .map(({ event, index }) => (
               <li key={event.sequence}>

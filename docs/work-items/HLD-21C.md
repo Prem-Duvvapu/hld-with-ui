@@ -55,6 +55,11 @@ prior-result preservation, tabs, keyboard, 320/768/1440 layouts, themes and redu
 Browser testing found an implicit select-label mismatch; explicit label references fixed it,
 and the same assertions passed. Four ordinary viewport screenshots at 320/1440 in both themes were captured and visually reviewed;
 initial native-zoom full-page captures were discarded because Chromium clipped the images.
+Independent final review found a request-filter gap for a store failure affecting only an
+orphan read. Filtering now also follows affected read IDs through their request identity.
+A subsequent real-API browser regression passed with read100ms, node loss50ms and store
+outage75–150ms: affected live requests are empty, affected read is r1-read, and the failed
+page remains NODE_LOST while its read fails. No Java behavior or goldens changed.
 Copied-jar runtime smoke passed with all nine scaling presets and existing discovery guards.
 The additional saved-question resume regression passed separately (one selected test, 37
 unchanged cases skipped by name filter). Final type/lint/format checks passed. Plan validation

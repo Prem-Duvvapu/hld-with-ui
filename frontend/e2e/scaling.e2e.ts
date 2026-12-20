@@ -189,3 +189,52 @@ test("draft publication boundary and keyboard tab activation remain explicit", a
     }),
   ).toBeVisible();
 });
+
+test("request filter retains an orphan read's later store failure without reviving its page", async ({
+  page,
+}) => {
+  await page.goto(route);
+  await page
+    .getByLabel("Scenario", { exact: true })
+    .selectOption("external-node-loss");
+  await page.getByText("External store capacity", { exact: true }).click();
+  await page.getByLabel("Store read time (ms)", { exact: true }).fill("100");
+  await page.getByText(/^Store outages \(/, { exact: false }).click();
+  await page
+    .getByRole("button", { name: "Add store outage", exact: true })
+    .click();
+  await page
+    .getByLabel("Store outage 1 ID", { exact: true })
+    .fill("after-node-loss");
+  await page
+    .getByLabel("Store outage 1 down time (ms)", { exact: true })
+    .fill("75");
+  await page
+    .getByLabel("Store outage 1 up time (ms)", { exact: true })
+    .fill("150");
+  const result = await run(page);
+  const failure = result.events.find(
+    (event) => event.kind === "STORE_DOWN" && event.timeMs === 75,
+  )!;
+  expect(failure.affectedRequestIds).toEqual([]);
+  expect(failure.affectedReadIds).toEqual(["r1-read"]);
+  await page
+    .locator("summary")
+    .filter({ hasText: /Inspect the full scaling trace/ })
+    .click();
+  await page
+    .getByLabel("Scaling request filter", { exact: true })
+    .selectOption("r1");
+  const event = page.getByRole("button", {
+    name: `View scaling event ${failure.sequence}`,
+    exact: true,
+  });
+  await expect(event).toBeVisible();
+  await event.click();
+  await expect(
+    page.getByRole("article", { name: "Request r1", exact: true }),
+  ).toContainText("node lost");
+  await expect(
+    page.getByRole("article", { name: "Store read r1-read", exact: true }),
+  ).toContainText("failed");
+});
