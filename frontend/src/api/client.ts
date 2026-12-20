@@ -8,6 +8,9 @@ import {
   CacheCompatibilityError,
 } from "./cacheCompatibility";
 import type {
+  ScalingStateInput,
+  ScalingStateResult,
+  ScalingStateDescriptor,
   IdempotencyInput,
   IdempotencyResult,
   IdempotencyDescriptor,
@@ -126,6 +129,36 @@ async function request<T>(
 }
 
 export const api = {
+  getScalingState: async (signal?: AbortSignal) => {
+    const { assertScalingDescriptor } = await import("./scalingCompatibility");
+    return request<ScalingStateDescriptor>(
+      "/api/v1/simulations/scaling-state",
+      { signal },
+      deliveryValidation(assertScalingDescriptor),
+    );
+  },
+  runScalingState: async (input: ScalingStateInput, signal?: AbortSignal) => {
+    const submitted: ScalingStateInput = JSON.parse(JSON.stringify(input));
+    const { assertScalingInput, assertScalingResult } =
+      await import("./scalingCompatibility");
+    try {
+      assertScalingInput(submitted);
+    } catch (error) {
+      throw new ApiClientError(
+        error instanceof Error ? error.message : "Check the scaling input.",
+      );
+    }
+    return request<ScalingStateResult>(
+      "/api/v1/simulations/scaling-state/runs",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(submitted),
+        signal,
+      },
+      deliveryValidation((body) => assertScalingResult(body, submitted)),
+    );
+  },
   getIdempotency: async (signal?: AbortSignal) => {
     const { assertIdempotencyDescriptor } =
       await import("./idempotencyCompatibility");
@@ -350,8 +383,10 @@ export const api = {
     if (capability) params.set("capability", capability);
     return request<SearchResponse>(`/api/v1/search?${params}`);
   },
-  draftTopic: (id: string) =>
-    request<TopicDetail>(`/api/v1/draft/topics/${encodeURIComponent(id)}`),
+  draftTopic: (id: string, signal?: AbortSignal) =>
+    request<TopicDetail>(`/api/v1/draft/topics/${encodeURIComponent(id)}`, {
+      signal,
+    }),
   queueDescriptor: () =>
     request<QueueCapacityDescriptor>(
       "/api/v1/simulations/queues-tail-latency",

@@ -12,6 +12,9 @@ public record ScalingStateInput(String schemaVersion, String modelVersion, Place
     public static final String MODEL_VERSION = "1.0.0";
     public static final String STORE_ID = "session-store";
     public static final String ID_PATTERN = "[a-z][a-z0-9-]{0,31}";
+    public static final int MAX_ID_LENGTH = 32;
+    public static final int MAX_STORE_WORKERS = 2;
+    public static final int MAX_STORE_OUTAGES = 2;
     public static final int MAX_NODES = 3;
     public static final int MAX_WORKERS = 3;
     public static final int MAX_QUEUE_CAPACITY = 12;

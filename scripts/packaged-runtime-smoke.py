@@ -29,6 +29,7 @@ MODEL_BASELINE_FIXTURES = {
     "transaction-atomicity": "transaction-atomicity",
     "timeouts-retries": "timeouts-retries",
     "idempotency": "idempotency",
+    "scaling-state": "scaling-state",
 }
 
 
@@ -79,6 +80,11 @@ def verify_draft_model(base, model_id):
     elif model_id == "timeouts-retries":
         variants = [("late-work", "baseline"), ("backoff-recovery", "backoff"),
                     ("deadline-before-retry", "deadline"), ("jittered-recovery", "jitter")]
+    elif model_id == "scaling-state":
+        variants = [(identifier, identifier) for identifier in (
+            "independent-one-node", "independent-two-nodes", "local-round-robin-miss",
+            "local-affinity-skew", "external-any-node", "local-node-loss", "external-node-loss",
+            "external-store-pressure", "external-store-outage")]
     elif model_id == "idempotency":
         variants = [(identifier, identifier) for identifier in (
             "unprotected-response-loss", "split-crash-gap", "split-race",

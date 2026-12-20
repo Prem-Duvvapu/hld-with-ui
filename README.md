@@ -14,7 +14,7 @@ coverage and design reasoning. LLD with UI guides the learning experience. Lesso
 diagrams are original, with precise behavior checked against primary sources and Java
 experiments; see [the source register](docs/RESOURCES.md).
 
-**Status: four published modules, six draft topics and two draft workshops.** The application includes a React/TypeScript learning shell, a Java/Spring Boot API, Request Flow & Load Balancing, Capacity Estimation, a deterministic Distributed Rate Limiter module, and a deterministic Cache-Aside module. A draft URL-shortener workshop offers ten authored stages from Requirements through Defense by direct link; publication checks and later roadmap modules remain pending.
+**Status: four published modules, seven draft topics and two draft workshops.** The application includes a React/TypeScript learning shell, a Java/Spring Boot API, Request Flow & Load Balancing, Capacity Estimation, a deterministic Distributed Rate Limiter module, and a deterministic Cache-Aside module. A draft URL-shortener workshop offers ten authored stages from Requirements through Defense by direct link; publication checks and later roadmap modules remain pending.
 
 A draft **Queues & Tail Latency** module is available at
 `/draft/topics/queues-tail-latency`. It connects a strict Java API to editable worker/buffer/job
@@ -124,14 +124,19 @@ and publication review remain pending in
 [the handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md). Four topics remain published;
 both workshops stay outside discovery.
 
-## Scaling & State Java core
+## Scaling & State draft
 
-A bounded Java core compares complete requests, node-local preferences and an external
-read-only store. Nine original scenarios show added capacity, sticky-session skew, lost
-local state and shared-store pressure. [HLD-21B](docs/work-items/HLD-21B.md) adds closed standalone
-JSON contracts and 13 Java-generated input/result pairs, including four failure/drain fixtures.
-This is not an available UI topic yet: strict API and actual UI integration remain next. See
-[HLD-21A](docs/work-items/HLD-21A.md) and [the staged plan](docs/SCALING_STATE_IMPLEMENTATION_PLAN.md).
+The direct draft `/draft/topics/scaling-state` connects strict Java APIs to nine editable
+scenarios, initial/post-event snapshot playback, Study and ten Practice questions. Compare
+complete requests, node-local preferences and an external read-only store, then inspect
+capacity, affinity skew, missing state, node loss and shared-store pressure. Resolved
+preferences and returned successful pages remain separate facts.
+
+[HLD-21C](docs/work-items/HLD-21C.md) records the integration and actual checks. Guided,
+Architecture, Request sequence, human/hosted and publication reviews remain pending.
+This models harmless read-only themes, with no authentication, real session library,
+replication, physical durability or production-performance guarantee. Four topics remain
+published. See [the staged plan](docs/SCALING_STATE_IMPLEMENTATION_PLAN.md).
 
 ## Record your learning
 

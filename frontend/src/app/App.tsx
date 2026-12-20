@@ -68,6 +68,11 @@ const RetryPage = lazy(() =>
     default: module.RetryPage,
   })),
 );
+const ScalingStatePage = lazy(() =>
+  import("../pages/ScalingStatePage").then((module) => ({
+    default: module.ScalingStatePage,
+  })),
+);
 const IdempotencyPage = lazy(() =>
   import("../pages/IdempotencyPage").then((module) => ({
     default: module.IdempotencyPage,
@@ -152,6 +157,10 @@ export function App() {
             <Route
               path="/draft/topics/timeouts-retries"
               element={<RetryPage />}
+            />
+            <Route
+              path="/draft/topics/scaling-state"
+              element={<ScalingStatePage />}
             />
             <Route
               path="/draft/topics/idempotency"

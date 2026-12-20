@@ -403,5 +403,36 @@
       "sre-service-objectives",
       "owasp-rest-security"
     ]
+  },
+  {
+    "id": "scaling-state",
+    "kind": "topic",
+    "title": "Scaling & State",
+    "summary": "More workers help only when they can find what each request needs. Compare complete requests, local preferences and a separate store under pressure and failure.",
+    "category": "Foundations",
+    "level": "Intermediate",
+    "order": 13,
+    "status": "draft",
+    "prerequisites": ["capacity-estimation"],
+    "outcomes": [
+      "Predict useful capacity with the same small workload.",
+      "Diagnose local-state misses and affinity skew from actual assignments.",
+      "Separate retained preferences, resolved lookups and successful pages.",
+      "Explain store pressure and a failure using scoped Java evidence."
+    ],
+    "capabilities": ["study", "simulation", "practice"],
+    "lessonPath": "topics/scaling-state/lesson.md",
+    "questionsPath": "topics/scaling-state/questions.json",
+    "resourcesPath": "topics/scaling-state/resources.json",
+    "simulationIds": ["scaling-state"],
+    "estimatorIds": [],
+    "contentVersion": "1.0.0",
+    "reviewedAt": "2026-12-19",
+    "sourceIds": [
+      "alex-xu-scaling-state",
+      "spring-session-state-locality",
+      "aws-alb-stickiness",
+      "google-sre-resource-pressure"
+    ]
   }
 ]

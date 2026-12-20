@@ -1,0 +1,108 @@
+.scaling-controls {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.scaling-controls :is(h2, p, small, span, button, legend, summary) {
+  overflow-wrap: anywhere;
+}
+.scaling-controls h2 {
+  margin: 6px 0 16px;
+  font-size: 1.25rem;
+}
+.scaling-controls .scaling-controls-set {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.scaling-controls .scaling-field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  margin-block: 14px;
+}
+.scaling-controls .scaling-field > span {
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.scaling-controls .scaling-field :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.scaling-controls .scaling-field [aria-invalid="true"] {
+  border-color: var(--red);
+}
+.scaling-controls .scaling-controls-help {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+.scaling-controls .scaling-controls-error {
+  color: var(--red);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.scaling-controls .scaling-controls-editor {
+  margin-block: 16px;
+  padding-block: 12px;
+  border-block-start: 1px solid var(--line);
+}
+.scaling-controls summary {
+  padding-block: 6px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.scaling-controls .scaling-controls-row {
+  min-width: 0;
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.scaling-controls .scaling-controls-row legend {
+  padding-inline: 4px;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.scaling-controls .scaling-controls-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  column-gap: 12px;
+}
+.scaling-controls button {
+  max-width: 100%;
+  min-height: 42px;
+  white-space: normal;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.scaling-controls button:not(.scaling-controls-run) {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+}
+.scaling-controls :is(button, input, select, summary):focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+.scaling-controls :disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.scaling-controls .scaling-controls-run {
+  width: 100%;
+  margin-block-start: 12px;
+}

@@ -1,5 +1,30 @@
 import type { components } from "./generated";
 
+export type ScalingStateInput = components["schemas"]["ScalingStateInput"];
+export type ScalingStateResult = components["schemas"]["ScalingStateResult"];
+export type ScalingStateDescriptor =
+  components["schemas"]["ScalingStateDescriptor"];
+export type ScalingStateLimits = components["schemas"]["ScalingStateLimits"];
+export type ScalingStatePreset = components["schemas"]["ScalingStatePreset"];
+export type ScalingStateSnapshot =
+  components["schemas"]["ScalingStateSnapshot"];
+export type ScalingNodeState = components["schemas"]["ScalingNodeState"];
+export type ScalingWebWorkerState =
+  components["schemas"]["ScalingWebWorkerState"];
+export type ScalingBinding = components["schemas"]["ScalingBinding"];
+export type ScalingStoreState = components["schemas"]["ScalingStoreState"];
+export type ScalingReadWorkerState =
+  components["schemas"]["ScalingReadWorkerState"];
+export type ScalingReadState = components["schemas"]["ScalingReadState"];
+export type ScalingRequestState = components["schemas"]["ScalingRequestState"];
+export type ScalingOutcome = components["schemas"]["ScalingOutcome"];
+export type ScalingEvent = components["schemas"]["ScalingEvent"];
+export type ScalingMetrics = components["schemas"]["ScalingMetrics"];
+export type ScalingFailureCounts =
+  components["schemas"]["ScalingFailureCounts"];
+export type ScalingNodeMetrics = components["schemas"]["ScalingNodeMetrics"];
+export type ScalingStoreMetrics = components["schemas"]["ScalingStoreMetrics"];
+
 export type DataAccessInput = components["schemas"]["DataAccessInput"];
 export type DataAccessResult = components["schemas"]["DataAccessResult"];
 export type DataAccessDescriptor =

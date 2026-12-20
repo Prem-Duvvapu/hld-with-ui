@@ -40,7 +40,7 @@ public final class ScalingStateValidator {
         }
         if (input.placement() == Placement.EXTERNAL) {
             require(input.store() != null, "EXTERNAL requires store");
-            bounded(input.store().workers(), 1, 2, "store workers");
+            bounded(input.store().workers(), 1, MAX_STORE_WORKERS, "store workers");
             bounded(input.store().queueCapacity(), 0, MAX_QUEUE_CAPACITY, "store queueCapacity");
             bounded(input.store().readTimeMs(), 1, MAX_READ_TIME_MS, "store readTimeMs");
         } else require(input.store() == null, "store is inapplicable outside EXTERNAL");
@@ -70,7 +70,7 @@ public final class ScalingStateValidator {
                     "node failures require known distinct nodes");
             interval(failure.failAtMs(), failure.recoverAtMs(), "node failure");
         }
-        list(input.storeOutages(), 0, 2, "storeOutages");
+        list(input.storeOutages(), 0, MAX_STORE_OUTAGES, "storeOutages");
         require(input.placement() == Placement.EXTERNAL || input.storeOutages().isEmpty(),
                 "storeOutages are inapplicable outside EXTERNAL");
         var outageIds = new HashSet<String>();

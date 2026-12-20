@@ -414,3 +414,15 @@ standalone schemas and 13 configured-Java input/result pairs without HTTP/OpenAP
 The content gate checks every pair; Java verifies exact parsed replay without writing, while
 strict Node fixtures check nested types, absence, modes and local state/event applicability.
 Cross-array references, schedules, causality and accounting remain Java responsibilities.
+
+## Scaling & State draft integration
+
+[HLD-21C](work-items/HLD-21C.md) connects the unchanged schema1.0/model1.0.0 behavior to
+strict descriptor/run APIs, shared execution guards and HTTP1.16.0 generated types. One
+canonical draft topic offers Playground, Study and Practice at `/draft/topics/scaling-state`.
+React validates compatible evidence and renders Java snapshots; it runs no routing or
+scheduler and computes no displayed outcome metrics. Optional null input fields compare
+canonically with Java's omitted-null echo. Atomic failure membership and historical worker/
+lookup facts remain explicit. [Decision 0047](decisions/0047-scaling-state-draft-integration.md)
+records the boundary. Historical core-only descriptions above do not describe current
+availability. Guided/design and human/hosted/publication gates remain separate.

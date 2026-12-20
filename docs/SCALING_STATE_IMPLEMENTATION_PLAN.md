@@ -32,7 +32,7 @@ All later contributions begin from updated main on a fresh branch and retain the
    type/bounds/unknown-field/mode/absence/event applicability. Existing Java domain-reference
    and bounded serialization tests remain authoritative. Consult the work item for actual checks.
    No HTTP/capability is registered by this contribution.
-3. **Strict API and runnable draft.** Connect descriptor/run endpoints to this unchanged
+3. **HLD-21C — strict API and runnable draft.** Connect descriptor/run endpoints to this unchanged
    core, existing byte/admission guards and generated frontend types. Register one draft
    topic from the canonical catalog. Build meaningful input controls, initial/post-event
    playback, Study and Practice; never compute routing, queues or metrics in React.
@@ -152,3 +152,10 @@ Supporting sources actually opened: [Spring Session reference](https://docs.spri
 and [Google SRE overload](https://sre.google/sre-book/handling-overload/). They support narrow
 locality/affinity/resource questions; model timings, rules and illustrations are original.
 No Spring Session dependency, real cookie protocol or provider behavior is implemented.
+
+## Current integration evidence
+
+[HLD-21C](work-items/HLD-21C.md) implements the third contribution: strict APIs and a direct
+draft with three real views. Consult actual check results there and in its PR. Next add
+Guided and design views on a fresh branch after delivery; do not advertise those capabilities
+before their Java/content/UI checks. Human/hosted/prerequisite/publication reviews remain.

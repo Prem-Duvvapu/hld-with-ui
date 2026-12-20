@@ -116,6 +116,57 @@ const idempotencyDescriptorNames = {
   preset: "IdempotencyPreset",
 };
 
+const scalingInputId =
+  "https://hld-with-ui.dev/schemas/scaling-state.input.schema.json";
+const scalingInputNames = {
+  identifier: "ScalingIdentifier",
+  Theme: "ScalingTheme",
+  node: "ScalingNode",
+  Session: "ScalingSession",
+  store: "ScalingStore",
+  request: "ScalingRequest",
+  failure: "ScalingNodeFailure",
+  outage: "ScalingStoreOutage",
+};
+const scalingResultNames = {
+  Phase: "ScalingPhase",
+  WorkerPhase: "ScalingWorkerPhase",
+  ReadPhase: "ScalingReadPhase",
+  LookupResult: "ScalingLookupResult",
+  OutcomeKind: "ScalingOutcomeKind",
+  FailureReason: "ScalingFailureReason",
+  Kind: "ScalingEventKind",
+  id: "ScalingEvidenceIdentifier",
+  Theme: "ScalingTheme",
+  Session: "ScalingSession",
+  identifier: "ScalingIdentifier",
+  input: "ScalingStateInput",
+  State: "ScalingStateSnapshot",
+  NodeState: "ScalingNodeState",
+  WebWorkerState: "ScalingWebWorkerState",
+  Binding: "ScalingBinding",
+  StoreState: "ScalingStoreState",
+  ReadWorkerState: "ScalingReadWorkerState",
+  ReadState: "ScalingReadState",
+  RequestState: "ScalingRequestState",
+  Outcome: "ScalingOutcome",
+  Event: "ScalingEvent",
+  Metrics: "ScalingMetrics",
+  FailureCounts: "ScalingFailureCounts",
+  NodeMetrics: "ScalingNodeMetrics",
+  StoreMetrics: "ScalingStoreMetrics",
+  ...Object.fromEntries(
+    Object.entries(scalingInputNames).map(([key, value]) => [
+      `input/$defs/${key}`,
+      value,
+    ]),
+  ),
+};
+const scalingDescriptorNames = {
+  limits: "ScalingStateLimits",
+  preset: "ScalingStatePreset",
+};
+
 // Canonical schemas own model evidence and guided content. Export normal internal OpenAPI refs
 // so existing generation and response validators need no remote resolution.
 function exportSchema(value, definitions = names) {
@@ -162,6 +213,14 @@ function exportSchema(value, definitions = names) {
           ? "RetryInput"
           : retryInputNames[child.slice(`${retryInputId}#/$defs/`.length)];
       if (!name) throw new Error(`Unsupported retry input reference: ${child}`);
+      result[key] = `#/components/schemas/${name}`;
+    } else if (key === "$ref" && child.startsWith(scalingInputId)) {
+      const name =
+        child === scalingInputId
+          ? "ScalingStateInput"
+          : scalingInputNames[child.slice(`${scalingInputId}#/$defs/`.length)];
+      if (!name)
+        throw new Error(`Unsupported scaling input reference: ${child}`);
       result[key] = `#/components/schemas/${name}`;
     } else if (key === "$ref" && child.startsWith(idempotencyInputId)) {
       const name =
@@ -314,6 +373,27 @@ for (const [kind, component, definitions] of [
       schema.$defs[definition],
       definitions,
     );
+  }
+}
+
+// Reuse the canonical input definitions for the result's embedded input; never flatten
+// the embedded references or introduce a second independently maintained input contract.
+for (const [kind, component, definitions] of [
+  ["input", "ScalingStateInput", scalingInputNames],
+  ["result", "ScalingStateResult", scalingResultNames],
+  ["descriptor", "ScalingStateDescriptor", scalingDescriptorNames],
+]) {
+  const schema = read(`contracts/scaling-state.${kind}.schema.json`);
+  openapi.components.schemas[component] = exportSchema(schema, definitions);
+  for (const [definition, body] of Object.entries(schema.$defs)) {
+    if (
+      kind === "result" &&
+      ["input", "Theme", "Session", "identifier"].includes(definition)
+    )
+      continue;
+    const name = definitions[definition];
+    if (!name) throw new Error(`Unsupported scaling definition: ${definition}`);
+    openapi.components.schemas[name] = exportSchema(body, definitions);
   }
 }
 

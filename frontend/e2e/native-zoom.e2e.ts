@@ -1355,3 +1355,90 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 }
+
+for (const theme of ["light", "dark"] as const) {
+  test(`native 200% zoom keeps scaling state evidence usable in ${theme}`, async ({
+    baseURL,
+  }) => {
+    test.setTimeout(90000);
+    const profile = await mkdtemp(join(tmpdir(), "hld-scaling-zoom-"));
+    const extension = resolve(
+      dirname(fileURLToPath(import.meta.url)),
+      "fixtures/native-zoom",
+    );
+    let context: BrowserContext | undefined;
+    try {
+      context = await chromium.launchPersistentContext(profile, {
+        baseURL,
+        channel: "chromium",
+        headless: true,
+        viewport: null,
+        args: [
+          `--disable-extensions-except=${extension}`,
+          `--load-extension=${extension}`,
+          "--window-size=1440,1000",
+        ],
+      });
+      const worker =
+        context.serviceWorkers()[0] ??
+        (await context.waitForEvent("serviceworker"));
+      const page = await context.newPage();
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.addInitScript(
+        (value) => localStorage.setItem("hld-theme", value),
+        theme,
+      );
+      const cdp = await context.newCDPSession(page),
+        { windowId } = await cdp.send("Browser.getWindowForTarget");
+      for (const pixels of [1440, 640]) {
+        await page.goto("/draft/topics/scaling-state");
+        await nativeZoom(page, worker, 1);
+        await cdp.send("Browser.setWindowBounds", {
+          windowId,
+          bounds: { width: pixels, height: 1000 },
+        });
+        await expect.poll(() => page.evaluate(() => innerWidth)).toBe(pixels);
+        const dpr = await page.evaluate(() => devicePixelRatio);
+        await nativeZoom(page, worker, 2);
+        await expect
+          .poll(() => page.evaluate(() => devicePixelRatio))
+          .toBe(dpr * 2);
+        await expect
+          .poll(() => page.evaluate(() => innerWidth))
+          .toBe(pixels / 2);
+        await page
+          .getByLabel("Scenario", { exact: true })
+          .selectOption("external-store-pressure");
+        await page
+          .getByRole("button", {
+            name: "Run scaling and state experiment",
+            exact: true,
+          })
+          .click();
+        await expect(
+          page.getByRole("region", { name: "Java scaling simulation results" }),
+        ).toBeVisible();
+        await page
+          .getByRole("slider", { name: "Scaling snapshot position" })
+          .fill("8");
+        for (const name of ["Playground", "Study", "Practice"]) {
+          await page.getByRole("tab", { name, exact: true }).click();
+          expect(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth + 1,
+            ),
+          ).toBe(true);
+        }
+        await page
+          .getByRole("tab", { name: "Playground", exact: true })
+          .click();
+      }
+    } finally {
+      try {
+        await context?.close();
+      } finally {
+        await rm(profile, { recursive: true, force: true });
+      }
+    }
+  });
+}
