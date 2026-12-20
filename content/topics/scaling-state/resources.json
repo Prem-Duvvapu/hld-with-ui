@@ -1,0 +1,45 @@
+[
+  {
+    "id": "alex-xu-scaling-state",
+    "title": "System Design Interview — An Insider’s Guide, Volume 1, chapter 1",
+    "author": "Alex Xu",
+    "organization": "ByteByteGo",
+    "url": "https://github.com/aasthas2022/SDE-Interview-and-Prep-Roadmap/blob/main/System%20Design/Resources/System%20Design%20Interview%20by%20Alex%20Xu.pdf",
+    "sourceType": "book-chapter",
+    "relevantSections": "Actual text review 2026-12-19, one-based PDF pages 6–10 (baseline, database, vertical/horizontal scaling, balancer), 20–22 (stateful/stateless web tiers), 26–27 (observability, next bottlenecks), 32 (scaling summary). No figures, full chapter/book or Volume 2 review claimed.",
+    "supports": "Primary coverage reference for starting simply, locating state, adding usable capacity, affinity limits, external state and the next constrained tier. All teaching prose, diagrams, workloads and timings are original.",
+    "reviewedAt": "2026-12-19",
+    "accessStatus": "available"
+  },
+  {
+    "id": "spring-session-state-locality",
+    "title": "Spring Session reference overview",
+    "organization": "Spring",
+    "url": "https://docs.spring.io/spring-session/reference/",
+    "sourceType": "documentation",
+    "relevantSections": "Understanding the Problem That Spring Session Solves: private memory and Shared Session Storage; overview opened 2026-12-19.",
+    "supports": "Private app memory cannot be read by another app; shared storage makes sessions available to applications with access. No Spring Session API or implementation is executed by this preference model.",
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "aws-alb-stickiness",
+    "title": "Edit target group attributes for your Application Load Balancer",
+    "organization": "AWS",
+    "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#sticky-sessions",
+    "sourceType": "documentation",
+    "relevantSections": "Routing algorithm: initial target selection and subsequent sticky routing; opened 2026-12-19.",
+    "supports": "Provider context for affinity reusing an initial target. The simulator implements its own explicit bindings, no ALB cookies, protocol, health checks or provider timing guarantees.",
+    "reviewedAt": "2026-12-19"
+  },
+  {
+    "id": "google-sre-resource-pressure",
+    "title": "Handling Overload",
+    "author": "Alejandro Forero Cuervo",
+    "organization": "Google",
+    "url": "https://sre.google/sre-book/handling-overload/",
+    "sourceType": "engineering-article",
+    "relevantSections": "Opening overload discussion and The Pitfalls of Queries per Second; opened 2026-12-19.",
+    "supports": "Inspect constrained resources and dependency pressure rather than assuming request counts represent cost. Simulator occupancy and timings are authored assumptions, not measured CPU or production capacity.",
+    "reviewedAt": "2026-12-19"
+  }
+]

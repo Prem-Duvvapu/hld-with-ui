@@ -162,6 +162,12 @@ validateSchema(
   "idempotency descriptor",
 );
 
+validateSchema(
+  "contracts/scaling-state.descriptor.schema.json",
+  readJson("contracts/examples/scaling-state-descriptor.json"),
+  "scaling descriptor",
+);
+
 unique(
   catalog.map((entry) => entry.id),
   "catalog",

@@ -1,0 +1,166 @@
+[
+  {
+    "id": "scaling-complete-capacity",
+    "topicId": "scaling-state",
+    "level": "beginner",
+    "kind": "calculation",
+    "prompt": "Six complete-input requests arrive at 0 ms with 100 ms app work each. Compare independent-one-node and independent-two-nodes: finishes, mean successful latency and total app work.",
+    "explanation": "One worker finishes at 100/200/300/400/500/600 ms, mean 350 ms. Two workers alternate a/b and finish at 100/100/200/200/300/300 ms, mean 200 ms. Total app work remains 600 worker-ms; two nodes perform 300 each. r5 waits 200 ms and works for 100 ms in the two-node run. These are virtual assumptions, not measured throughput.",
+    "modelAnswer": "One worker finishes at 100/200/300/400/500/600 ms, mean 350 ms. Two workers alternate a/b and finish at 100/100/200/200/300/300 ms, mean 200 ms. Total app work remains 600 worker-ms; two nodes perform 300 each. r5 waits 200 ms and works for 100 ms in the two-node run. These are virtual assumptions, not measured throughput.",
+    "rubric": [
+      "Shows completion order and both means",
+      "Keeps total work at 600 worker-ms",
+      "Separates queue wait from app work"
+    ],
+    "followUp": "Would the same improvement follow if the second node could not find the needed preference?",
+    "sourceIds": ["alex-xu-scaling-state"]
+  },
+  {
+    "id": "scaling-local-misses",
+    "topicId": "scaling-state",
+    "level": "beginner",
+    "kind": "prediction",
+    "prompt": "In local-round-robin-miss, the BLUE row exists only on a. Predict successes, misses and the meaning of the three 0 ms outcomes.",
+    "explanation": "r1/r3/r5 succeed at 100/200/300 ms on a. r2/r4/r6 fail SESSION_MISSING at 0 ms on b, which has no row. There are three successes and three misses. The 0 ms failures are excluded from successful latency; its mean is 200 ms. A faster failure is not a faster correct page.",
+    "modelAnswer": "r1/r3/r5 succeed at 100/200/300 ms on a. r2/r4/r6 fail SESSION_MISSING at 0 ms on b, which has no row. There are three successes and three misses. The 0 ms failures are excluded from successful latency; its mean is 200 ms. A faster failure is not a faster correct page.",
+    "rubric": [
+      "Identifies which node has the row",
+      "Counts three successes and three failures",
+      "Excludes failures from successful latency"
+    ],
+    "followUp": "What changes if routing becomes SESSION_AFFINITY with this same initial row?",
+    "sourceIds": ["alex-xu-scaling-state"]
+  },
+  {
+    "id": "scaling-sticky-skew",
+    "topicId": "scaling-state",
+    "level": "intermediate",
+    "kind": "diagnosis",
+    "prompt": "Why does local-affinity-skew still finish its sixth page at 600 ms despite two healthy app nodes?",
+    "explanation": "All six requests use session-asha, whose first binding is a. Reuse keeps them on a, so its single worker runs six 100 ms pages sequentially. b performs zero app work and remains idle for 600 worker-ms. Affinity preserves this locality, not parallelism or replication; it does not discover which node owns a row.",
+    "modelAnswer": "All six requests use session-asha, whose first binding is a. Reuse keeps them on a, so its single worker runs six 100 ms pages sequentially. b performs zero app work and remains idle for 600 worker-ms. Affinity preserves this locality, not parallelism or replication; it does not discover which node owns a row.",
+    "rubric": [
+      "Explains one binding and sequential work",
+      "Uses idle b as evidence",
+      "Does not claim affinity copies or locates state"
+    ],
+    "followUp": "Move the initial row to b without changing nodes or requests. What does the first binding do?",
+    "sourceIds": ["aws-alb-stickiness", "alex-xu-scaling-state"]
+  },
+  {
+    "id": "scaling-external-cost",
+    "topicId": "scaling-state",
+    "level": "beginner",
+    "kind": "calculation",
+    "prompt": "In external-any-node, two app workers use two store read workers. Why do pairs finish at 110, 220 and 330 ms rather than 100, 200 and 300 ms?",
+    "explanation": "Each page occupies its app worker for a 10 ms synchronous read and then 100 ms app work. Each worker cycle is 110 ms, so pairs finish at 110/220/330 ms. Six reads consume 60 read-worker-ms and mean successful latency is 220 ms. No store queue forms here. Both REQUEST_INPUT and EXTERNAL permit stateless app nodes; only the latter requires these store reads.",
+    "modelAnswer": "Each page occupies its app worker for a 10 ms synchronous read and then 100 ms app work. Each worker cycle is 110 ms, so pairs finish at 110/220/330 ms. Six reads consume 60 read-worker-ms and mean successful latency is 220 ms. No store queue forms here. Both REQUEST_INPUT and EXTERNAL permit stateless app nodes; only the latter requires these store reads.",
+    "rubric": [
+      "Adds synchronous read and app work",
+      "Calculates 60 read-worker-ms and 220 ms mean",
+      "Distinguishes stateless app nodes from absence of system state"
+    ],
+    "followUp": "What if app workers increased but store capacity stayed fixed?",
+    "sourceIds": ["spring-session-state-locality", "alex-xu-scaling-state"]
+  },
+  {
+    "id": "scaling-loss-boundary",
+    "topicId": "scaling-state",
+    "level": "intermediate",
+    "kind": "diagnosis",
+    "prompt": "Compare local-node-loss and external-node-loss. a fails at 50 ms and recovers at 400 ms; pages arrive at 0/200/450 ms. What survives and what fails?",
+    "explanation": "Local mode erases one row. r1 fails NODE_LOST at 50 ms; r2/r3 miss at 200/450 ms, and recovery restores no rows. No successful latency is available. External mode retains its shared row by assumption: r1 resolved BLUE at 10 ms but fails at 50 ms after 40 ms app work, without returning a theme. r2/r3 succeed at 310/560 ms. There are zero orphan reads here because the first read already completed.",
+    "modelAnswer": "Local mode erases one row. r1 fails NODE_LOST at 50 ms; r2/r3 miss at 200/450 ms, and recovery restores no rows. No successful latency is available. External mode retains its shared row by assumption: r1 resolved BLUE at 10 ms but fails at 50 ms after 40 ms app work, without returning a theme. r2/r3 succeed at 310/560 ms. There are zero orphan reads here because the first read already completed.",
+    "rubric": [
+      "Separates retained row from live page success",
+      "Reports local failures and external later finishes",
+      "Explains why the preset has zero orphans"
+    ],
+    "followUp": "Does a row remaining in this model establish physical durability in a database?",
+    "sourceIds": ["alex-xu-scaling-state"]
+  },
+  {
+    "id": "scaling-store-pressure",
+    "topicId": "scaling-state",
+    "level": "intermediate",
+    "kind": "calculation",
+    "prompt": "external-store-pressure offers six simultaneous reads. Store configuration is one worker, two waiting slots, 100 ms/read; app work is 10 ms. Predict admission and change only store workers to two.",
+    "explanation": "Initially one read runs and two wait: three admitted, three refused full. Their pages finish at 110/210/310 ms. With two store workers and the same two waiting slots, four reads are admitted and two refused. Pages finish at 110/110/210/210 ms. Waiting capacity excludes running reads; extra app workers cannot invent store slots.",
+    "modelAnswer": "Initially one read runs and two wait: three admitted, three refused full. Their pages finish at 110/210/310 ms. With two store workers and the same two waiting slots, four reads are admitted and two refused. Pages finish at 110/110/210/210 ms. Waiting capacity excludes running reads; extra app workers cannot invent store slots.",
+    "rubric": [
+      "Separates running capacity and waiting slots",
+      "Calculates three versus four admissions",
+      "Identifies shared store as the constrained tier"
+    ],
+    "followUp": "Would a larger store queue guarantee acceptable caller latency?",
+    "sourceIds": ["google-sre-resource-pressure", "alex-xu-scaling-state"]
+  },
+  {
+    "id": "scaling-outage-populations",
+    "topicId": "scaling-state",
+    "level": "intermediate",
+    "kind": "prediction",
+    "prompt": "In external-store-outage, store down/up is 50/250 ms and arrivals are 0/100/300 ms. Distinguish admitted-but-failed, refused and successful reads.",
+    "explanation": "r1 is admitted at 0 and its read fails when the store goes down at 50 ms. r2 arrives while down and is refused at 100 ms. r3 arrives after recovery and succeeds at 410 ms (300 + 100 read + 10 app). Thus three offered reads include two admitted, one admitted read failed, one refused unavailable and one completed. Immutable rows survive by explicit assumption; failed pages are not retried.",
+    "modelAnswer": "r1 is admitted at 0 and its read fails when the store goes down at 50 ms. r2 arrives while down and is refused at 100 ms. r3 arrives after recovery and succeeds at 410 ms (300 + 100 read + 10 app). Thus three offered reads include two admitted, one admitted read failed, one refused unavailable and one completed. Immutable rows survive by explicit assumption; failed pages are not retried.",
+    "rubric": [
+      "Keeps admission and refusal populations separate",
+      "Calculates the last finish at 410 ms",
+      "States retained-row and no-retry assumptions"
+    ],
+    "followUp": "For a harmless theme, could a documented default be an acceptable alternative during an outage?",
+    "sourceIds": ["alex-xu-scaling-state"]
+  },
+  {
+    "id": "scaling-snapshot-knowledge",
+    "topicId": "scaling-state",
+    "level": "intermediate",
+    "kind": "diagnosis",
+    "prompt": "At the first STORE_READ_COMPLETED in external-any-node, whole-run totals show six successes. Has r1 already returned BLUE at that selected step?",
+    "explanation": "No. At 10 ms the selected request and worker are READ_RESPONSE_READY; returnedTheme is absent and app work has not started in that snapshot. The completed read is no longer waiting for a response. Whole-run totals describe later evidence too. r1 returns BLUE only after its subsequent application work finishes at 110 ms.",
+    "modelAnswer": "No. At 10 ms the selected request and worker are READ_RESPONSE_READY; returnedTheme is absent and app work has not started in that snapshot. The completed read is no longer waiting for a response. Whole-run totals describe later evidence too. r1 returns BLUE only after its subsequent application work finishes at 110 ms.",
+    "rubric": [
+      "Uses the selected 10 ms state",
+      "Distinguishes response-ready from returned page",
+      "Explains the different scope of whole-run totals"
+    ],
+    "followUp": "What would a planned scheduledFinishAtMs tell you about work that has actually happened?",
+    "sourceIds": ["alex-xu-scaling-state"]
+  },
+  {
+    "id": "scaling-orphan-evidence",
+    "topicId": "scaling-state",
+    "level": "advanced",
+    "kind": "prediction",
+    "prompt": "Modify external-node-loss to one node, one page at 0 ms, a 100 ms store read and 10 ms app work. Lose a at 50 ms, with recovery planned at 200 ms. Does the read stop, and can its result make the page successful?",
+    "explanation": "The page fails NODE_LOST at 50 ms. Its already admitted read remains running and becomes orphaned. At 100 ms it finds BLUE, drains outstanding orphan reads to zero and leaves the page failed with no resolved or returned theme. Cumulative readsOrphanedByNodeLoss remains one; a historical hit is not a successful page. The run ends at read drain, 100 ms, without observing future recovery at 200 ms. Successful latency is unavailable because no page succeeded.",
+    "modelAnswer": "The page fails NODE_LOST at 50 ms. Its already admitted read remains running and becomes orphaned. At 100 ms it finds BLUE, drains outstanding orphan reads to zero and leaves the page failed with no resolved or returned theme. Cumulative readsOrphanedByNodeLoss remains one; a historical hit is not a successful page. The run ends at read drain, 100 ms, without observing future recovery at 200 ms. Successful latency is unavailable because no page succeeded.",
+    "rubric": [
+      "Separates orphan history and current outstanding count",
+      "Keeps page failure despite later found read",
+      "Separates last page finish 50 from trace end 100"
+    ],
+    "followUp": "Which historical and current facts would you include in an incident report?",
+    "sourceIds": ["alex-xu-scaling-state"]
+  },
+  {
+    "id": "scaling-transfer-preview",
+    "topicId": "scaling-state",
+    "level": "advanced",
+    "kind": "design-decision",
+    "prompt": "A document-preview service receives a harmless rendering option on every request and reads document bytes from shared storage. A teammate proposes local sticky state to make adding app nodes easier. Defend a simpler baseline and a failure follow-up.",
+    "explanation": "Keep the rendering option in the complete request if its trust and size are acceptable, so another app can answer without local remembered preference. Shared document storage is still a dependency: adding app nodes may move pressure there. Inspect app queues, storage read wait, errors and per-node skew before sizing. A cache, bounded admission or a reduced preview could be alternatives under explicit freshness/product requirements; none is implemented by this theme model. Document writes, authorization and durability require their own design.",
+    "modelAnswer": "Keep the rendering option in the complete request if its trust and size are acceptable, so another app can answer without local remembered preference. Shared document storage is still a dependency: adding app nodes may move pressure there. Inspect app queues, storage read wait, errors and per-node skew before sizing. A cache, bounded admission or a reduced preview could be alternatives under explicit freshness/product requirements; none is implemented by this theme model. Document writes, authorization and durability require their own design.",
+    "rubric": [
+      "Locates request input and shared dependency separately",
+      "Chooses evidence before adding capacity",
+      "States a failure alternative and omitted correctness contract"
+    ],
+    "followUp": "How does the decision change if the server alone may choose the rendering option?",
+    "sourceIds": [
+      "spring-session-state-locality",
+      "google-sre-resource-pressure",
+      "alex-xu-scaling-state"
+    ]
+  }
+]

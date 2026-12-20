@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "HLD with UI API",
-    "version": "1.15.0",
+    "version": "1.16.0",
     "description": "Versioned contract for the HLD learning application. Simulation results are illustrative modeled runs."
   },
   "servers": [
@@ -1406,6 +1406,114 @@
           }
         },
         "description": "Strict closed versioned input with exact integral JSON tokens, duplicate-key and trailing-root rejection. Java validates the entire manually ordered program before execution. Lost responses, logical handler crashes, payload conflicts and split-write result-save conflicts return complete HTTP 200 evidence. Shared raw-body, process-local admission and whole-result serialization limits apply outside the pure model. No actual database, provider, networking, physical durability or exactly-once external effect is modeled."
+      }
+    },
+    "/api/v1/simulations/scaling-state": {
+      "get": {
+        "operationId": "getScalingStateDescriptor",
+        "summary": "Describe the Scaling & State model and scenarios",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScalingStateDescriptor"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns the nine actual Java presets, authoritative finite bounds, versions and explicit model assumptions."
+      }
+    },
+    "/api/v1/simulations/scaling-state/runs": {
+      "post": {
+        "operationId": "runScalingState",
+        "summary": "Run a bounded state-placement workload",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScalingStateInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScalingStateResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "request_too_large: raw API POST body exceeds the configured byte limit (default 256 KiB), including unknown-length/chunked bodies. No model executes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "result_too_large: complete serialized result exceeds the response limit. A structured error replaces the result; no partial successful JSON is sent. Reduce workload before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: unexpected model or serialization failure, distinct from intentional whole-result byte limits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "simulation_busy: all process-local run slots are occupied. Try again explicitly after the Retry-After hint; it does not guarantee capacity is free.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Retry hint in seconds. Capacity may remain occupied.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$",
+                  "examples": ["1"]
+                }
+              }
+            }
+          }
+        },
+        "description": "Strict bounded input runs the pure Java preference model. Shared byte and synchronous admission guards apply; only complete model results are returned."
       }
     }
   },
@@ -12890,6 +12998,3060 @@
           }
         },
         "description": "A relative learning route derived from one canonical catalog topic. Status and exact topic/path correspondence are checked together; no authored route or fallback is accepted."
+      },
+      "ScalingStateInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schemaVersion",
+          "modelVersion",
+          "placement",
+          "routing",
+          "nodes",
+          "initialSessions",
+          "requests",
+          "nodeFailures",
+          "storeOutages"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "const": "1.0"
+          },
+          "modelVersion": {
+            "const": "1.0.0"
+          },
+          "placement": {
+            "enum": ["REQUEST_INPUT", "NODE_LOCAL", "EXTERNAL"]
+          },
+          "routing": {
+            "enum": ["ROUND_ROBIN", "SESSION_AFFINITY"]
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/ScalingNode"
+            }
+          },
+          "initialSessions": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 8,
+            "items": {
+              "$ref": "#/components/schemas/ScalingSession"
+            }
+          },
+          "store": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScalingStore"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requests": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ScalingRequest"
+            }
+          },
+          "nodeFailures": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/ScalingNodeFailure"
+            }
+          },
+          "storeOutages": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/components/schemas/ScalingStoreOutage"
+            }
+          }
+        },
+        "title": "Scaling and state input",
+        "description": "Closed parsed shape and mode bounds for the read-only Java model. Java additionally checks unique identities, cross-array references, ordered arrivals and valid separated intervals. JSON Schema does not prove execution, duplicate JSON-key rejection or integer token spelling.",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "placement": {
+                  "const": "REQUEST_INPUT"
+                }
+              },
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "routing": {
+                  "const": "ROUND_ROBIN"
+                },
+                "initialSessions": {
+                  "maxItems": 0,
+                  "type": "array"
+                },
+                "requests": {
+                  "items": {
+                    "required": ["suppliedTheme"],
+                    "properties": {
+                      "suppliedTheme": {
+                        "$ref": "#/components/schemas/ScalingTheme"
+                      },
+                      "sessionId": {
+                        "type": "null"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "else": {
+              "properties": {
+                "requests": {
+                  "items": {
+                    "required": ["sessionId"],
+                    "properties": {
+                      "sessionId": {
+                        "$ref": "#/components/schemas/ScalingIdentifier"
+                      },
+                      "suppliedTheme": {
+                        "type": "null"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "placement": {
+                  "const": "EXTERNAL"
+                }
+              },
+              "type": "object"
+            },
+            "then": {
+              "required": ["store"],
+              "properties": {
+                "store": {
+                  "$ref": "#/components/schemas/ScalingStore"
+                },
+                "initialSessions": {
+                  "items": {
+                    "properties": {
+                      "ownerId": {
+                        "const": "session-store"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "else": {
+              "properties": {
+                "store": {
+                  "type": "null"
+                },
+                "storeOutages": {
+                  "maxItems": 0,
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "ScalingIdentifier": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,31}$",
+        "maxLength": 32,
+        "not": {
+          "pattern": "\\s"
+        }
+      },
+      "ScalingTheme": {
+        "enum": ["BLUE", "GREEN"]
+      },
+      "ScalingNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "workers", "queueCapacity"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}$",
+            "maxLength": 32,
+            "not": {
+              "anyOf": [
+                {
+                  "const": "session-store"
+                },
+                {
+                  "pattern": "\\s"
+                }
+              ]
+            }
+          },
+          "workers": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "queueCapacity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          }
+        }
+      },
+      "ScalingSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "theme", "ownerId"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ScalingIdentifier"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/ScalingTheme"
+          },
+          "ownerId": {
+            "$ref": "#/components/schemas/ScalingIdentifier"
+          }
+        }
+      },
+      "ScalingStore": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["workers", "queueCapacity", "readTimeMs"],
+        "properties": {
+          "workers": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "queueCapacity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "readTimeMs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        }
+      },
+      "ScalingRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "arrivalTimeMs", "appTimeMs"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ScalingIdentifier"
+          },
+          "arrivalTimeMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "appTimeMs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "sessionId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScalingIdentifier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suppliedTheme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScalingTheme"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ScalingNodeFailure": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "nodeId", "failAtMs", "recoverAtMs"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ScalingIdentifier"
+          },
+          "nodeId": {
+            "$ref": "#/components/schemas/ScalingIdentifier"
+          },
+          "failAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "recoverAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        }
+      },
+      "ScalingStoreOutage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "downAtMs", "upAtMs"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ScalingIdentifier"
+          },
+          "downAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "upAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        }
+      },
+      "ScalingStateResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "simulationId",
+          "schemaVersion",
+          "modelVersion",
+          "kind",
+          "status",
+          "input",
+          "initialState",
+          "events",
+          "finalState",
+          "outcomes",
+          "metrics",
+          "assumptions"
+        ],
+        "properties": {
+          "simulationId": {
+            "const": "scaling-state"
+          },
+          "schemaVersion": {
+            "const": "1.0"
+          },
+          "modelVersion": {
+            "const": "1.0.0"
+          },
+          "kind": {
+            "const": "simulation"
+          },
+          "status": {
+            "const": "completed"
+          },
+          "input": {
+            "$ref": "#/components/schemas/ScalingStateInput"
+          },
+          "initialState": {
+            "$ref": "#/components/schemas/ScalingStateSnapshot"
+          },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 256,
+            "items": {
+              "$ref": "#/components/schemas/ScalingEvent"
+            }
+          },
+          "finalState": {
+            "$ref": "#/components/schemas/ScalingStateSnapshot"
+          },
+          "outcomes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ScalingOutcome"
+            }
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/ScalingMetrics"
+          },
+          "assumptions": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          }
+        },
+        "title": "Scaling and state result",
+        "description": "Closed immutable evidence for the Java core. Structural checks and state applicability are distinct from Java causality, reference, arithmetic and ordering verification. No API registration or production guarantee.",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "placement": {
+                      "const": "EXTERNAL"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "initialState": {
+                  "required": ["store"],
+                  "properties": {
+                    "nodes": {
+                      "items": {
+                        "properties": {
+                          "localSessions": {
+                            "maxItems": 0,
+                            "type": "array"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "store": {
+                      "properties": {
+                        "sessions": {
+                          "items": {
+                            "properties": {
+                              "ownerId": {
+                                "const": "session-store"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "finalState": {
+                  "required": ["store"],
+                  "properties": {
+                    "nodes": {
+                      "items": {
+                        "properties": {
+                          "localSessions": {
+                            "maxItems": 0,
+                            "type": "array"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "store": {
+                      "properties": {
+                        "sessions": {
+                          "items": {
+                            "properties": {
+                              "ownerId": {
+                                "const": "session-store"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "metrics": {
+                  "required": ["store"],
+                  "type": "object"
+                },
+                "events": {
+                  "items": {
+                    "properties": {
+                      "postState": {
+                        "required": ["store"],
+                        "properties": {
+                          "nodes": {
+                            "items": {
+                              "properties": {
+                                "localSessions": {
+                                  "maxItems": 0,
+                                  "type": "array"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "store": {
+                            "properties": {
+                              "sessions": {
+                                "items": {
+                                  "properties": {
+                                    "ownerId": {
+                                      "const": "session-store"
+                                    }
+                                  },
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              }
+                            },
+                            "type": "object"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "else": {
+              "properties": {
+                "initialState": {
+                  "properties": {
+                    "store": false
+                  },
+                  "type": "object"
+                },
+                "finalState": {
+                  "properties": {
+                    "store": false
+                  },
+                  "type": "object"
+                },
+                "metrics": {
+                  "properties": {
+                    "store": false
+                  },
+                  "type": "object"
+                },
+                "events": {
+                  "items": {
+                    "properties": {
+                      "postState": {
+                        "properties": {
+                          "store": false
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "placement": {
+                      "const": "REQUEST_INPUT"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "initialState": {
+                  "properties": {
+                    "bindings": {
+                      "maxItems": 0,
+                      "type": "array"
+                    },
+                    "nodes": {
+                      "items": {
+                        "properties": {
+                          "localSessions": {
+                            "maxItems": 0,
+                            "type": "array"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                },
+                "finalState": {
+                  "properties": {
+                    "bindings": {
+                      "maxItems": 0,
+                      "type": "array"
+                    },
+                    "nodes": {
+                      "items": {
+                        "properties": {
+                          "localSessions": {
+                            "maxItems": 0,
+                            "type": "array"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                },
+                "events": {
+                  "items": {
+                    "properties": {
+                      "postState": {
+                        "properties": {
+                          "bindings": {
+                            "maxItems": 0,
+                            "type": "array"
+                          },
+                          "nodes": {
+                            "items": {
+                              "properties": {
+                                "localSessions": {
+                                  "maxItems": 0,
+                                  "type": "array"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "ScalingPhase": {
+        "type": "string",
+        "enum": [
+          "NOT_ARRIVED",
+          "READY",
+          "WEB_QUEUED",
+          "WAITING_FOR_STORE",
+          "READ_RESPONSE_READY",
+          "APP_WORK",
+          "SUCCEEDED",
+          "FAILED"
+        ]
+      },
+      "ScalingWorkerPhase": {
+        "type": "string",
+        "enum": [
+          "IDLE",
+          "STARTING",
+          "WAITING_FOR_STORE",
+          "READ_RESPONSE_READY",
+          "APP_WORK"
+        ]
+      },
+      "ScalingReadPhase": {
+        "type": "string",
+        "enum": ["QUEUED", "RUNNING", "COMPLETED", "FAILED", "REFUSED"]
+      },
+      "ScalingLookupResult": {
+        "type": "string",
+        "enum": ["SUPPLIED", "FOUND", "MISSING"]
+      },
+      "ScalingOutcomeKind": {
+        "type": "string",
+        "enum": ["SUCCESS", "FAILED"]
+      },
+      "ScalingFailureReason": {
+        "type": "string",
+        "enum": [
+          "SESSION_MISSING",
+          "NO_HEALTHY_NODE",
+          "WEB_QUEUE_FULL",
+          "STORE_QUEUE_FULL",
+          "STORE_UNAVAILABLE",
+          "NODE_LOST"
+        ]
+      },
+      "ScalingEventKind": {
+        "type": "string",
+        "enum": [
+          "REQUEST_ARRIVED",
+          "REQUEST_ROUTED",
+          "WEB_QUEUED",
+          "WEB_STARTED",
+          "SESSION_RESOLVED",
+          "STORE_READ_QUEUED",
+          "STORE_READ_STARTED",
+          "STORE_READ_COMPLETED",
+          "APP_WORK_STARTED",
+          "REQUEST_SUCCEEDED",
+          "REQUEST_FAILED",
+          "NODE_FAILED",
+          "NODE_RECOVERED",
+          "STORE_DOWN",
+          "STORE_UP"
+        ]
+      },
+      "ScalingEvidenceIdentifier": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9-]{0,63}$",
+        "not": {
+          "pattern": "\\s"
+        }
+      },
+      "ScalingStateSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["timeMs", "nodes", "bindings", "requests"],
+        "properties": {
+          "timeMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/ScalingNodeState"
+            }
+          },
+          "bindings": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ScalingBinding"
+            }
+          },
+          "store": {
+            "$ref": "#/components/schemas/ScalingStoreState"
+          },
+          "requests": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ScalingRequestState"
+            }
+          }
+        }
+      },
+      "ScalingNodeState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "available",
+          "workers",
+          "queuedRequestIds",
+          "localSessions"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "workers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/ScalingWebWorkerState"
+            }
+          },
+          "queuedRequestIds": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+            }
+          },
+          "localSessions": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 8,
+            "items": {
+              "$ref": "#/components/schemas/ScalingSession"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "available": {
+                  "const": false
+                }
+              },
+              "required": ["available"],
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "workers": {
+                  "items": {
+                    "properties": {
+                      "phase": {
+                        "const": "IDLE"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "queuedRequestIds": {
+                  "maxItems": 0,
+                  "type": "array"
+                },
+                "localSessions": {
+                  "maxItems": 0,
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "ScalingWebWorkerState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "phase"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "requestId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ScalingWorkerPhase"
+          },
+          "scheduledFinishAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "IDLE"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "requestId": false,
+                "scheduledFinishAtMs": false
+              },
+              "type": "object"
+            },
+            "else": {
+              "required": ["requestId"],
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "APP_WORK"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["scheduledFinishAtMs"],
+              "type": "object"
+            },
+            "else": {
+              "properties": {
+                "scheduledFinishAtMs": false
+              },
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "ScalingBinding": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sessionId", "nodeId"],
+        "properties": {
+          "sessionId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "nodeId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          }
+        }
+      },
+      "ScalingStoreState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "available",
+          "sessions",
+          "workers",
+          "queuedReadIds",
+          "reads",
+          "outstandingOrphanReads"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "sessions": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 8,
+            "items": {
+              "$ref": "#/components/schemas/ScalingSession"
+            }
+          },
+          "workers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/components/schemas/ScalingReadWorkerState"
+            }
+          },
+          "queuedReadIds": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+            }
+          },
+          "reads": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ScalingReadState"
+            }
+          },
+          "outstandingOrphanReads": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "available": {
+                  "const": false
+                }
+              },
+              "required": ["available"],
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "workers": {
+                  "items": {
+                    "properties": {
+                      "readId": false,
+                      "scheduledFinishAtMs": false
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "queuedReadIds": {
+                  "maxItems": 0,
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "ScalingReadWorkerState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "readId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "scheduledFinishAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": ["readId"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["scheduledFinishAtMs"],
+              "type": "object"
+            },
+            "else": {
+              "properties": {
+                "scheduledFinishAtMs": false
+              },
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "ScalingReadState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "requestId",
+          "nodeId",
+          "sessionId",
+          "phase",
+          "offeredAtMs",
+          "queueWaitMs",
+          "callerWaiting",
+          "everOrphanedByNodeLoss"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "requestId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "nodeId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "sessionId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ScalingReadPhase"
+          },
+          "offeredAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "admittedAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "startedAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "finishedAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "queueWaitMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "lookupResult": {
+            "type": "string",
+            "enum": ["FOUND", "MISSING"]
+          },
+          "observedTheme": {
+            "$ref": "#/components/schemas/ScalingTheme"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ScalingFailureReason"
+          },
+          "callerWaiting": {
+            "type": "boolean"
+          },
+          "everOrphanedByNodeLoss": {
+            "type": "boolean"
+          },
+          "orphanedAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "QUEUED"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["admittedAtMs"],
+              "properties": {
+                "startedAtMs": false,
+                "finishedAtMs": false,
+                "reason": false,
+                "lookupResult": false,
+                "observedTheme": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "RUNNING"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["admittedAtMs", "startedAtMs"],
+              "properties": {
+                "finishedAtMs": false,
+                "reason": false,
+                "lookupResult": false,
+                "observedTheme": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "COMPLETED"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "required": [
+                "admittedAtMs",
+                "startedAtMs",
+                "finishedAtMs",
+                "lookupResult"
+              ],
+              "properties": {
+                "reason": false,
+                "lookupResult": {
+                  "enum": ["FOUND", "MISSING"]
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "FAILED"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["admittedAtMs", "finishedAtMs", "reason"],
+              "properties": {
+                "reason": {
+                  "const": "STORE_UNAVAILABLE"
+                },
+                "lookupResult": false,
+                "observedTheme": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "REFUSED"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["finishedAtMs", "reason"],
+              "properties": {
+                "reason": {
+                  "enum": ["STORE_QUEUE_FULL", "STORE_UNAVAILABLE"]
+                },
+                "admittedAtMs": false,
+                "startedAtMs": false,
+                "lookupResult": false,
+                "observedTheme": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "everOrphanedByNodeLoss": {
+                  "const": true
+                }
+              },
+              "required": ["everOrphanedByNodeLoss"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["orphanedAtMs"],
+              "properties": {
+                "callerWaiting": {
+                  "const": false
+                }
+              },
+              "type": "object"
+            },
+            "else": {
+              "properties": {
+                "orphanedAtMs": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "callerWaiting": {
+                  "const": true
+                }
+              },
+              "required": ["callerWaiting"],
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "phase": {
+                  "enum": ["QUEUED", "RUNNING"]
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "lookupResult": {
+                  "const": "MISSING"
+                }
+              },
+              "required": ["lookupResult"],
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "observedTheme": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "lookupResult": {
+                  "const": "FOUND"
+                }
+              },
+              "required": ["lookupResult"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["observedTheme"],
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "ScalingRequestState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "arrivalTimeMs",
+          "phase",
+          "webQueueWaitMs",
+          "storeQueueWaitMs",
+          "appWorkElapsedMs"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "arrivalTimeMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ScalingPhase"
+          },
+          "nodeId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "workerId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "webStartedAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "readId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "appStartedAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "finishedAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "webQueueWaitMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "storeQueueWaitMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "appWorkElapsedMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "lookupResult": {
+            "$ref": "#/components/schemas/ScalingLookupResult"
+          },
+          "resolvedTheme": {
+            "$ref": "#/components/schemas/ScalingTheme"
+          },
+          "returnedTheme": {
+            "$ref": "#/components/schemas/ScalingTheme"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ScalingFailureReason"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "SUCCEEDED"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["returnedTheme", "resolvedTheme", "finishedAtMs"],
+              "properties": {
+                "reason": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "FAILED"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["reason", "finishedAtMs"],
+              "properties": {
+                "returnedTheme": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "enum": [
+                    "NOT_ARRIVED",
+                    "READY",
+                    "WEB_QUEUED",
+                    "WAITING_FOR_STORE",
+                    "READ_RESPONSE_READY",
+                    "APP_WORK"
+                  ]
+                }
+              },
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "finishedAtMs": false,
+                "reason": false,
+                "returnedTheme": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "NOT_ARRIVED"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "nodeId": false,
+                "workerId": false,
+                "webStartedAtMs": false,
+                "readId": false,
+                "appStartedAtMs": false,
+                "lookupResult": false,
+                "resolvedTheme": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "APP_WORK"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "required": [
+                "nodeId",
+                "workerId",
+                "webStartedAtMs",
+                "appStartedAtMs",
+                "resolvedTheme",
+                "lookupResult"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "READ_RESPONSE_READY"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "required": [
+                "nodeId",
+                "workerId",
+                "webStartedAtMs",
+                "readId",
+                "lookupResult"
+              ],
+              "properties": {
+                "appStartedAtMs": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "lookupResult": {
+                  "const": "MISSING"
+                }
+              },
+              "required": ["lookupResult"],
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "resolvedTheme": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "lookupResult": {
+                  "const": "FOUND"
+                }
+              },
+              "required": ["lookupResult"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["resolvedTheme"],
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "SUCCEEDED"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "required": [
+                "nodeId",
+                "workerId",
+                "webStartedAtMs",
+                "appStartedAtMs",
+                "lookupResult"
+              ],
+              "properties": {
+                "lookupResult": {
+                  "enum": ["FOUND", "SUPPLIED"]
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "WEB_QUEUED"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["nodeId"],
+              "properties": {
+                "workerId": false,
+                "webStartedAtMs": false,
+                "readId": false,
+                "appStartedAtMs": false,
+                "lookupResult": false,
+                "resolvedTheme": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "WAITING_FOR_STORE"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["nodeId", "workerId", "webStartedAtMs", "readId"],
+              "properties": {
+                "appStartedAtMs": false,
+                "lookupResult": false,
+                "resolvedTheme": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "lookupResult": {
+                  "const": "SUPPLIED"
+                }
+              },
+              "required": ["lookupResult"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["resolvedTheme"],
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "required": ["resolvedTheme"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["lookupResult"],
+              "properties": {
+                "lookupResult": {
+                  "enum": ["FOUND", "SUPPLIED"]
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "APP_WORK"
+                }
+              },
+              "required": ["phase"],
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "lookupResult": {
+                  "enum": ["FOUND", "SUPPLIED"]
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["reason"],
+              "properties": {
+                "reason": {
+                  "const": "SESSION_MISSING"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "nodeId",
+                "webStartedAtMs",
+                "lookupResult",
+                "workerId"
+              ],
+              "properties": {
+                "resolvedTheme": false,
+                "lookupResult": {
+                  "const": "MISSING"
+                },
+                "appStartedAtMs": false,
+                "appWorkElapsedMs": {
+                  "const": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["reason"],
+              "properties": {
+                "reason": {
+                  "const": "NO_HEALTHY_NODE"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [],
+              "properties": {
+                "nodeId": false,
+                "webStartedAtMs": false,
+                "resolvedTheme": false,
+                "workerId": false,
+                "readId": false,
+                "appStartedAtMs": false,
+                "lookupResult": false,
+                "appWorkElapsedMs": {
+                  "const": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["reason"],
+              "properties": {
+                "reason": {
+                  "const": "WEB_QUEUE_FULL"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": ["nodeId"],
+              "properties": {
+                "webStartedAtMs": false,
+                "resolvedTheme": false,
+                "workerId": false,
+                "readId": false,
+                "appStartedAtMs": false,
+                "lookupResult": false,
+                "appWorkElapsedMs": {
+                  "const": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["reason"],
+              "properties": {
+                "reason": {
+                  "const": "STORE_QUEUE_FULL"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": ["nodeId", "webStartedAtMs", "workerId", "readId"],
+              "properties": {
+                "resolvedTheme": false,
+                "appStartedAtMs": false,
+                "lookupResult": false,
+                "appWorkElapsedMs": {
+                  "const": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["reason"],
+              "properties": {
+                "reason": {
+                  "const": "STORE_UNAVAILABLE"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": ["nodeId", "webStartedAtMs", "workerId", "readId"],
+              "properties": {
+                "resolvedTheme": false,
+                "appStartedAtMs": false,
+                "lookupResult": false,
+                "appWorkElapsedMs": {
+                  "const": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ScalingOutcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestId",
+          "outcome",
+          "arrivalTimeMs",
+          "finishedAtMs",
+          "durationMs",
+          "webQueueWaitMs",
+          "storeQueueWaitMs",
+          "appWorkMs"
+        ],
+        "properties": {
+          "requestId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "nodeId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ScalingOutcomeKind"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ScalingFailureReason"
+          },
+          "arrivalTimeMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "webStartedAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "finishedAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "webQueueWaitMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "storeQueueWaitMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "appWorkMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "resolvedTheme": {
+            "$ref": "#/components/schemas/ScalingTheme"
+          },
+          "returnedTheme": {
+            "$ref": "#/components/schemas/ScalingTheme"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "SUCCESS"
+                }
+              },
+              "required": ["outcome"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["returnedTheme", "resolvedTheme"],
+              "properties": {
+                "reason": false
+              },
+              "type": "object"
+            },
+            "else": {
+              "required": ["reason"],
+              "properties": {
+                "returnedTheme": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "SUCCESS"
+                }
+              },
+              "required": ["outcome"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["nodeId", "webStartedAtMs"],
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["reason"],
+              "properties": {
+                "reason": {
+                  "const": "SESSION_MISSING"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": ["nodeId", "webStartedAtMs"],
+              "properties": {
+                "resolvedTheme": false,
+                "appWorkMs": {
+                  "const": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["reason"],
+              "properties": {
+                "reason": {
+                  "const": "NO_HEALTHY_NODE"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [],
+              "properties": {
+                "nodeId": false,
+                "webStartedAtMs": false,
+                "resolvedTheme": false,
+                "appWorkMs": {
+                  "const": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["reason"],
+              "properties": {
+                "reason": {
+                  "const": "WEB_QUEUE_FULL"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": ["nodeId"],
+              "properties": {
+                "webStartedAtMs": false,
+                "resolvedTheme": false,
+                "appWorkMs": {
+                  "const": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["reason"],
+              "properties": {
+                "reason": {
+                  "const": "STORE_QUEUE_FULL"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": ["nodeId", "webStartedAtMs"],
+              "properties": {
+                "resolvedTheme": false,
+                "appWorkMs": {
+                  "const": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["reason"],
+              "properties": {
+                "reason": {
+                  "const": "STORE_UNAVAILABLE"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": ["nodeId", "webStartedAtMs"],
+              "properties": {
+                "resolvedTheme": false,
+                "appWorkMs": {
+                  "const": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ScalingEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sequence", "timeMs", "kind", "explanation", "postState"],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 256
+          },
+          "timeMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ScalingEventKind"
+          },
+          "requestId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "nodeId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "sessionId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "readId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "workerId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "scheduleId": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "affectedRequestIds": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+            }
+          },
+          "affectedReadIds": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+            }
+          },
+          "erasedSessionIds": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 8,
+            "items": {
+              "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+            }
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ScalingFailureReason"
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "postState": {
+            "$ref": "#/components/schemas/ScalingStateSnapshot"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "REQUEST_ARRIVED"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["requestId"],
+              "properties": {
+                "nodeId": false,
+                "readId": false,
+                "workerId": false,
+                "scheduleId": false,
+                "reason": false,
+                "affectedRequestIds": false,
+                "affectedReadIds": false,
+                "erasedSessionIds": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "REQUEST_ROUTED"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["requestId", "nodeId"],
+              "properties": {
+                "readId": false,
+                "workerId": false,
+                "scheduleId": false,
+                "reason": false,
+                "affectedRequestIds": false,
+                "affectedReadIds": false,
+                "erasedSessionIds": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "WEB_QUEUED"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["requestId", "nodeId"],
+              "properties": {
+                "readId": false,
+                "workerId": false,
+                "scheduleId": false,
+                "reason": false,
+                "affectedRequestIds": false,
+                "affectedReadIds": false,
+                "erasedSessionIds": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "WEB_STARTED"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["requestId", "nodeId", "workerId"],
+              "properties": {
+                "readId": false,
+                "scheduleId": false,
+                "reason": false,
+                "affectedRequestIds": false,
+                "affectedReadIds": false,
+                "erasedSessionIds": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "SESSION_RESOLVED"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["requestId", "nodeId", "workerId"],
+              "properties": {
+                "scheduleId": false,
+                "reason": false,
+                "affectedRequestIds": false,
+                "affectedReadIds": false,
+                "erasedSessionIds": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "STORE_READ_QUEUED"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["requestId", "nodeId", "sessionId", "readId"],
+              "properties": {
+                "workerId": false,
+                "scheduleId": false,
+                "reason": false,
+                "affectedRequestIds": false,
+                "affectedReadIds": false,
+                "erasedSessionIds": false,
+                "nodeId": {
+                  "const": "session-store"
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "STORE_READ_STARTED"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": [
+                "requestId",
+                "nodeId",
+                "sessionId",
+                "readId",
+                "workerId"
+              ],
+              "properties": {
+                "scheduleId": false,
+                "reason": false,
+                "affectedRequestIds": false,
+                "affectedReadIds": false,
+                "erasedSessionIds": false,
+                "nodeId": {
+                  "const": "session-store"
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "STORE_READ_COMPLETED"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": [
+                "requestId",
+                "nodeId",
+                "sessionId",
+                "readId",
+                "workerId"
+              ],
+              "properties": {
+                "scheduleId": false,
+                "reason": false,
+                "affectedRequestIds": false,
+                "affectedReadIds": false,
+                "erasedSessionIds": false,
+                "nodeId": {
+                  "const": "session-store"
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "APP_WORK_STARTED"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["requestId", "nodeId", "workerId"],
+              "properties": {
+                "scheduleId": false,
+                "reason": false,
+                "affectedRequestIds": false,
+                "affectedReadIds": false,
+                "erasedSessionIds": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "REQUEST_SUCCEEDED"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["requestId", "nodeId", "workerId"],
+              "properties": {
+                "scheduleId": false,
+                "reason": false,
+                "affectedRequestIds": false,
+                "affectedReadIds": false,
+                "erasedSessionIds": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "REQUEST_FAILED"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["requestId", "reason"],
+              "properties": {
+                "scheduleId": false,
+                "affectedRequestIds": false,
+                "affectedReadIds": false,
+                "erasedSessionIds": false
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "NODE_FAILED"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": [
+                "nodeId",
+                "scheduleId",
+                "affectedRequestIds",
+                "affectedReadIds",
+                "reason",
+                "erasedSessionIds"
+              ],
+              "properties": {
+                "requestId": false,
+                "sessionId": false,
+                "readId": false,
+                "workerId": false,
+                "reason": {
+                  "const": "NODE_LOST"
+                },
+                "nodeId": {
+                  "not": {
+                    "const": "session-store"
+                  }
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "NODE_RECOVERED"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["nodeId", "scheduleId"],
+              "properties": {
+                "requestId": false,
+                "sessionId": false,
+                "readId": false,
+                "workerId": false,
+                "reason": false,
+                "affectedRequestIds": false,
+                "affectedReadIds": false,
+                "erasedSessionIds": false,
+                "nodeId": {
+                  "not": {
+                    "const": "session-store"
+                  }
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "STORE_DOWN"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": [
+                "nodeId",
+                "scheduleId",
+                "affectedRequestIds",
+                "affectedReadIds",
+                "reason"
+              ],
+              "properties": {
+                "requestId": false,
+                "sessionId": false,
+                "readId": false,
+                "workerId": false,
+                "erasedSessionIds": false,
+                "reason": {
+                  "const": "STORE_UNAVAILABLE"
+                },
+                "nodeId": {
+                  "const": "session-store"
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "STORE_UP"
+                }
+              },
+              "required": ["kind"],
+              "type": "object"
+            },
+            "then": {
+              "required": ["nodeId", "scheduleId"],
+              "properties": {
+                "requestId": false,
+                "sessionId": false,
+                "readId": false,
+                "workerId": false,
+                "reason": false,
+                "affectedRequestIds": false,
+                "affectedReadIds": false,
+                "erasedSessionIds": false,
+                "nodeId": {
+                  "const": "session-store"
+                }
+              },
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "ScalingMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "offeredRequests",
+          "succeededRequests",
+          "failedRequests",
+          "unfinishedRequests",
+          "failures",
+          "sessionHits",
+          "sessionMisses",
+          "lostLocalSessions",
+          "lastRequestFinishedAtMs",
+          "finalTraceTimeMs",
+          "nodes"
+        ],
+        "properties": {
+          "offeredRequests": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "succeededRequests": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "failedRequests": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "unfinishedRequests": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 0
+          },
+          "failures": {
+            "$ref": "#/components/schemas/ScalingFailureCounts"
+          },
+          "sessionHits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "sessionMisses": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "lostLocalSessions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "lastRequestFinishedAtMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "finalTraceTimeMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "meanSuccessfulLatencyMs": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "maxSuccessfulLatencyMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "meanFailureDurationMs": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "maxFailureDurationMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/ScalingNodeMetrics"
+            }
+          },
+          "store": {
+            "$ref": "#/components/schemas/ScalingStoreMetrics"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "succeededRequests": {
+                  "const": 0
+                }
+              },
+              "required": ["succeededRequests"],
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "meanSuccessfulLatencyMs": false,
+                "maxSuccessfulLatencyMs": false
+              },
+              "type": "object"
+            },
+            "else": {
+              "required": ["meanSuccessfulLatencyMs", "maxSuccessfulLatencyMs"],
+              "type": "object"
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "failedRequests": {
+                  "const": 0
+                }
+              },
+              "required": ["failedRequests"],
+              "type": "object"
+            },
+            "then": {
+              "properties": {
+                "meanFailureDurationMs": false,
+                "maxFailureDurationMs": false
+              },
+              "type": "object"
+            },
+            "else": {
+              "required": ["meanFailureDurationMs", "maxFailureDurationMs"],
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "ScalingFailureCounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sessionMissing",
+          "noHealthyNode",
+          "webQueueFull",
+          "storeQueueFull",
+          "storeUnavailable",
+          "nodeLost"
+        ],
+        "properties": {
+          "sessionMissing": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "noHealthyNode": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "webQueueFull": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "storeQueueFull": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "storeUnavailable": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "nodeLost": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          }
+        }
+      },
+      "ScalingNodeMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "peakQueue",
+          "appWorkMs",
+          "occupiedWorkerMs",
+          "idleWorkerMs",
+          "upWorkerMs",
+          "downWorkerMs"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ScalingEvidenceIdentifier"
+          },
+          "peakQueue": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "appWorkMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12000
+          },
+          "occupiedWorkerMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 180000
+          },
+          "idleWorkerMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 180000
+          },
+          "upWorkerMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 180000
+          },
+          "downWorkerMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 180000
+          }
+        }
+      },
+      "ScalingStoreMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "offeredReads",
+          "admittedReads",
+          "completedReads",
+          "failedReads",
+          "refusedUnavailable",
+          "refusedFull",
+          "foundReads",
+          "missingReads",
+          "peakRunning",
+          "peakQueue",
+          "readsOrphanedByNodeLoss",
+          "readWorkerMs",
+          "idleWorkerMs",
+          "upWorkerMs",
+          "downWorkerMs"
+        ],
+        "properties": {
+          "offeredReads": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "admittedReads": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "completedReads": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "failedReads": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "refusedUnavailable": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "refusedFull": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "foundReads": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "missingReads": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "peakRunning": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "peakQueue": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "readsOrphanedByNodeLoss": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "readWorkerMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6000
+          },
+          "idleWorkerMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 120000
+          },
+          "upWorkerMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 120000
+          },
+          "downWorkerMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 120000
+          }
+        }
+      },
+      "ScalingStateDescriptor": {
+        "title": "Scaling and state model descriptor",
+        "description": "Closed metadata and actual Java presets for the bounded read-only preference model. Schema checks shape; Java owns execution. No authentication, real storage or production performance guarantee.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "schemaVersion",
+          "modelVersion",
+          "description",
+          "defaultPresetId",
+          "limits",
+          "presets",
+          "assumptions"
+        ],
+        "properties": {
+          "id": {
+            "const": "scaling-state"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "kind": {
+            "const": "simulation"
+          },
+          "schemaVersion": {
+            "const": "1.0"
+          },
+          "modelVersion": {
+            "const": "1.0.0"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "defaultPresetId": {
+            "const": "independent-one-node"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/ScalingStateLimits"
+          },
+          "presets": {
+            "type": "array",
+            "minItems": 9,
+            "maxItems": 9,
+            "items": {
+              "$ref": "#/components/schemas/ScalingStatePreset"
+            }
+          },
+          "assumptions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          }
+        }
+      },
+      "ScalingStateLimits": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "minNodes",
+          "maxNodes",
+          "maxWorkersPerNode",
+          "maxQueueCapacity",
+          "maxSessions",
+          "minRequests",
+          "maxRequests",
+          "maxInputTimeMs",
+          "maxAppTimeMs",
+          "maxReadTimeMs",
+          "maxStoreWorkers",
+          "maxNodeFailures",
+          "maxStoreOutages",
+          "maxIdLength",
+          "maxEvents",
+          "maxVirtualTimeMs"
+        ],
+        "properties": {
+          "minNodes": {
+            "type": "integer",
+            "const": 1
+          },
+          "maxNodes": {
+            "type": "integer",
+            "const": 3
+          },
+          "maxWorkersPerNode": {
+            "type": "integer",
+            "const": 3
+          },
+          "maxQueueCapacity": {
+            "type": "integer",
+            "const": 12
+          },
+          "maxSessions": {
+            "type": "integer",
+            "const": 8
+          },
+          "minRequests": {
+            "type": "integer",
+            "const": 1
+          },
+          "maxRequests": {
+            "type": "integer",
+            "const": 12
+          },
+          "maxInputTimeMs": {
+            "type": "integer",
+            "const": 10000
+          },
+          "maxAppTimeMs": {
+            "type": "integer",
+            "const": 1000
+          },
+          "maxReadTimeMs": {
+            "type": "integer",
+            "const": 500
+          },
+          "maxStoreWorkers": {
+            "type": "integer",
+            "const": 2
+          },
+          "maxNodeFailures": {
+            "type": "integer",
+            "const": 3
+          },
+          "maxStoreOutages": {
+            "type": "integer",
+            "const": 2
+          },
+          "maxIdLength": {
+            "type": "integer",
+            "const": 32
+          },
+          "maxEvents": {
+            "type": "integer",
+            "const": 256
+          },
+          "maxVirtualTimeMs": {
+            "type": "integer",
+            "const": 60000
+          }
+        }
+      },
+      "ScalingStatePreset": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "question", "input"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "independent-one-node",
+              "independent-two-nodes",
+              "local-round-robin-miss",
+              "local-affinity-skew",
+              "external-any-node",
+              "local-node-loss",
+              "external-node-loss",
+              "external-store-pressure",
+              "external-store-outage"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "input": {
+            "$ref": "#/components/schemas/ScalingStateInput"
+          }
+        }
       }
     }
   }

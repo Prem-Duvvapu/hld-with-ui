@@ -1,0 +1,514 @@
+{
+  "id": "scaling-state",
+  "title": "Scaling & State",
+  "kind": "simulation",
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "description": "Add application capacity while locating the preference needed by each request. Compare complete requests, local rows, sticky routing and an external read-only store with bounded queues and authored failures. These are virtual examples, not authentication, a database or production measurements.",
+  "defaultPresetId": "independent-one-node",
+  "limits": {
+    "minNodes": 1,
+    "maxNodes": 3,
+    "maxWorkersPerNode": 3,
+    "maxQueueCapacity": 12,
+    "maxSessions": 8,
+    "minRequests": 1,
+    "maxRequests": 12,
+    "maxInputTimeMs": 10000,
+    "maxAppTimeMs": 1000,
+    "maxReadTimeMs": 500,
+    "maxStoreWorkers": 2,
+    "maxNodeFailures": 3,
+    "maxStoreOutages": 2,
+    "maxIdLength": 32,
+    "maxEvents": 256,
+    "maxVirtualTimeMs": 60000
+  },
+  "presets": [
+    {
+      "id": "independent-one-node",
+      "title": "One node, complete requests",
+      "question": "When does the sixth page finish?",
+      "input": {
+        "schemaVersion": "1.0",
+        "modelVersion": "1.0.0",
+        "placement": "REQUEST_INPUT",
+        "routing": "ROUND_ROBIN",
+        "nodes": [{ "id": "a", "workers": 1, "queueCapacity": 12 }],
+        "initialSessions": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "suppliedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "suppliedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "suppliedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "suppliedTheme": "BLUE"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "suppliedTheme": "BLUE"
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "suppliedTheme": "BLUE"
+          }
+        ],
+        "nodeFailures": [],
+        "storeOutages": []
+      }
+    },
+    {
+      "id": "independent-two-nodes",
+      "title": "Two nodes, complete requests",
+      "question": "What changes when the same six pages can use either node?",
+      "input": {
+        "schemaVersion": "1.0",
+        "modelVersion": "1.0.0",
+        "placement": "REQUEST_INPUT",
+        "routing": "ROUND_ROBIN",
+        "nodes": [
+          { "id": "a", "workers": 1, "queueCapacity": 12 },
+          { "id": "b", "workers": 1, "queueCapacity": 12 }
+        ],
+        "initialSessions": [],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "suppliedTheme": "BLUE"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "suppliedTheme": "BLUE"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "suppliedTheme": "BLUE"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "suppliedTheme": "BLUE"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "suppliedTheme": "BLUE"
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "suppliedTheme": "BLUE"
+          }
+        ],
+        "nodeFailures": [],
+        "storeOutages": []
+      }
+    },
+    {
+      "id": "local-round-robin-miss",
+      "title": "The other node lacks the preference",
+      "question": "Are missing-state failures fast successful pages?",
+      "input": {
+        "schemaVersion": "1.0",
+        "modelVersion": "1.0.0",
+        "placement": "NODE_LOCAL",
+        "routing": "ROUND_ROBIN",
+        "nodes": [
+          { "id": "a", "workers": 1, "queueCapacity": 12 },
+          { "id": "b", "workers": 1, "queueCapacity": 12 }
+        ],
+        "initialSessions": [
+          { "id": "session-asha", "theme": "BLUE", "ownerId": "a" }
+        ],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          }
+        ],
+        "nodeFailures": [],
+        "storeOutages": []
+      }
+    },
+    {
+      "id": "local-affinity-skew",
+      "title": "One sticky session",
+      "question": "Can the second node parallelize this one binding?",
+      "input": {
+        "schemaVersion": "1.0",
+        "modelVersion": "1.0.0",
+        "placement": "NODE_LOCAL",
+        "routing": "SESSION_AFFINITY",
+        "nodes": [
+          { "id": "a", "workers": 1, "queueCapacity": 12 },
+          { "id": "b", "workers": 1, "queueCapacity": 12 }
+        ],
+        "initialSessions": [
+          { "id": "session-asha", "theme": "BLUE", "ownerId": "a" }
+        ],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          }
+        ],
+        "nodeFailures": [],
+        "storeOutages": []
+      }
+    },
+    {
+      "id": "external-any-node",
+      "title": "Either node can read shared state",
+      "question": "What cost and dependency did moving the preference introduce?",
+      "input": {
+        "schemaVersion": "1.0",
+        "modelVersion": "1.0.0",
+        "placement": "EXTERNAL",
+        "routing": "ROUND_ROBIN",
+        "nodes": [
+          { "id": "a", "workers": 1, "queueCapacity": 12 },
+          { "id": "b", "workers": 1, "queueCapacity": 12 }
+        ],
+        "initialSessions": [
+          { "id": "session-asha", "theme": "BLUE", "ownerId": "session-store" }
+        ],
+        "store": { "workers": 2, "queueCapacity": 12, "readTimeMs": 10 },
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          }
+        ],
+        "nodeFailures": [],
+        "storeOutages": []
+      }
+    },
+    {
+      "id": "local-node-loss",
+      "title": "Lose the local owner",
+      "question": "Does a recovered empty node restore the lost preference?",
+      "input": {
+        "schemaVersion": "1.0",
+        "modelVersion": "1.0.0",
+        "placement": "NODE_LOCAL",
+        "routing": "SESSION_AFFINITY",
+        "nodes": [
+          { "id": "a", "workers": 1, "queueCapacity": 12 },
+          { "id": "b", "workers": 1, "queueCapacity": 12 }
+        ],
+        "initialSessions": [
+          { "id": "session-asha", "theme": "BLUE", "ownerId": "a" }
+        ],
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 200,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 450,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          }
+        ],
+        "nodeFailures": [
+          { "id": "lose-a", "nodeId": "a", "failAtMs": 50, "recoverAtMs": 400 }
+        ],
+        "storeOutages": []
+      }
+    },
+    {
+      "id": "external-node-loss",
+      "title": "Retained state, failed in-flight page",
+      "question": "What survives the node loss, and what still fails?",
+      "input": {
+        "schemaVersion": "1.0",
+        "modelVersion": "1.0.0",
+        "placement": "EXTERNAL",
+        "routing": "SESSION_AFFINITY",
+        "nodes": [
+          { "id": "a", "workers": 1, "queueCapacity": 12 },
+          { "id": "b", "workers": 1, "queueCapacity": 12 }
+        ],
+        "initialSessions": [
+          { "id": "session-asha", "theme": "BLUE", "ownerId": "session-store" }
+        ],
+        "store": { "workers": 1, "queueCapacity": 12, "readTimeMs": 10 },
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 200,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 450,
+            "appTimeMs": 100,
+            "sessionId": "session-asha"
+          }
+        ],
+        "nodeFailures": [
+          { "id": "lose-a", "nodeId": "a", "failAtMs": 50, "recoverAtMs": 400 }
+        ],
+        "storeOutages": []
+      }
+    },
+    {
+      "id": "external-store-pressure",
+      "title": "The shared store fills",
+      "question": "Can extra application workers create store slots?",
+      "input": {
+        "schemaVersion": "1.0",
+        "modelVersion": "1.0.0",
+        "placement": "EXTERNAL",
+        "routing": "ROUND_ROBIN",
+        "nodes": [
+          { "id": "a", "workers": 2, "queueCapacity": 12 },
+          { "id": "b", "workers": 2, "queueCapacity": 12 },
+          { "id": "c", "workers": 2, "queueCapacity": 12 }
+        ],
+        "initialSessions": [
+          { "id": "session-asha", "theme": "BLUE", "ownerId": "session-store" }
+        ],
+        "store": { "workers": 1, "queueCapacity": 2, "readTimeMs": 100 },
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 10,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 10,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 10,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r4",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 10,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r5",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 10,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r6",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 10,
+            "sessionId": "session-asha"
+          }
+        ],
+        "nodeFailures": [],
+        "storeOutages": []
+      }
+    },
+    {
+      "id": "external-store-outage",
+      "title": "The shared read service is unavailable",
+      "question": "Are refused and admitted-but-failed reads the same population?",
+      "input": {
+        "schemaVersion": "1.0",
+        "modelVersion": "1.0.0",
+        "placement": "EXTERNAL",
+        "routing": "ROUND_ROBIN",
+        "nodes": [
+          { "id": "a", "workers": 1, "queueCapacity": 12 },
+          { "id": "b", "workers": 1, "queueCapacity": 12 }
+        ],
+        "initialSessions": [
+          { "id": "session-asha", "theme": "BLUE", "ownerId": "session-store" }
+        ],
+        "store": { "workers": 1, "queueCapacity": 12, "readTimeMs": 100 },
+        "requests": [
+          {
+            "id": "r1",
+            "arrivalTimeMs": 0,
+            "appTimeMs": 10,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r2",
+            "arrivalTimeMs": 100,
+            "appTimeMs": 10,
+            "sessionId": "session-asha"
+          },
+          {
+            "id": "r3",
+            "arrivalTimeMs": 300,
+            "appTimeMs": 10,
+            "sessionId": "session-asha"
+          }
+        ],
+        "nodeFailures": [],
+        "storeOutages": [{ "id": "store-out", "downAtMs": 50, "upAtMs": 250 }]
+      }
+    }
+  ],
+  "assumptions": [
+    "This bounded read-only theme-preference model is not authentication, mutable business state, a database or an infrastructure benchmark.",
+    "REQUEST_INPUT carries a complete non-sensitive theme; NODE_LOCAL reads only the selected node; EXTERNAL reads one separate logical store.",
+    "Both complete-input requests and external state permit stateless application nodes; the external system still owns state.",
+    "Workers are synchronous: an external lookup holds an application worker. FIFO capacities exclude running work, and idle slots work with zero waiting capacity.",
+    "Round robin skips known-down nodes immediately. Affinity reuses an available binding and never searches the session-owner map.",
+    "A failed node loses running/queued pages and local preference rows. Recovery restores empty capacity, not preferences or failed requests.",
+    "Store outages fail admitted reads and refuse new ones. The external immutable map survives this availability toggle by assumption, not by a durability protocol.",
+    "Node loss does not cancel an admitted read. Its independent store work drains, but cannot revive its failed caller.",
+    "Completions precede DOWN, then UP, FIFO promotions, then input-ordered arrivals. App completions precede store completions; node/worker order breaks their ties.",
+    "A completion exactly at failure resolves first; queued work is not promoted ahead of that same-time failure.",
+    "Full snapshots include zero-time local response steps; scheduled finish times are not evidence of completed work.",
+    "Successful latency and failure duration have separate populations. Worker-ms describes authored occupancy, not measured CPU use.",
+    "No retries, timeouts, session writes, migration, replication, real networking, physical recovery, autoscaling or production capacity guarantee is modeled."
+  ]
+}

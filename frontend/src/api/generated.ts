@@ -553,6 +553,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/simulations/scaling-state": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Describe the Scaling & State model and scenarios
+     * @description Returns the nine actual Java presets, authoritative finite bounds, versions and explicit model assumptions.
+     */
+    get: operations["getScalingStateDescriptor"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/simulations/scaling-state/runs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Run a bounded state-placement workload
+     * @description Strict bounded input runs the pure Java preference model. Shared byte and synchronous admission guards apply; only complete model results are returned.
+     */
+    post: operations["runScalingState"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2830,6 +2870,403 @@ export interface components {
       status: "published" | "draft";
       path: string;
     };
+    /**
+     * Scaling and state input
+     * @description Closed parsed shape and mode bounds for the read-only Java model. Java additionally checks unique identities, cross-array references, ordered arrivals and valid separated intervals. JSON Schema does not prove execution, duplicate JSON-key rejection or integer token spelling.
+     */
+    ScalingStateInput: {
+      /** @constant */
+      schemaVersion: "1.0";
+      /** @constant */
+      modelVersion: "1.0.0";
+      /** @enum {unknown} */
+      placement: "REQUEST_INPUT" | "NODE_LOCAL" | "EXTERNAL";
+      /** @enum {unknown} */
+      routing: "ROUND_ROBIN" | "SESSION_AFFINITY";
+      nodes: components["schemas"]["ScalingNode"][];
+      initialSessions: components["schemas"]["ScalingSession"][];
+      store?: components["schemas"]["ScalingStore"] | null;
+      requests: components["schemas"]["ScalingRequest"][];
+      nodeFailures: components["schemas"]["ScalingNodeFailure"][];
+      storeOutages: components["schemas"]["ScalingStoreOutage"][];
+    } & (unknown & unknown);
+    ScalingIdentifier: string;
+    /** @enum {unknown} */
+    ScalingTheme: "BLUE" | "GREEN";
+    ScalingNode: {
+      id: string;
+      workers: number;
+      queueCapacity: number;
+    };
+    ScalingSession: {
+      id: components["schemas"]["ScalingIdentifier"];
+      theme: components["schemas"]["ScalingTheme"];
+      ownerId: components["schemas"]["ScalingIdentifier"];
+    };
+    ScalingStore: {
+      workers: number;
+      queueCapacity: number;
+      readTimeMs: number;
+    };
+    ScalingRequest: {
+      id: components["schemas"]["ScalingIdentifier"];
+      arrivalTimeMs: number;
+      appTimeMs: number;
+      sessionId?: components["schemas"]["ScalingIdentifier"] | null;
+      suppliedTheme?: components["schemas"]["ScalingTheme"] | null;
+    };
+    ScalingNodeFailure: {
+      id: components["schemas"]["ScalingIdentifier"];
+      nodeId: components["schemas"]["ScalingIdentifier"];
+      failAtMs: number;
+      recoverAtMs: number;
+    };
+    ScalingStoreOutage: {
+      id: components["schemas"]["ScalingIdentifier"];
+      downAtMs: number;
+      upAtMs: number;
+    };
+    /**
+     * Scaling and state result
+     * @description Closed immutable evidence for the Java core. Structural checks and state applicability are distinct from Java causality, reference, arithmetic and ordering verification. No API registration or production guarantee.
+     */
+    ScalingStateResult: {
+      /** @constant */
+      simulationId: "scaling-state";
+      /** @constant */
+      schemaVersion: "1.0";
+      /** @constant */
+      modelVersion: "1.0.0";
+      /** @constant */
+      kind: "simulation";
+      /** @constant */
+      status: "completed";
+      input: components["schemas"]["ScalingStateInput"];
+      initialState: components["schemas"]["ScalingStateSnapshot"];
+      events: components["schemas"]["ScalingEvent"][];
+      finalState: components["schemas"]["ScalingStateSnapshot"];
+      outcomes: components["schemas"]["ScalingOutcome"][];
+      metrics: components["schemas"]["ScalingMetrics"];
+      assumptions: string[];
+    } & (unknown & unknown);
+    /** @enum {string} */
+    ScalingPhase:
+      | "NOT_ARRIVED"
+      | "READY"
+      | "WEB_QUEUED"
+      | "WAITING_FOR_STORE"
+      | "READ_RESPONSE_READY"
+      | "APP_WORK"
+      | "SUCCEEDED"
+      | "FAILED";
+    /** @enum {string} */
+    ScalingWorkerPhase:
+      | "IDLE"
+      | "STARTING"
+      | "WAITING_FOR_STORE"
+      | "READ_RESPONSE_READY"
+      | "APP_WORK";
+    /** @enum {string} */
+    ScalingReadPhase: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "REFUSED";
+    /** @enum {string} */
+    ScalingLookupResult: "SUPPLIED" | "FOUND" | "MISSING";
+    /** @enum {string} */
+    ScalingOutcomeKind: "SUCCESS" | "FAILED";
+    /** @enum {string} */
+    ScalingFailureReason:
+      | "SESSION_MISSING"
+      | "NO_HEALTHY_NODE"
+      | "WEB_QUEUE_FULL"
+      | "STORE_QUEUE_FULL"
+      | "STORE_UNAVAILABLE"
+      | "NODE_LOST";
+    /** @enum {string} */
+    ScalingEventKind:
+      | "REQUEST_ARRIVED"
+      | "REQUEST_ROUTED"
+      | "WEB_QUEUED"
+      | "WEB_STARTED"
+      | "SESSION_RESOLVED"
+      | "STORE_READ_QUEUED"
+      | "STORE_READ_STARTED"
+      | "STORE_READ_COMPLETED"
+      | "APP_WORK_STARTED"
+      | "REQUEST_SUCCEEDED"
+      | "REQUEST_FAILED"
+      | "NODE_FAILED"
+      | "NODE_RECOVERED"
+      | "STORE_DOWN"
+      | "STORE_UP";
+    ScalingEvidenceIdentifier: string;
+    ScalingStateSnapshot: {
+      timeMs: number;
+      nodes: components["schemas"]["ScalingNodeState"][];
+      bindings: components["schemas"]["ScalingBinding"][];
+      store?: components["schemas"]["ScalingStoreState"];
+      requests: components["schemas"]["ScalingRequestState"][];
+    };
+    ScalingNodeState: {
+      id: components["schemas"]["ScalingEvidenceIdentifier"];
+      available: boolean;
+      workers: components["schemas"]["ScalingWebWorkerState"][];
+      queuedRequestIds: components["schemas"]["ScalingEvidenceIdentifier"][];
+      localSessions: components["schemas"]["ScalingSession"][];
+    } & unknown;
+    ScalingWebWorkerState: {
+      id: components["schemas"]["ScalingEvidenceIdentifier"];
+      requestId?: components["schemas"]["ScalingEvidenceIdentifier"];
+      phase: components["schemas"]["ScalingWorkerPhase"];
+      scheduledFinishAtMs?: number;
+    } & (unknown & unknown);
+    ScalingBinding: {
+      sessionId: components["schemas"]["ScalingEvidenceIdentifier"];
+      nodeId: components["schemas"]["ScalingEvidenceIdentifier"];
+    };
+    ScalingStoreState: {
+      available: boolean;
+      sessions: components["schemas"]["ScalingSession"][];
+      workers: components["schemas"]["ScalingReadWorkerState"][];
+      queuedReadIds: components["schemas"]["ScalingEvidenceIdentifier"][];
+      reads: components["schemas"]["ScalingReadState"][];
+      outstandingOrphanReads: number;
+    } & unknown;
+    ScalingReadWorkerState: {
+      id: components["schemas"]["ScalingEvidenceIdentifier"];
+      readId?: components["schemas"]["ScalingEvidenceIdentifier"];
+      scheduledFinishAtMs?: number;
+    } & unknown;
+    ScalingReadState: {
+      id: components["schemas"]["ScalingEvidenceIdentifier"];
+      requestId: components["schemas"]["ScalingEvidenceIdentifier"];
+      nodeId: components["schemas"]["ScalingEvidenceIdentifier"];
+      sessionId: components["schemas"]["ScalingEvidenceIdentifier"];
+      phase: components["schemas"]["ScalingReadPhase"];
+      offeredAtMs: number;
+      admittedAtMs?: number;
+      startedAtMs?: number;
+      finishedAtMs?: number;
+      queueWaitMs: number;
+      /** @enum {string} */
+      lookupResult?: "FOUND" | "MISSING";
+      observedTheme?: components["schemas"]["ScalingTheme"];
+      reason?: components["schemas"]["ScalingFailureReason"];
+      callerWaiting: boolean;
+      everOrphanedByNodeLoss: boolean;
+      orphanedAtMs?: number;
+    } & (unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown);
+    ScalingRequestState: {
+      id: components["schemas"]["ScalingEvidenceIdentifier"];
+      arrivalTimeMs: number;
+      phase: components["schemas"]["ScalingPhase"];
+      nodeId?: components["schemas"]["ScalingEvidenceIdentifier"];
+      workerId?: components["schemas"]["ScalingEvidenceIdentifier"];
+      webStartedAtMs?: number;
+      readId?: components["schemas"]["ScalingEvidenceIdentifier"];
+      appStartedAtMs?: number;
+      finishedAtMs?: number;
+      webQueueWaitMs: number;
+      storeQueueWaitMs: number;
+      appWorkElapsedMs: number;
+      lookupResult?: components["schemas"]["ScalingLookupResult"];
+      resolvedTheme?: components["schemas"]["ScalingTheme"];
+      returnedTheme?: components["schemas"]["ScalingTheme"];
+      reason?: components["schemas"]["ScalingFailureReason"];
+    } & (unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown);
+    ScalingOutcome: {
+      requestId: components["schemas"]["ScalingEvidenceIdentifier"];
+      nodeId?: components["schemas"]["ScalingEvidenceIdentifier"];
+      outcome: components["schemas"]["ScalingOutcomeKind"];
+      reason?: components["schemas"]["ScalingFailureReason"];
+      arrivalTimeMs: number;
+      webStartedAtMs?: number;
+      finishedAtMs: number;
+      durationMs: number;
+      webQueueWaitMs: number;
+      storeQueueWaitMs: number;
+      appWorkMs: number;
+      resolvedTheme?: components["schemas"]["ScalingTheme"];
+      returnedTheme?: components["schemas"]["ScalingTheme"];
+    } & (unknown & unknown & unknown & unknown & unknown & unknown & unknown);
+    ScalingEvent: {
+      sequence: number;
+      timeMs: number;
+      kind: components["schemas"]["ScalingEventKind"];
+      requestId?: components["schemas"]["ScalingEvidenceIdentifier"];
+      nodeId?: components["schemas"]["ScalingEvidenceIdentifier"];
+      sessionId?: components["schemas"]["ScalingEvidenceIdentifier"];
+      readId?: components["schemas"]["ScalingEvidenceIdentifier"];
+      workerId?: components["schemas"]["ScalingEvidenceIdentifier"];
+      scheduleId?: components["schemas"]["ScalingEvidenceIdentifier"];
+      affectedRequestIds?: components["schemas"]["ScalingEvidenceIdentifier"][];
+      affectedReadIds?: components["schemas"]["ScalingEvidenceIdentifier"][];
+      erasedSessionIds?: components["schemas"]["ScalingEvidenceIdentifier"][];
+      reason?: components["schemas"]["ScalingFailureReason"];
+      explanation: string;
+      postState: components["schemas"]["ScalingStateSnapshot"];
+    } & (unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown &
+      unknown);
+    ScalingMetrics: {
+      offeredRequests: number;
+      succeededRequests: number;
+      failedRequests: number;
+      unfinishedRequests: number;
+      failures: components["schemas"]["ScalingFailureCounts"];
+      sessionHits: number;
+      sessionMisses: number;
+      lostLocalSessions: number;
+      lastRequestFinishedAtMs: number;
+      finalTraceTimeMs: number;
+      meanSuccessfulLatencyMs?: number;
+      maxSuccessfulLatencyMs?: number;
+      meanFailureDurationMs?: number;
+      maxFailureDurationMs?: number;
+      nodes: components["schemas"]["ScalingNodeMetrics"][];
+      store?: components["schemas"]["ScalingStoreMetrics"];
+    } & (unknown & unknown);
+    ScalingFailureCounts: {
+      sessionMissing: number;
+      noHealthyNode: number;
+      webQueueFull: number;
+      storeQueueFull: number;
+      storeUnavailable: number;
+      nodeLost: number;
+    };
+    ScalingNodeMetrics: {
+      id: components["schemas"]["ScalingEvidenceIdentifier"];
+      peakQueue: number;
+      appWorkMs: number;
+      occupiedWorkerMs: number;
+      idleWorkerMs: number;
+      upWorkerMs: number;
+      downWorkerMs: number;
+    };
+    ScalingStoreMetrics: {
+      offeredReads: number;
+      admittedReads: number;
+      completedReads: number;
+      failedReads: number;
+      refusedUnavailable: number;
+      refusedFull: number;
+      foundReads: number;
+      missingReads: number;
+      peakRunning: number;
+      peakQueue: number;
+      readsOrphanedByNodeLoss: number;
+      readWorkerMs: number;
+      idleWorkerMs: number;
+      upWorkerMs: number;
+      downWorkerMs: number;
+    };
+    /**
+     * Scaling and state model descriptor
+     * @description Closed metadata and actual Java presets for the bounded read-only preference model. Schema checks shape; Java owns execution. No authentication, real storage or production performance guarantee.
+     */
+    ScalingStateDescriptor: {
+      /** @constant */
+      id: "scaling-state";
+      title: string;
+      /** @constant */
+      kind: "simulation";
+      /** @constant */
+      schemaVersion: "1.0";
+      /** @constant */
+      modelVersion: "1.0.0";
+      description: string;
+      /** @constant */
+      defaultPresetId: "independent-one-node";
+      limits: components["schemas"]["ScalingStateLimits"];
+      presets: components["schemas"]["ScalingStatePreset"][];
+      assumptions: string[];
+    };
+    ScalingStateLimits: {
+      /** @constant */
+      minNodes: 1;
+      /** @constant */
+      maxNodes: 3;
+      /** @constant */
+      maxWorkersPerNode: 3;
+      /** @constant */
+      maxQueueCapacity: 12;
+      /** @constant */
+      maxSessions: 8;
+      /** @constant */
+      minRequests: 1;
+      /** @constant */
+      maxRequests: 12;
+      /** @constant */
+      maxInputTimeMs: 10000;
+      /** @constant */
+      maxAppTimeMs: 1000;
+      /** @constant */
+      maxReadTimeMs: 500;
+      /** @constant */
+      maxStoreWorkers: 2;
+      /** @constant */
+      maxNodeFailures: 3;
+      /** @constant */
+      maxStoreOutages: 2;
+      /** @constant */
+      maxIdLength: 32;
+      /** @constant */
+      maxEvents: 256;
+      /** @constant */
+      maxVirtualTimeMs: 60000;
+    };
+    ScalingStatePreset: {
+      /** @enum {string} */
+      id:
+        | "independent-one-node"
+        | "independent-two-nodes"
+        | "local-round-robin-miss"
+        | "local-affinity-skew"
+        | "external-any-node"
+        | "local-node-loss"
+        | "external-node-loss"
+        | "external-store-pressure"
+        | "external-store-outage";
+      title: string;
+      question: string;
+      input: components["schemas"]["ScalingStateInput"];
+    };
   };
   responses: never;
   parameters: {
@@ -3970,6 +4407,97 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["IdempotencyResult"];
+        };
+      };
+      /** @description Structured error */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description request_too_large: raw API POST body exceeds the configured byte limit (default 256 KiB), including unknown-length/chunked bodies. No model executes. */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description result_too_large: complete serialized result exceeds the response limit. A structured error replaces the result; no partial successful JSON is sent. Reduce workload before retrying. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description internal_error: unexpected model or serialization failure, distinct from intentional whole-result byte limits. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description simulation_busy: all process-local run slots are occupied. Try again explicitly after the Retry-After hint; it does not guarantee capacity is free. */
+      503: {
+        headers: {
+          /** @description Retry hint in seconds. Capacity may remain occupied. */
+          "Retry-After"?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  getScalingStateDescriptor: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScalingStateDescriptor"];
+        };
+      };
+    };
+  };
+  runScalingState: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ScalingStateInput"];
+      };
+    };
+    responses: {
+      /** @description Successful response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScalingStateResult"];
         };
       };
       /** @description Structured error */
