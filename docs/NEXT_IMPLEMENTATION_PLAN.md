@@ -351,3 +351,12 @@ HTTP1.17.0 adds whole scheduled-fault selectors; Java behavior/versions remain u
 Consult actual technical checks and delivery in its work item/PR. Human/hosted/prerequisite/
 publication gates remain open. Next complete the required replication foundation before the
 integrated Rate Limiter workshop, following the canonical curriculum prerequisites.
+
+## Replication foundation
+
+[HLD-22A](work-items/HLD-22A.md) starts the next required prerequisite with a separate pure
+Java authored-prefix model. Nine original scenarios compare logical acknowledgment
+conditions, stale reads, caller uncertainty and explicit promotion. Consult actual verification in its work item. It registers no API/catalog/UI capability. Follow
+[the replication handoff](REPLICATION_IMPLEMENTATION_PLAN.md): standalone contracts first,
+then strict API and editable React evidence, then Guided/design and independent release
+reviews. This foundation does not complete the integrated Rate Limiter workshop or Chat.

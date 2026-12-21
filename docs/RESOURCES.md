@@ -143,3 +143,15 @@ For HLD-21D, the content contributor reconsulted the cached Alex Xu Volume1 PDF 
 previously recorded scope; this adds no whole-chapter or Volume2 review claim. Guided
 prompts, ownership explanations and manual path narration are original; numerical evidence
 comes from the frozen Java model and ordinary verification, not production measurements.
+
+## Replication foundation consultation (2026-12-21)
+
+Alex Xu Volume1, Chapter1 database replication discussion, one-based PDF12–14 in the
+owner-linked269-page edition, was actually consulted from the cached PDF. This supports
+coverage and the caution about lagging promotion; no whole Chapter6/Volume2 review is
+claimed. All examples and logic are original. PostgreSQL19's
+[replication discussion](https://www.postgresql.org/docs/19/warm-standby.html#SYNCHRONOUS-REPLICATION)
+and [WAL response settings](https://www.postgresql.org/docs/19/runtime-config-wal.html#GUC-SYNCHRONOUS-COMMIT)
+check the distinction between receipt, physical flush and application/visibility. The Java
+model implements only declared logical memory prefixes, not PostgreSQL, disk flushing,
+election, quorum or production durability. See [the handoff](REPLICATION_IMPLEMENTATION_PLAN.md).

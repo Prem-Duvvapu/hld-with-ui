@@ -434,3 +434,12 @@ and three authored Request sequences. The direct draft now has six views. Schedu
 faults select the complete transition by schedule identity; request events use direct
 request identity. Twenty-five manual states are checked against actual Java without
 rewriting evidence. Consult actual checks in its work item; human/hosted/publication gates remain.
+
+## Unregistered replication foundation
+
+[HLD-22A](work-items/HLD-22A.md) adds a separate pure Java authored-prefix model. Local
+acceptance, follower receipt, follower application, caller acknowledgment and retained
+promotion evidence remain distinct. At most one explicit promotion replays the received
+prefix after original leader loss. Earlier snapshots and inputs own their collections.
+No catalog/API/UI capability is registered. See [decision0049](decisions/0049-replication-prefix-and-caller-evidence.md)
+and [the handoff](REPLICATION_IMPLEMENTATION_PLAN.md); actual verification is recorded in its work item.
