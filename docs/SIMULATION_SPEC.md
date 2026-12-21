@@ -533,3 +533,20 @@ canonically with Java's omitted-null echo. Atomic failure membership and histori
 lookup facts remain explicit. [Decision 0047](decisions/0047-scaling-state-draft-integration.md)
 records the boundary. Historical core-only descriptions above do not describe current
 availability. Guided/design and human/hosted/publication gates remain separate.
+
+## Unregistered authored replication foundation
+
+HLD-22A's separate `com.hld.replication` core uses schema `1.0`/model `1.0.0`, at most
+32 authored actions and 12 integer assignments. Equal virtual times use input order. Explicit
+transfer and apply extend contiguous received/applied prefixes. Three logical acknowledgment
+conditions compare local acceptance, follower receipt and follower application, without disk
+or database guarantees. Permanent original leader loss permits one explicit promotion that
+replays the received prefix; no automatic election, quorum or rejoin is modeled. New epoch
+writes have original operation identities separate from reused prefix positions.
+
+Inputs and complete snapshots own their collections. Caller receipts, uncertain writes,
+read observations and acknowledged identities missing on promotion are separate evidence.
+Program exhaustion is `completed` even when a response condition remains waiting; no hidden
+retry or fallback runs. No RNG or wall-clock timing is used. This core registers no API,
+catalog or React capability. See [the handoff](REPLICATION_IMPLEMENTATION_PLAN.md) and
+[HLD-22A](work-items/HLD-22A.md) for actual checks and remaining contract/UI/release gates.

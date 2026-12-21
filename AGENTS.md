@@ -116,3 +116,8 @@ Finish with: what changed, which learning outcome it supports, checks and result
 [HLD-21D](docs/work-items/HLD-21D.md) adds eight Java-targeted Guided checkpoints, inspectable
 Architecture and three manual Request sequences to Scaling & State. Consult its actual verification evidence. Whole scheduled faults use schedule identity; Java models/versions and existing
 goldens remain unchanged. Human/hosted/prerequisite/publication gates remain pending.
+
+[HLD-22A](docs/work-items/HLD-22A.md) adds a separate unregistered pure Java replication
+foundation: nine authored programs distinguish received/applied prefixes, three logical
+acknowledgment conditions, caller uncertainty and explicit one-time promotion. Consult actual verification in its work item. No new catalog/API/frontend capability or publication is introduced; prior
+models/versions/goldens remain unchanged. Follow [the handoff](docs/REPLICATION_IMPLEMENTATION_PLAN.md).
