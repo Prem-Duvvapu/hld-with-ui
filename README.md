@@ -132,8 +132,11 @@ complete requests, node-local preferences and an external read-only store, then 
 capacity, affinity skew, missing state, node loss and shared-store pressure. Resolved
 preferences and returned successful pages remain separate facts.
 
-[HLD-21C](docs/work-items/HLD-21C.md) records the integration and actual checks. Guided,
-Architecture, Request sequence, human/hosted and publication reviews remain pending.
+[HLD-21C](docs/work-items/HLD-21C.md) records the runnable integration.
+[HLD-21D](docs/work-items/HLD-21D.md) adds eight Java-targeted Guided checkpoints,
+inspectable Architecture and three authored Request sequences, completing the six core
+views of the draft. Human learning and accessibility review, hosted freshness,
+prerequisite review and publication remain pending.
 This models harmless read-only themes, with no authentication, real session library,
 replication, physical durability or production-performance guarantee. Four topics remain
 published. See [the staged plan](docs/SCALING_STATE_IMPLEMENTATION_PLAN.md).
