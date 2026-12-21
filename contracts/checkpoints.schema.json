@@ -38,7 +38,7 @@
         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
       },
       "target": {
-        "description": "Select exactly one identity family: cache operation, capacity job ID, delivery messageId/attemptId, data-access operationId, or scheduled stepId (reservation, atomicity or idempotency). Retry requestId selects request-level evidence or pairs with its actual attemptId. Kind and occurrence select actual Java evidence; every unique operation/step has one outcome.",
+        "description": "Select exactly one identity family: cache operation, capacity job ID, delivery messageId/attemptId, data-access operationId, or scheduled stepId (reservation, atomicity or idempotency). Retry requestId selects request-level evidence or pairs with its actual attemptId. Kind and occurrence select actual Java evidence; every unique operation/step has one outcome. Scaling direct events reuse requestId; whole atomic faults use scheduleId with occurrence 1.",
         "oneOf": [
           {
             "type": "object",
@@ -227,7 +227,15 @@
                 "enum": [
                   "REQUEST_ARRIVED",
                   "REQUEST_SUCCEEDED",
-                  "REQUEST_FAILED"
+                  "REQUEST_FAILED",
+                  "REQUEST_ROUTED",
+                  "WEB_QUEUED",
+                  "WEB_STARTED",
+                  "SESSION_RESOLVED",
+                  "STORE_READ_QUEUED",
+                  "STORE_READ_STARTED",
+                  "STORE_READ_COMPLETED",
+                  "APP_WORK_STARTED"
                 ]
               },
               "occurrence": {
@@ -236,7 +244,35 @@
                 "maximum": 384
               }
             },
-            "description": "Select actual retry request-level evidence without an attempt identity. Kind and occurrence select returned Java events; content and Java validators enforce the model-specific capability and identity association."
+            "description": "Select actual retry request-level or scaling direct request evidence. Model-specific kind capabilities are checked against the selected result. Scaling requires occurrence 1; retry preserves its existing bounded occurrences.",
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "REQUEST_ROUTED",
+                        "WEB_QUEUED",
+                        "WEB_STARTED",
+                        "SESSION_RESOLVED",
+                        "STORE_READ_QUEUED",
+                        "STORE_READ_STARTED",
+                        "STORE_READ_COMPLETED",
+                        "APP_WORK_STARTED"
+                      ]
+                    }
+                  },
+                  "required": ["kind"]
+                },
+                "then": {
+                  "properties": {
+                    "occurrence": {
+                      "const": 1
+                    }
+                  }
+                }
+              }
+            ]
           },
           {
             "type": "object",
@@ -281,6 +317,36 @@
               }
             },
             "description": "Select actual retry attempt evidence using its original request and matching -a1 through -a5 identity. Kind and occurrence select returned Java events; content and Java validators enforce the model-specific capability and identity association."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scheduleId", "kind", "occurrence"],
+            "properties": {
+              "scheduleId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32,
+                "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                "not": {
+                  "pattern": "\\s"
+                }
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "NODE_FAILED",
+                  "NODE_RECOVERED",
+                  "STORE_DOWN",
+                  "STORE_UP"
+                ]
+              },
+              "occurrence": {
+                "type": "integer",
+                "const": 1
+              }
+            },
+            "description": "Select the entire actual scaling atomic fault by its authored nodeFailures/storeOutages schedule ID. Affected arrays describe membership; no member is a scalar request selector."
           }
         ]
       },

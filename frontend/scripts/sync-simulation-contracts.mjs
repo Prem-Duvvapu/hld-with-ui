@@ -417,8 +417,37 @@ const retryRequestKinds = kindsSupportingSelectors(
   ["requestId"],
   retryReferences,
 ).filter((kind) => !retryAttemptKinds.includes(kind));
+const scalingResult = read("contracts/scaling-state.result.schema.json");
+const scalingEvent = {
+  ...scalingResult.$defs.Event,
+  properties: {
+    ...scalingResult.$defs.Event.properties,
+    kind: scalingResult.$defs.Kind,
+  },
+};
+const scalingReferences = { "#/$defs/id": scalingResult.$defs.id };
+const scalingRequestKinds = kindsSupportingSelectors(
+  scalingEvent,
+  ["requestId"],
+  scalingReferences,
+);
+const scalingScheduleKinds = kindsSupportingSelectors(
+  scalingEvent,
+  ["scheduleId"],
+  scalingReferences,
+);
+const scheduleTarget = checkpoints.items.properties.target.oneOf.find(
+  (branch) => branch.required.includes("scheduleId"),
+);
+if (
+  JSON.stringify(scheduleTarget?.properties.kind.enum) !==
+  JSON.stringify(scalingScheduleKinds)
+)
+  throw new Error(
+    "Scaling checkpoint kinds differ from actual schedule selector capabilities.",
+  );
 for (const [attempt, kinds] of [
-  [false, retryRequestKinds],
+  [false, [...new Set([...retryRequestKinds, ...scalingRequestKinds])]],
   [true, retryAttemptKinds],
 ]) {
   const target = checkpoints.items.properties.target.oneOf.find(

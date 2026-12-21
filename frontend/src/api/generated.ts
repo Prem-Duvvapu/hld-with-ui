@@ -675,7 +675,7 @@ export interface components {
       title: string;
       simulationId: string;
       presetId: string;
-      /** @description Select exactly one identity family: cache operation, capacity job ID, delivery messageId/attemptId, data-access operationId, or scheduled stepId (reservation, atomicity or idempotency). Retry requestId selects request-level evidence or pairs with its actual attemptId. Kind and occurrence select actual Java evidence; every unique operation/step has one outcome. */
+      /** @description Select exactly one identity family: cache operation, capacity job ID, delivery messageId/attemptId, data-access operationId, or scheduled stepId (reservation, atomicity or idempotency). Retry requestId selects request-level evidence or pairs with its actual attemptId. Kind and occurrence select actual Java evidence; every unique operation/step has one outcome. Scaling direct events reuse requestId; whole atomic faults use scheduleId with occurrence 1. */
       target:
         | {
             operation: number;
@@ -746,12 +746,23 @@ export interface components {
             /** @constant */
             occurrence: 1;
           }
-        | {
+        | ({
             requestId: string;
             /** @enum {string} */
-            kind: "REQUEST_ARRIVED" | "REQUEST_SUCCEEDED" | "REQUEST_FAILED";
+            kind:
+              | "REQUEST_ARRIVED"
+              | "REQUEST_SUCCEEDED"
+              | "REQUEST_FAILED"
+              | "REQUEST_ROUTED"
+              | "WEB_QUEUED"
+              | "WEB_STARTED"
+              | "SESSION_RESOLVED"
+              | "STORE_READ_QUEUED"
+              | "STORE_READ_STARTED"
+              | "STORE_READ_COMPLETED"
+              | "APP_WORK_STARTED";
             occurrence: number;
-          }
+          } & unknown)
         | {
             requestId: string;
             attemptId: string;
@@ -766,6 +777,13 @@ export interface components {
               | "RETRY_SCHEDULED"
               | "RETRY_BLOCKED_BY_DEADLINE";
             occurrence: number;
+          }
+        | {
+            scheduleId: string;
+            /** @enum {string} */
+            kind: "NODE_FAILED" | "NODE_RECOVERED" | "STORE_DOWN" | "STORE_UP";
+            /** @constant */
+            occurrence: 1;
           };
       prompt: string;
       lookFor: string;

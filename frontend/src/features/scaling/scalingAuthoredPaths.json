@@ -1,0 +1,3370 @@
+[
+  {
+    "id": "shared-lookup",
+    "title": "Shared lookup \u2192 successful page",
+    "summary": "Follow one preference through routing, shared lookup and app work, while other pages queue.",
+    "takeaway": "Moving state out makes either node able to read it, while introducing a read dependency and worker occupancy.",
+    "steps": [
+      {
+        "id": "shared-initial",
+        "presetId": "external-any-node",
+        "title": "Start with shared ownership",
+        "from": "caller",
+        "to": "session-store",
+        "detail": "At 0 ms, the BLUE preference belongs to session-store. No page has arrived.",
+        "timeMs": 0,
+        "state": {
+          "timeMs": 0,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              },
+              {
+                "id": "store-worker-2"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r4",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r5",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r6",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "shared-route",
+        "presetId": "external-any-node",
+        "title": "Route without searching for an owner",
+        "from": "router",
+        "to": "a",
+        "detail": "At 0 ms, r1 is assigned to a. Routing chooses a node; it does not perform the preference lookup.",
+        "timeMs": 0,
+        "state": {
+          "timeMs": 0,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              },
+              {
+                "id": "store-worker-2"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "READY",
+              "nodeId": "a",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r4",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r5",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r6",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "REQUEST_ROUTED",
+          "occurrence": 1,
+          "requestId": "r1"
+        },
+        "event": {
+          "sequence": 2,
+          "timeMs": 0,
+          "kind": "REQUEST_ROUTED",
+          "requestId": "r1",
+          "nodeId": "a",
+          "sessionId": "session-asha",
+          "explanation": "Routing selects this available node without searching the preference-owner map."
+        }
+      },
+      {
+        "id": "shared-read",
+        "presetId": "external-any-node",
+        "title": "A web worker waits on a read",
+        "from": "a",
+        "to": "session-store",
+        "detail": "At 0 ms, r1-read starts. The application worker remains occupied while the store worker reads.",
+        "timeMs": 0,
+        "state": {
+          "timeMs": 0,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "requestId": "r1",
+                  "phase": "WAITING_FOR_STORE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1",
+                "readId": "r1-read",
+                "scheduledFinishAtMs": 10
+              },
+              {
+                "id": "store-worker-2"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "RUNNING",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "queueWaitMs": 0,
+                "callerWaiting": true,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "WAITING_FOR_STORE",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r4",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r5",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r6",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "STORE_READ_STARTED",
+          "occurrence": 1,
+          "requestId": "r1"
+        },
+        "event": {
+          "sequence": 4,
+          "timeMs": 0,
+          "kind": "STORE_READ_STARTED",
+          "requestId": "r1",
+          "nodeId": "session-store",
+          "sessionId": "session-asha",
+          "readId": "r1-read",
+          "workerId": "store-worker-1",
+          "explanation": "The store starts this owned read; an orphaned read can consume capacity without reviving its failed page."
+        }
+      },
+      {
+        "id": "shared-queue",
+        "presetId": "external-any-node",
+        "title": "A finite application FIFO",
+        "from": "router",
+        "to": "b",
+        "detail": "At 0 ms, r6 waits behind earlier work at b. Store workers and application workers are separate resources.",
+        "timeMs": 0,
+        "state": {
+          "timeMs": 0,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "requestId": "r1",
+                  "phase": "WAITING_FOR_STORE"
+                }
+              ],
+              "queuedRequestIds": ["r3", "r5"],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "requestId": "r2",
+                  "phase": "WAITING_FOR_STORE"
+                }
+              ],
+              "queuedRequestIds": ["r4", "r6"],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1",
+                "readId": "r1-read",
+                "scheduledFinishAtMs": 10
+              },
+              {
+                "id": "store-worker-2",
+                "readId": "r2-read",
+                "scheduledFinishAtMs": 10
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "RUNNING",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "queueWaitMs": 0,
+                "callerWaiting": true,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r2-read",
+                "requestId": "r2",
+                "nodeId": "b",
+                "sessionId": "session-asha",
+                "phase": "RUNNING",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "queueWaitMs": 0,
+                "callerWaiting": true,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "WAITING_FOR_STORE",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 0,
+              "phase": "WAITING_FOR_STORE",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r2-read",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "a",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r4",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "b",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r5",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "a",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r6",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "b",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "WEB_QUEUED",
+          "occurrence": 1,
+          "requestId": "r6"
+        },
+        "event": {
+          "sequence": 20,
+          "timeMs": 0,
+          "kind": "WEB_QUEUED",
+          "requestId": "r6",
+          "nodeId": "b",
+          "sessionId": "session-asha",
+          "explanation": "All selected-node workers are occupied, so this page waits in its finite FIFO."
+        }
+      },
+      {
+        "id": "shared-response",
+        "presetId": "external-any-node",
+        "title": "Lookup complete, page not returned",
+        "from": "session-store",
+        "to": "a",
+        "detail": "At 10 ms, r1 knows BLUE in READ_RESPONSE_READY. The read is complete and callerWaiting is false; app work has not started.",
+        "timeMs": 10,
+        "state": {
+          "timeMs": 10,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "requestId": "r1",
+                  "phase": "READ_RESPONSE_READY"
+                }
+              ],
+              "queuedRequestIds": ["r3", "r5"],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "requestId": "r2",
+                  "phase": "WAITING_FOR_STORE"
+                }
+              ],
+              "queuedRequestIds": ["r4", "r6"],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              },
+              {
+                "id": "store-worker-2",
+                "readId": "r2-read",
+                "scheduledFinishAtMs": 10
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "finishedAtMs": 10,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r2-read",
+                "requestId": "r2",
+                "nodeId": "b",
+                "sessionId": "session-asha",
+                "phase": "RUNNING",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "queueWaitMs": 0,
+                "callerWaiting": true,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "READ_RESPONSE_READY",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 0,
+              "phase": "WAITING_FOR_STORE",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r2-read",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "a",
+              "webQueueWaitMs": 10,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r4",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "b",
+              "webQueueWaitMs": 10,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r5",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "a",
+              "webQueueWaitMs": 10,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r6",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "b",
+              "webQueueWaitMs": 10,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "STORE_READ_COMPLETED",
+          "occurrence": 1,
+          "requestId": "r1"
+        },
+        "event": {
+          "sequence": 21,
+          "timeMs": 10,
+          "kind": "STORE_READ_COMPLETED",
+          "requestId": "r1",
+          "nodeId": "session-store",
+          "sessionId": "session-asha",
+          "readId": "r1-read",
+          "workerId": "store-worker-1",
+          "explanation": "The read result is known; its live caller is ready for the separate local response step."
+        }
+      },
+      {
+        "id": "shared-app",
+        "presetId": "external-any-node",
+        "title": "Start page work with the resolved theme",
+        "from": "a",
+        "to": "a",
+        "detail": "At 10 ms, r1 starts its configured 100 ms of app work. A known theme is still distinct from a returned page.",
+        "timeMs": 10,
+        "state": {
+          "timeMs": 10,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "requestId": "r1",
+                  "phase": "APP_WORK",
+                  "scheduledFinishAtMs": 110
+                }
+              ],
+              "queuedRequestIds": ["r3", "r5"],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "requestId": "r2",
+                  "phase": "WAITING_FOR_STORE"
+                }
+              ],
+              "queuedRequestIds": ["r4", "r6"],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              },
+              {
+                "id": "store-worker-2",
+                "readId": "r2-read",
+                "scheduledFinishAtMs": 10
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "finishedAtMs": 10,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r2-read",
+                "requestId": "r2",
+                "nodeId": "b",
+                "sessionId": "session-asha",
+                "phase": "RUNNING",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "queueWaitMs": 0,
+                "callerWaiting": true,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "APP_WORK",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "appStartedAtMs": 10,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 0,
+              "phase": "WAITING_FOR_STORE",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r2-read",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "a",
+              "webQueueWaitMs": 10,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r4",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "b",
+              "webQueueWaitMs": 10,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r5",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "a",
+              "webQueueWaitMs": 10,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r6",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "b",
+              "webQueueWaitMs": 10,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "APP_WORK_STARTED",
+          "occurrence": 1,
+          "requestId": "r1"
+        },
+        "event": {
+          "sequence": 23,
+          "timeMs": 10,
+          "kind": "APP_WORK_STARTED",
+          "requestId": "r1",
+          "nodeId": "a",
+          "sessionId": "session-asha",
+          "readId": "r1-read",
+          "workerId": "a-worker-1",
+          "explanation": "Authored application work starts; the scheduled finish is not an observed response."
+        }
+      },
+      {
+        "id": "shared-page",
+        "presetId": "external-any-node",
+        "title": "Return the first successful page",
+        "from": "a",
+        "to": "caller",
+        "detail": "At 110 ms, r1 returns BLUE after a 10 ms lookup and 100 ms of app work. Other pages remain in the complete snapshot.",
+        "timeMs": 110,
+        "state": {
+          "timeMs": 110,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": ["r3", "r5"],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "requestId": "r2",
+                  "phase": "APP_WORK",
+                  "scheduledFinishAtMs": 110
+                }
+              ],
+              "queuedRequestIds": ["r4", "r6"],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              },
+              {
+                "id": "store-worker-2"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "finishedAtMs": 10,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r2-read",
+                "requestId": "r2",
+                "nodeId": "b",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "finishedAtMs": 10,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "SUCCEEDED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "appStartedAtMs": 10,
+              "finishedAtMs": 110,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 100,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "returnedTheme": "BLUE"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 0,
+              "phase": "APP_WORK",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r2-read",
+              "appStartedAtMs": 10,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 100,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE"
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "a",
+              "webQueueWaitMs": 110,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r4",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "b",
+              "webQueueWaitMs": 110,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r5",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "a",
+              "webQueueWaitMs": 110,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r6",
+              "arrivalTimeMs": 0,
+              "phase": "WEB_QUEUED",
+              "nodeId": "b",
+              "webQueueWaitMs": 110,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "REQUEST_SUCCEEDED",
+          "occurrence": 1,
+          "requestId": "r1"
+        },
+        "event": {
+          "sequence": 27,
+          "timeMs": 110,
+          "kind": "REQUEST_SUCCEEDED",
+          "requestId": "r1",
+          "nodeId": "a",
+          "sessionId": "session-asha",
+          "readId": "r1-read",
+          "workerId": "a-worker-1",
+          "explanation": "The application work completes and returns the resolved theme for this page."
+        }
+      },
+      {
+        "id": "shared-last",
+        "presetId": "external-any-node",
+        "title": "Observe the final page separately",
+        "from": "b",
+        "to": "caller",
+        "detail": "At 330 ms, r6 returns BLUE. This later snapshot is observed evidence, not a promise made at the first lookup.",
+        "timeMs": 330,
+        "state": {
+          "timeMs": 330,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              },
+              {
+                "id": "store-worker-2"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "finishedAtMs": 10,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r2-read",
+                "requestId": "r2",
+                "nodeId": "b",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "finishedAtMs": 10,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r3-read",
+                "requestId": "r3",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 110,
+                "admittedAtMs": 110,
+                "startedAtMs": 110,
+                "finishedAtMs": 120,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r4-read",
+                "requestId": "r4",
+                "nodeId": "b",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 110,
+                "admittedAtMs": 110,
+                "startedAtMs": 110,
+                "finishedAtMs": 120,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r5-read",
+                "requestId": "r5",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 220,
+                "admittedAtMs": 220,
+                "startedAtMs": 220,
+                "finishedAtMs": 230,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r6-read",
+                "requestId": "r6",
+                "nodeId": "b",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 220,
+                "admittedAtMs": 220,
+                "startedAtMs": 220,
+                "finishedAtMs": 230,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "SUCCEEDED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "appStartedAtMs": 10,
+              "finishedAtMs": 110,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 100,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "returnedTheme": "BLUE"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 0,
+              "phase": "SUCCEEDED",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r2-read",
+              "appStartedAtMs": 10,
+              "finishedAtMs": 110,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 100,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "returnedTheme": "BLUE"
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 0,
+              "phase": "SUCCEEDED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 110,
+              "readId": "r3-read",
+              "appStartedAtMs": 120,
+              "finishedAtMs": 220,
+              "webQueueWaitMs": 110,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 100,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "returnedTheme": "BLUE"
+            },
+            {
+              "id": "r4",
+              "arrivalTimeMs": 0,
+              "phase": "SUCCEEDED",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 110,
+              "readId": "r4-read",
+              "appStartedAtMs": 120,
+              "finishedAtMs": 220,
+              "webQueueWaitMs": 110,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 100,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "returnedTheme": "BLUE"
+            },
+            {
+              "id": "r5",
+              "arrivalTimeMs": 0,
+              "phase": "SUCCEEDED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 220,
+              "readId": "r5-read",
+              "appStartedAtMs": 230,
+              "finishedAtMs": 330,
+              "webQueueWaitMs": 220,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 100,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "returnedTheme": "BLUE"
+            },
+            {
+              "id": "r6",
+              "arrivalTimeMs": 0,
+              "phase": "SUCCEEDED",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 220,
+              "readId": "r6-read",
+              "appStartedAtMs": 230,
+              "finishedAtMs": 330,
+              "webQueueWaitMs": 220,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 100,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "returnedTheme": "BLUE"
+            }
+          ]
+        },
+        "target": {
+          "kind": "REQUEST_SUCCEEDED",
+          "occurrence": 1,
+          "requestId": "r6"
+        },
+        "event": {
+          "sequence": 52,
+          "timeMs": 330,
+          "kind": "REQUEST_SUCCEEDED",
+          "requestId": "r6",
+          "nodeId": "b",
+          "sessionId": "session-asha",
+          "readId": "r6-read",
+          "workerId": "b-worker-1",
+          "explanation": "The application work completes and returns the resolved theme for this page."
+        }
+      }
+    ],
+    "participants": [
+      {
+        "id": "caller",
+        "title": "Caller"
+      },
+      {
+        "id": "router",
+        "title": "Routing decision"
+      },
+      {
+        "id": "a",
+        "title": "Application node a"
+      },
+      {
+        "id": "b",
+        "title": "Application node b"
+      },
+      {
+        "id": "session-store",
+        "title": "Shared preference owner"
+      }
+    ]
+  },
+  {
+    "id": "local-owner-loss",
+    "title": "Local owner \u2192 missing preference",
+    "summary": "Follow a sticky binding through local node loss, a miss and recovery without restored rows.",
+    "takeaway": "Affinity chooses a destination. It cannot make local state survive the owner or make another node discover a lost row.",
+    "steps": [
+      {
+        "id": "local-initial",
+        "presetId": "local-node-loss",
+        "title": "Only a owns the preference",
+        "from": "caller",
+        "to": "a",
+        "detail": "At 0 ms, a retains the BLUE row. Affinity has no binding until a request is routed.",
+        "timeMs": 0,
+        "state": {
+          "timeMs": 0,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": [
+                {
+                  "id": "session-asha",
+                  "theme": "BLUE",
+                  "ownerId": "a"
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 200,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 450,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "local-route",
+        "presetId": "local-node-loss",
+        "title": "Bind the session to a",
+        "from": "router",
+        "to": "a",
+        "detail": "At 0 ms, r1 is assigned to a. A session binding selects a node but does not replicate its local rows.",
+        "timeMs": 0,
+        "state": {
+          "timeMs": 0,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": [
+                {
+                  "id": "session-asha",
+                  "theme": "BLUE",
+                  "ownerId": "a"
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [
+            {
+              "sessionId": "session-asha",
+              "nodeId": "a"
+            }
+          ],
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "READY",
+              "nodeId": "a",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 200,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 450,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "REQUEST_ROUTED",
+          "occurrence": 1,
+          "requestId": "r1"
+        },
+        "event": {
+          "sequence": 2,
+          "timeMs": 0,
+          "kind": "REQUEST_ROUTED",
+          "requestId": "r1",
+          "nodeId": "a",
+          "sessionId": "session-asha",
+          "explanation": "Routing selects this available node without searching the preference-owner map."
+        }
+      },
+      {
+        "id": "local-app",
+        "presetId": "local-node-loss",
+        "title": "Read local state, begin the page",
+        "from": "a",
+        "to": "a",
+        "detail": "At 0 ms, r1 resolves BLUE and starts app work. No successful page has returned.",
+        "timeMs": 0,
+        "state": {
+          "timeMs": 0,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "requestId": "r1",
+                  "phase": "APP_WORK",
+                  "scheduledFinishAtMs": 100
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": [
+                {
+                  "id": "session-asha",
+                  "theme": "BLUE",
+                  "ownerId": "a"
+                }
+              ]
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [
+            {
+              "sessionId": "session-asha",
+              "nodeId": "a"
+            }
+          ],
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "APP_WORK",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "appStartedAtMs": 0,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 200,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 450,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "APP_WORK_STARTED",
+          "occurrence": 1,
+          "requestId": "r1"
+        },
+        "event": {
+          "sequence": 5,
+          "timeMs": 0,
+          "kind": "APP_WORK_STARTED",
+          "requestId": "r1",
+          "nodeId": "a",
+          "sessionId": "session-asha",
+          "workerId": "a-worker-1",
+          "explanation": "Authored application work starts; the scheduled finish is not an observed response."
+        }
+      },
+      {
+        "id": "local-loss",
+        "presetId": "local-node-loss",
+        "title": "Lose the node and its local row together",
+        "from": "a",
+        "to": "caller",
+        "detail": "At 50 ms, the whole lose-a fault fails r1 and erases the local preference atomically. Later arrivals are still NOT_ARRIVED. DOWN is unavailable capacity.",
+        "timeMs": 50,
+        "state": {
+          "timeMs": 50,
+          "nodes": [
+            {
+              "id": "a",
+              "available": false,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [
+            {
+              "sessionId": "session-asha",
+              "nodeId": "a"
+            }
+          ],
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "FAILED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "appStartedAtMs": 0,
+              "finishedAtMs": 50,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 50,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "reason": "NODE_LOST"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 200,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 450,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "NODE_FAILED",
+          "occurrence": 1,
+          "scheduleId": "lose-a"
+        },
+        "event": {
+          "sequence": 6,
+          "timeMs": 50,
+          "kind": "NODE_FAILED",
+          "nodeId": "a",
+          "scheduleId": "lose-a",
+          "affectedRequestIds": ["r1"],
+          "affectedReadIds": [],
+          "erasedSessionIds": ["session-asha"],
+          "reason": "NODE_LOST",
+          "explanation": "The node atomically loses assigned pages and local rows. Independent admitted store reads are not canceled."
+        }
+      },
+      {
+        "id": "local-miss",
+        "presetId": "local-node-loss",
+        "title": "An available node can still lack state",
+        "from": "b",
+        "to": "caller",
+        "detail": "At 200 ms, r2 fails SESSION_MISSING at b. Missing state is not fast success; the binding cannot discover a vanished owner.",
+        "timeMs": 200,
+        "state": {
+          "timeMs": 200,
+          "nodes": [
+            {
+              "id": "a",
+              "available": false,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [
+            {
+              "sessionId": "session-asha",
+              "nodeId": "b"
+            }
+          ],
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "FAILED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "appStartedAtMs": 0,
+              "finishedAtMs": 50,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 50,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "reason": "NODE_LOST"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 200,
+              "phase": "FAILED",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 200,
+              "finishedAtMs": 200,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "lookupResult": "MISSING",
+              "reason": "SESSION_MISSING"
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 450,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "REQUEST_FAILED",
+          "occurrence": 1,
+          "requestId": "r2"
+        },
+        "event": {
+          "sequence": 11,
+          "timeMs": 200,
+          "kind": "REQUEST_FAILED",
+          "requestId": "r2",
+          "nodeId": "b",
+          "sessionId": "session-asha",
+          "workerId": "b-worker-1",
+          "reason": "SESSION_MISSING",
+          "explanation": "This page fails with SESSION_MISSING; no automatic retry, state discovery or successful theme response is created."
+        }
+      },
+      {
+        "id": "local-recovery",
+        "presetId": "local-node-loss",
+        "title": "Availability returns without the row",
+        "from": "a",
+        "to": "router",
+        "detail": "At 400 ms, a is available again, with no restored preference and no revived page.",
+        "timeMs": 400,
+        "state": {
+          "timeMs": 400,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [
+            {
+              "sessionId": "session-asha",
+              "nodeId": "b"
+            }
+          ],
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "FAILED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "appStartedAtMs": 0,
+              "finishedAtMs": 50,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 50,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "reason": "NODE_LOST"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 200,
+              "phase": "FAILED",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 200,
+              "finishedAtMs": 200,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "lookupResult": "MISSING",
+              "reason": "SESSION_MISSING"
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 450,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "NODE_RECOVERED",
+          "occurrence": 1,
+          "scheduleId": "lose-a"
+        },
+        "event": {
+          "sequence": 12,
+          "timeMs": 400,
+          "kind": "NODE_RECOVERED",
+          "nodeId": "a",
+          "scheduleId": "lose-a",
+          "explanation": "The node recovers with empty workers and no restored local preferences."
+        }
+      },
+      {
+        "id": "local-last",
+        "presetId": "local-node-loss",
+        "title": "Recovery did not repair state ownership",
+        "from": "b",
+        "to": "caller",
+        "detail": "At 450 ms, r3 also fails SESSION_MISSING. Available capacity and retained application state answer different questions.",
+        "timeMs": 450,
+        "state": {
+          "timeMs": 450,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [
+            {
+              "sessionId": "session-asha",
+              "nodeId": "b"
+            }
+          ],
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "FAILED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "appStartedAtMs": 0,
+              "finishedAtMs": 50,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 50,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "reason": "NODE_LOST"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 200,
+              "phase": "FAILED",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 200,
+              "finishedAtMs": 200,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "lookupResult": "MISSING",
+              "reason": "SESSION_MISSING"
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 450,
+              "phase": "FAILED",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 450,
+              "finishedAtMs": 450,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "lookupResult": "MISSING",
+              "reason": "SESSION_MISSING"
+            }
+          ]
+        },
+        "target": {
+          "kind": "REQUEST_FAILED",
+          "occurrence": 1,
+          "requestId": "r3"
+        },
+        "event": {
+          "sequence": 17,
+          "timeMs": 450,
+          "kind": "REQUEST_FAILED",
+          "requestId": "r3",
+          "nodeId": "b",
+          "sessionId": "session-asha",
+          "workerId": "b-worker-1",
+          "reason": "SESSION_MISSING",
+          "explanation": "This page fails with SESSION_MISSING; no automatic retry, state discovery or successful theme response is created."
+        }
+      }
+    ],
+    "participants": [
+      {
+        "id": "caller",
+        "title": "Caller"
+      },
+      {
+        "id": "router",
+        "title": "Routing decision"
+      },
+      {
+        "id": "a",
+        "title": "Application node a"
+      },
+      {
+        "id": "b",
+        "title": "Application node b"
+      }
+    ]
+  },
+  {
+    "id": "failure-boundaries",
+    "title": "App-node loss vs store outage",
+    "summary": "Compare two independent Java scenarios. Comparison B explicitly restarts from its own initial state; the traces are never composed into one run.",
+    "takeaway": "External ownership preserves the row across app loss. It still adds a shared failure boundary; retained data, admitted reads and successful pages remain separate facts.",
+    "steps": [
+      {
+        "id": "node-boundary-initial",
+        "presetId": "external-node-loss",
+        "title": "Comparison A \u00b7 app-node loss",
+        "from": "caller",
+        "to": "session-store",
+        "detail": "At 0 ms, begin the external-node-loss scenario. The store owns the row; this trace is independent of the store-outage comparison below.",
+        "timeMs": 0,
+        "state": {
+          "timeMs": 0,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 200,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 450,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "node-boundary-read",
+        "presetId": "external-node-loss",
+        "title": "The read completed before node loss",
+        "from": "session-store",
+        "to": "a",
+        "detail": "At 10 ms, r1 resolves BLUE. The completed lookup is not an outstanding orphan read.",
+        "timeMs": 10,
+        "state": {
+          "timeMs": 10,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "requestId": "r1",
+                  "phase": "READ_RESPONSE_READY"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [
+            {
+              "sessionId": "session-asha",
+              "nodeId": "a"
+            }
+          ],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "finishedAtMs": 10,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "READ_RESPONSE_READY",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 200,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 450,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "STORE_READ_COMPLETED",
+          "occurrence": 1,
+          "requestId": "r1"
+        },
+        "event": {
+          "sequence": 5,
+          "timeMs": 10,
+          "kind": "STORE_READ_COMPLETED",
+          "requestId": "r1",
+          "nodeId": "session-store",
+          "sessionId": "session-asha",
+          "readId": "r1-read",
+          "workerId": "store-worker-1",
+          "explanation": "The read result is known; its live caller is ready for the separate local response step."
+        }
+      },
+      {
+        "id": "node-boundary-loss",
+        "presetId": "external-node-loss",
+        "title": "A retained row cannot save this in-flight page",
+        "from": "a",
+        "to": "caller",
+        "detail": "At 50 ms, lose-a fails r1 after 40 ms of app work. Its resolved BLUE remains known, but no page returns. The store row survives and orphan history stays zero.",
+        "timeMs": 50,
+        "state": {
+          "timeMs": 50,
+          "nodes": [
+            {
+              "id": "a",
+              "available": false,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [
+            {
+              "sessionId": "session-asha",
+              "nodeId": "a"
+            }
+          ],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "finishedAtMs": 10,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "FAILED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "appStartedAtMs": 10,
+              "finishedAtMs": 50,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 40,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "reason": "NODE_LOST"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 200,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 450,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "NODE_FAILED",
+          "occurrence": 1,
+          "scheduleId": "lose-a"
+        },
+        "event": {
+          "sequence": 8,
+          "timeMs": 50,
+          "kind": "NODE_FAILED",
+          "nodeId": "a",
+          "scheduleId": "lose-a",
+          "affectedRequestIds": ["r1"],
+          "affectedReadIds": [],
+          "erasedSessionIds": [],
+          "reason": "NODE_LOST",
+          "explanation": "The node atomically loses assigned pages and local rows. Independent admitted store reads are not canceled."
+        }
+      },
+      {
+        "id": "node-boundary-page",
+        "presetId": "external-node-loss",
+        "title": "Another node can use the retained row",
+        "from": "b",
+        "to": "caller",
+        "detail": "At 310 ms, r2 returns BLUE using the external preference. State survived; r1 itself was not retried or revived.",
+        "timeMs": 310,
+        "state": {
+          "timeMs": 310,
+          "nodes": [
+            {
+              "id": "a",
+              "available": false,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [
+            {
+              "sessionId": "session-asha",
+              "nodeId": "b"
+            }
+          ],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "finishedAtMs": 10,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r2-read",
+                "requestId": "r2",
+                "nodeId": "b",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 200,
+                "admittedAtMs": 200,
+                "startedAtMs": 200,
+                "finishedAtMs": 210,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "FAILED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "appStartedAtMs": 10,
+              "finishedAtMs": 50,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 40,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "reason": "NODE_LOST"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 200,
+              "phase": "SUCCEEDED",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 200,
+              "readId": "r2-read",
+              "appStartedAtMs": 210,
+              "finishedAtMs": 310,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 100,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "returnedTheme": "BLUE"
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 450,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "REQUEST_SUCCEEDED",
+          "occurrence": 1,
+          "requestId": "r2"
+        },
+        "event": {
+          "sequence": 16,
+          "timeMs": 310,
+          "kind": "REQUEST_SUCCEEDED",
+          "requestId": "r2",
+          "nodeId": "b",
+          "sessionId": "session-asha",
+          "readId": "r2-read",
+          "workerId": "b-worker-1",
+          "explanation": "The application work completes and returns the resolved theme for this page."
+        }
+      },
+      {
+        "id": "store-boundary-initial",
+        "presetId": "external-store-outage",
+        "title": "Comparison B \u00b7 restart with a different scenario",
+        "from": "caller",
+        "to": "session-store",
+        "detail": "At 0 ms, restart at the initial external-store-outage state. This is a separate run, not time moving backward in Comparison A.",
+        "timeMs": 0,
+        "state": {
+          "timeMs": 0,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 100,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 300,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "store-boundary-read",
+        "presetId": "external-store-outage",
+        "title": "An admitted read is in progress",
+        "from": "a",
+        "to": "session-store",
+        "detail": "At 0 ms, r1-read is running and its caller waits. Its planned finish has not happened.",
+        "timeMs": 0,
+        "state": {
+          "timeMs": 0,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "requestId": "r1",
+                  "phase": "WAITING_FOR_STORE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1",
+                "readId": "r1-read",
+                "scheduledFinishAtMs": 100
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "RUNNING",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "queueWaitMs": 0,
+                "callerWaiting": true,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "WAITING_FOR_STORE",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 100,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 300,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "STORE_READ_STARTED",
+          "occurrence": 1,
+          "requestId": "r1"
+        },
+        "event": {
+          "sequence": 4,
+          "timeMs": 0,
+          "kind": "STORE_READ_STARTED",
+          "requestId": "r1",
+          "nodeId": "session-store",
+          "sessionId": "session-asha",
+          "readId": "r1-read",
+          "workerId": "store-worker-1",
+          "explanation": "The store starts this owned read; an orphaned read can consume capacity without reviving its failed page."
+        }
+      },
+      {
+        "id": "store-boundary-down",
+        "presetId": "external-store-outage",
+        "title": "Fail the read and live caller together",
+        "from": "session-store",
+        "to": "caller",
+        "detail": "At 50 ms, store-out atomically fails the admitted read and r1. The immutable BLUE row remains by explicit model assumption.",
+        "timeMs": 50,
+        "state": {
+          "timeMs": 50,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": false,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "FAILED",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "finishedAtMs": 50,
+                "queueWaitMs": 0,
+                "reason": "STORE_UNAVAILABLE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "FAILED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "finishedAtMs": 50,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "reason": "STORE_UNAVAILABLE"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 100,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 300,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "STORE_DOWN",
+          "occurrence": 1,
+          "scheduleId": "store-out"
+        },
+        "event": {
+          "sequence": 5,
+          "timeMs": 50,
+          "kind": "STORE_DOWN",
+          "nodeId": "session-store",
+          "scheduleId": "store-out",
+          "affectedRequestIds": ["r1"],
+          "affectedReadIds": ["r1-read"],
+          "reason": "STORE_UNAVAILABLE",
+          "explanation": "The store atomically fails admitted reads and their live waiting pages; retained rows are unchanged by assumption."
+        }
+      },
+      {
+        "id": "store-boundary-refusal",
+        "presetId": "external-store-outage",
+        "title": "A new page is refused while the store is down",
+        "from": "b",
+        "to": "caller",
+        "detail": "At 100 ms, r2 fails STORE_UNAVAILABLE. A refusal is distinct from an admitted read that later fails.",
+        "timeMs": 100,
+        "state": {
+          "timeMs": 100,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": false,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "FAILED",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "finishedAtMs": 50,
+                "queueWaitMs": 0,
+                "reason": "STORE_UNAVAILABLE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r2-read",
+                "requestId": "r2",
+                "nodeId": "b",
+                "sessionId": "session-asha",
+                "phase": "REFUSED",
+                "offeredAtMs": 100,
+                "finishedAtMs": 100,
+                "queueWaitMs": 0,
+                "reason": "STORE_UNAVAILABLE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "FAILED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "finishedAtMs": 50,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "reason": "STORE_UNAVAILABLE"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 100,
+              "phase": "FAILED",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 100,
+              "readId": "r2-read",
+              "finishedAtMs": 100,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "reason": "STORE_UNAVAILABLE"
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 300,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "REQUEST_FAILED",
+          "occurrence": 1,
+          "requestId": "r2"
+        },
+        "event": {
+          "sequence": 9,
+          "timeMs": 100,
+          "kind": "REQUEST_FAILED",
+          "requestId": "r2",
+          "nodeId": "b",
+          "sessionId": "session-asha",
+          "readId": "r2-read",
+          "workerId": "b-worker-1",
+          "reason": "STORE_UNAVAILABLE",
+          "explanation": "This page fails with STORE_UNAVAILABLE; no automatic retry, state discovery or successful theme response is created."
+        }
+      },
+      {
+        "id": "store-boundary-up",
+        "presetId": "external-store-outage",
+        "title": "Availability returns, failed pages stay failed",
+        "from": "session-store",
+        "to": "router",
+        "detail": "At 250 ms, the store becomes available with its retained row. This observed recovery does not revive r1 or r2.",
+        "timeMs": 250,
+        "state": {
+          "timeMs": 250,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "FAILED",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "finishedAtMs": 50,
+                "queueWaitMs": 0,
+                "reason": "STORE_UNAVAILABLE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r2-read",
+                "requestId": "r2",
+                "nodeId": "b",
+                "sessionId": "session-asha",
+                "phase": "REFUSED",
+                "offeredAtMs": 100,
+                "finishedAtMs": 100,
+                "queueWaitMs": 0,
+                "reason": "STORE_UNAVAILABLE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "FAILED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "finishedAtMs": 50,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "reason": "STORE_UNAVAILABLE"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 100,
+              "phase": "FAILED",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 100,
+              "readId": "r2-read",
+              "finishedAtMs": 100,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "reason": "STORE_UNAVAILABLE"
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 300,
+              "phase": "NOT_ARRIVED",
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0
+            }
+          ]
+        },
+        "target": {
+          "kind": "STORE_UP",
+          "occurrence": 1,
+          "scheduleId": "store-out"
+        },
+        "event": {
+          "sequence": 10,
+          "timeMs": 250,
+          "kind": "STORE_UP",
+          "nodeId": "session-store",
+          "scheduleId": "store-out",
+          "explanation": "The logical read service returns; its immutable rows were retained by the model's assumption."
+        }
+      },
+      {
+        "id": "store-boundary-page",
+        "presetId": "external-store-outage",
+        "title": "A later page completes after recovery",
+        "from": "a",
+        "to": "caller",
+        "detail": "At 410 ms, r3 returns BLUE. Earlier failures and the new success remain separate caller observations.",
+        "timeMs": 410,
+        "state": {
+          "timeMs": 410,
+          "nodes": [
+            {
+              "id": "a",
+              "available": true,
+              "workers": [
+                {
+                  "id": "a-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            },
+            {
+              "id": "b",
+              "available": true,
+              "workers": [
+                {
+                  "id": "b-worker-1",
+                  "phase": "IDLE"
+                }
+              ],
+              "queuedRequestIds": [],
+              "localSessions": []
+            }
+          ],
+          "bindings": [],
+          "store": {
+            "available": true,
+            "sessions": [
+              {
+                "id": "session-asha",
+                "theme": "BLUE",
+                "ownerId": "session-store"
+              }
+            ],
+            "workers": [
+              {
+                "id": "store-worker-1"
+              }
+            ],
+            "queuedReadIds": [],
+            "reads": [
+              {
+                "id": "r1-read",
+                "requestId": "r1",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "FAILED",
+                "offeredAtMs": 0,
+                "admittedAtMs": 0,
+                "startedAtMs": 0,
+                "finishedAtMs": 50,
+                "queueWaitMs": 0,
+                "reason": "STORE_UNAVAILABLE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r2-read",
+                "requestId": "r2",
+                "nodeId": "b",
+                "sessionId": "session-asha",
+                "phase": "REFUSED",
+                "offeredAtMs": 100,
+                "finishedAtMs": 100,
+                "queueWaitMs": 0,
+                "reason": "STORE_UNAVAILABLE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              },
+              {
+                "id": "r3-read",
+                "requestId": "r3",
+                "nodeId": "a",
+                "sessionId": "session-asha",
+                "phase": "COMPLETED",
+                "offeredAtMs": 300,
+                "admittedAtMs": 300,
+                "startedAtMs": 300,
+                "finishedAtMs": 400,
+                "queueWaitMs": 0,
+                "lookupResult": "FOUND",
+                "observedTheme": "BLUE",
+                "callerWaiting": false,
+                "everOrphanedByNodeLoss": false
+              }
+            ],
+            "outstandingOrphanReads": 0
+          },
+          "requests": [
+            {
+              "id": "r1",
+              "arrivalTimeMs": 0,
+              "phase": "FAILED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 0,
+              "readId": "r1-read",
+              "finishedAtMs": 50,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "reason": "STORE_UNAVAILABLE"
+            },
+            {
+              "id": "r2",
+              "arrivalTimeMs": 100,
+              "phase": "FAILED",
+              "nodeId": "b",
+              "workerId": "b-worker-1",
+              "webStartedAtMs": 100,
+              "readId": "r2-read",
+              "finishedAtMs": 100,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 0,
+              "reason": "STORE_UNAVAILABLE"
+            },
+            {
+              "id": "r3",
+              "arrivalTimeMs": 300,
+              "phase": "SUCCEEDED",
+              "nodeId": "a",
+              "workerId": "a-worker-1",
+              "webStartedAtMs": 300,
+              "readId": "r3-read",
+              "appStartedAtMs": 400,
+              "finishedAtMs": 410,
+              "webQueueWaitMs": 0,
+              "storeQueueWaitMs": 0,
+              "appWorkElapsedMs": 10,
+              "lookupResult": "FOUND",
+              "resolvedTheme": "BLUE",
+              "returnedTheme": "BLUE"
+            }
+          ]
+        },
+        "target": {
+          "kind": "REQUEST_SUCCEEDED",
+          "occurrence": 1,
+          "requestId": "r3"
+        },
+        "event": {
+          "sequence": 18,
+          "timeMs": 410,
+          "kind": "REQUEST_SUCCEEDED",
+          "requestId": "r3",
+          "nodeId": "a",
+          "sessionId": "session-asha",
+          "readId": "r3-read",
+          "workerId": "a-worker-1",
+          "explanation": "The application work completes and returns the resolved theme for this page."
+        }
+      }
+    ],
+    "participants": [
+      {
+        "id": "caller",
+        "title": "Caller"
+      },
+      {
+        "id": "router",
+        "title": "Routing decision"
+      },
+      {
+        "id": "a",
+        "title": "Application node a"
+      },
+      {
+        "id": "b",
+        "title": "Application node b"
+      },
+      {
+        "id": "session-store",
+        "title": "Shared preference owner"
+      }
+    ]
+  }
+]

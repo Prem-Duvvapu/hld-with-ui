@@ -6,9 +6,9 @@
     "organization": "ByteByteGo",
     "url": "https://github.com/aasthas2022/SDE-Interview-and-Prep-Roadmap/blob/main/System%20Design/Resources/System%20Design%20Interview%20by%20Alex%20Xu.pdf",
     "sourceType": "book-chapter",
-    "relevantSections": "Actual text review 2026-12-19, one-based PDF pages 6–10 (baseline, database, vertical/horizontal scaling, balancer), 20–22 (stateful/stateless web tiers), 26–27 (observability, next bottlenecks), 32 (scaling summary). No figures, full chapter/book or Volume 2 review claimed.",
+    "relevantSections": "Actual text review 2026-12-19, one-based PDF pages 6–10 (baseline, database, vertical/horizontal scaling, balancer), 20–22 (stateful/stateless web tiers), 26–27 (observability, next bottlenecks), 32 (scaling summary). No figures, full chapter/book or Volume 2 review claimed. Same cached stateful/stateless web-tier text on PDF pages 20–22 reconsulted 2026-12-20 for Guided/ownership explanations; review scope unchanged.",
     "supports": "Primary coverage reference for starting simply, locating state, adding usable capacity, affinity limits, external state and the next constrained tier. All teaching prose, diagrams, workloads and timings are original.",
-    "reviewedAt": "2026-12-19",
+    "reviewedAt": "2026-12-20",
     "accessStatus": "available"
   },
   {

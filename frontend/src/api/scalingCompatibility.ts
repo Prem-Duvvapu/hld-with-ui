@@ -2,7 +2,10 @@ import Ajv2020 from "ajv/dist/2020.js";
 import inputSchema from "../../../contracts/scaling-state.input.schema.json";
 import resultSchema from "../../../contracts/scaling-state.result.schema.json";
 import descriptorSchema from "../../../contracts/scaling-state.descriptor.schema.json";
+import checkpointsSchema from "../../../contracts/checkpoints.schema.json";
+import { scalingCheckpointIdentity } from "./scalingCheckpointContract";
 import type {
+  GuidedCheckpoint,
   ScalingStateInput,
   ScalingStateResult,
   ScalingStateDescriptor,
@@ -17,6 +20,7 @@ const ajv = new Ajv2020({
 const validInput = ajv.compile(inputSchema);
 const validResult = ajv.compile(resultSchema);
 const validDescriptor = ajv.compile(descriptorSchema);
+const validCheckpoints = ajv.compile(checkpointsSchema);
 const unique = (values: readonly string[]) =>
   new Set(values).size === values.length;
 export class ScalingCompatibilityError extends Error {
@@ -105,6 +109,35 @@ export function assertScalingDescriptor(body: unknown): void {
       (preset) => preset.id === descriptor.defaultPresetId,
     ) ||
     !descriptor.presets.every((preset) => inputReferences(preset.input))
+  )
+    throw new ScalingCompatibilityError();
+}
+/** Check authored target capabilities and configured identities; Java verifies actual target evidence. */
+export function assertScalingCheckpoints(
+  body: unknown,
+  descriptor: ScalingStateDescriptor,
+): void {
+  if (!validCheckpoints(body)) throw new ScalingCompatibilityError();
+  const checkpoints = body as GuidedCheckpoint[];
+  if (
+    !unique(checkpoints.map((checkpoint) => checkpoint.id)) ||
+    !checkpoints.every((checkpoint) => {
+      const identity = scalingCheckpointIdentity(checkpoint.target);
+      const preset = descriptor.presets.find(
+        (preset) => preset.id === checkpoint.presetId,
+      );
+      if (checkpoint.simulationId !== "scaling-state" || !identity || !preset)
+        return false;
+      if (identity.selector === "requestId")
+        return preset.input.requests.some(
+          (request) => request.id === identity.id,
+        );
+      return identity.kind.startsWith("NODE_")
+        ? preset.input.nodeFailures.some(
+            (failure) => failure.id === identity.id,
+          )
+        : preset.input.storeOutages.some((outage) => outage.id === identity.id);
+    })
   )
     throw new ScalingCompatibilityError();
 }

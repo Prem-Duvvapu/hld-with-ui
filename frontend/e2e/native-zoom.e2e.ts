@@ -1421,8 +1421,50 @@ for (const theme of ["light", "dark"] as const) {
         await page
           .getByRole("slider", { name: "Scaling snapshot position" })
           .fill("8");
-        for (const name of ["Playground", "Study", "Practice"]) {
+        for (const name of [
+          "Playground",
+          "Guided",
+          "Architecture",
+          "Request sequence",
+          "Study",
+          "Practice",
+        ]) {
           await page.getByRole("tab", { name, exact: true }).click();
+          if (name === "Guided") {
+            await page
+              .getByRole("button", { name: "Run and reveal", exact: true })
+              .click();
+            await expect(
+              page.getByRole("region", {
+                name: "Selected scaling checkpoint event",
+              }),
+            ).toBeVisible();
+          }
+          if (name === "Architecture") {
+            await page
+              .getByRole("radio", {
+                name: "External preference owner",
+                exact: true,
+              })
+              .check();
+            await page
+              .getByRole("button", {
+                name: "Inspect State ownership",
+                exact: true,
+              })
+              .click();
+          }
+          if (name === "Request sequence") {
+            await page
+              .getByRole("button", {
+                name: "Next scaling path step",
+                exact: true,
+              })
+              .click();
+            await expect(
+              page.getByRole("region", { name: "Selected scaling snapshot" }),
+            ).toBeVisible();
+          }
           expect(
             await page.evaluate(
               () => document.documentElement.scrollWidth <= innerWidth + 1,

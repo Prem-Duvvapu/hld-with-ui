@@ -145,17 +145,57 @@ for (const width of [320, 768, 1440])
         .getByRole("slider", { name: "Scaling snapshot position" })
         .fill("8");
       await noOverflow(page);
-      for (const name of ["Study", "Practice", "Playground"]) {
+      for (const name of [
+        "Guided",
+        "Architecture",
+        "Request sequence",
+        "Study",
+        "Practice",
+        "Playground",
+      ]) {
         await page.getByRole("tab", { name, exact: true }).click();
+        if (name === "Guided") {
+          await page
+            .getByRole("button", { name: "Run and reveal", exact: true })
+            .click();
+          await expect(
+            page.getByRole("region", {
+              name: "Selected scaling checkpoint event",
+            }),
+          ).toBeVisible();
+        }
+        if (name === "Request sequence") {
+          await page
+            .getByRole("button", {
+              name: "Next scaling path step",
+              exact: true,
+            })
+            .click();
+          await expect(
+            page.getByRole("region", { name: "Selected scaling snapshot" }),
+          ).toBeVisible();
+        }
         await noOverflow(page);
       }
       if (process.env.HLD_CAPTURE_SCALING === "true" && width !== 768) {
-        mkdirSync("../docs/evidence/HLD-21C", { recursive: true });
+        mkdirSync("../docs/evidence/HLD-21D", { recursive: true });
         await page
-          .getByRole("slider", { name: "Scaling snapshot position" })
+          .getByRole("tab", { name: "Architecture", exact: true })
+          .click();
+        await page
+          .getByRole("radio", {
+            name: "External preference owner",
+            exact: true,
+          })
+          .check();
+        await page
+          .getByRole("button", { name: "Inspect State ownership", exact: true })
+          .click();
+        await page
+          .getByRole("region", { name: "Scaling ownership topology" })
           .scrollIntoViewIfNeeded();
         await page.screenshot({
-          path: `../docs/evidence/HLD-21C/scaling-${width}-${theme}.png`,
+          path: `../docs/evidence/HLD-21D/scaling-${width}-${theme}.png`,
         });
       }
     });
@@ -172,12 +212,16 @@ test("draft publication boundary and keyboard tab activation remain explicit", a
   expect(detail.topic.capabilities).toEqual([
     "study",
     "simulation",
+    "guided",
     "practice",
   ]);
   expect(detail.questions).toHaveLength(10);
   await page.goto(route);
   const tab = page.getByRole("tab", { name: "Playground", exact: true });
   await tab.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await expect(
     page.getByRole("tab", { name: "Study", exact: true }),
@@ -237,4 +281,141 @@ test("request filter retains an orphan read's later store failure without revivi
   await expect(
     page.getByRole("article", { name: "Store read r1-read", exact: true }),
   ).toContainText("failed");
+});
+
+test("Guided selects eight real Java states and manual design views send no runs", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  let posts = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith(endpoint) && request.method() === "POST")
+      posts++;
+  });
+  const checkpoints = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../content/topics/scaling-state/checkpoints.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  await page.goto(`${route}?view=guided`);
+  await expect(
+    page.getByRole("button", { name: "Run and reveal", exact: true }),
+  ).toBeVisible();
+  expect(posts).toBe(0);
+  for (let index = 0; index < checkpoints.length; index++) {
+    const cp = checkpoints[index];
+    if (index)
+      await page.getByRole("button", { name: "Next checkpoint →" }).click();
+    const pending = page.waitForResponse(
+      (response) =>
+        response.url().endsWith(endpoint) &&
+        response.request().method() === "POST",
+    );
+    await page
+      .getByLabel("Your prediction (optional)")
+      .fill(`Prediction for ${cp.id}`);
+    await page
+      .getByRole("button", { name: "Run and reveal", exact: true })
+      .click();
+    const response = await pending;
+    expect(response.status()).toBe(200);
+    const result = await response.json();
+    const events = result.events.filter(
+      (event: Record<string, unknown>) =>
+        event.kind === cp.target.kind &&
+        (cp.target.requestId
+          ? event.requestId === cp.target.requestId
+          : event.scheduleId === cp.target.scheduleId),
+    );
+    expect(events).toHaveLength(1);
+    const event = events[0];
+    await expect(
+      page.getByRole("region", { name: "Selected scaling checkpoint event" }),
+    ).toContainText(event.explanation);
+    const snapshot = page.getByRole("region", {
+      name: "Selected scaling snapshot",
+    });
+    for (const request of event.postState.requests) {
+      await expect(
+        snapshot.getByRole("article", {
+          name: `Request ${request.id}`,
+          exact: true,
+        }),
+      ).toContainText(request.phase.toLowerCase().replaceAll("_", " "));
+    }
+    await expect(page.getByRole("slider")).toHaveCount(0);
+    await noOverflow(page);
+  }
+  expect(posts).toBe(8);
+  await page.getByRole("tab", { name: "Architecture", exact: true }).click();
+  for (const name of [
+    "Complete request input",
+    "Node-local owner",
+    "External preference owner",
+  ]) {
+    await page.getByRole("radio", { name, exact: true }).check();
+    await page
+      .getByRole("button", { name: "Inspect State ownership", exact: true })
+      .click();
+    await expect(
+      page.getByRole("region", { name: "Selected scaling responsibility" }),
+    ).toBeVisible();
+  }
+  await page
+    .getByRole("tab", { name: "Request sequence", exact: true })
+    .click();
+  const paths = JSON.parse(
+    readFileSync(
+      new URL(
+        "../src/features/scaling/scalingAuthoredPaths.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  for (const path of paths) {
+    await page.getByRole("radio", { name: path.title, exact: true }).check();
+    for (let index = 0; index < path.steps.length; index++) {
+      if (index)
+        await page
+          .getByRole("button", { name: "Next scaling path step", exact: true })
+          .click();
+      await expect(
+        page.getByRole("region", { name: "Selected scaling path step" }),
+      ).toContainText(path.steps[index].detail);
+      await noOverflow(page);
+    }
+  }
+  expect(posts).toBe(8);
+});
+
+test("incompatible Guided metadata is rejected and an explicit retry restores the module", async ({
+  page,
+}) => {
+  let corrupted = true;
+  await page.route("**/api/v1/draft/topics/scaling-state", async (route) => {
+    const response = await route.fetch();
+    const detail = await response.json();
+    if (corrupted)
+      detail.checkpoints[0].target = {
+        scheduleId: "lose-a",
+        kind: "REQUEST_SUCCEEDED",
+        occurrence: 1,
+      };
+    await route.fulfill({ response, json: detail });
+  });
+  await page.goto(route);
+  await expect(page.getByRole("alert")).toContainText("incompatible");
+  await expect(
+    page.getByRole("tab", { name: "Guided", exact: true }),
+  ).toHaveCount(0);
+  corrupted = false;
+  await page.getByRole("button", { name: "Try again", exact: true }).click();
+  await expect(
+    page.getByRole("tab", { name: "Guided", exact: true }),
+  ).toBeVisible();
 });

@@ -49,8 +49,9 @@ integration and availability are described next.
 [HLD-21C](docs/work-items/HLD-21C.md) integrates strict descriptor/run APIs and the direct
 Scaling & State draft at `/draft/topics/scaling-state`. Nine editable Java scenarios,
 initial/post-event playback, Study and ten Practice questions are implemented. The earlier
-core/contract-only boundaries above are historical; current capabilities are study,
-simulation and practice. Guided/design and human/hosted/publication gates remain pending.
+core/contract-only boundaries above are historical; HLD-21C capabilities were study,
+simulation and practice. HLD-21D adds Guided, Architecture and Request sequence as described
+below; human/hosted/publication gates remain pending.
 Four topics remain published; seven draft topics and two workshops stay outside discovery.
 
 The owner considers **lld-with-ui the best existing project**. Use it as the primary product reference: shared module shell, hands-on operations, guided simulation, architecture/sequence diagrams, and design details. Other sibling repositories are secondary references. Their repository-specific agent rules do not automatically govern this repository.
@@ -111,3 +112,7 @@ Run the actual relevant commands once available. Required gates are listed in `d
 For UI changes, check the primary user flow, responsive behavior, focus, reduced motion, and loading/error/empty states. Report any verification you could not perform.
 
 Finish with: what changed, which learning outcome it supports, checks and results, limitations, and the next unblocked work item. Update docs in the same change when contracts or behavior change. Commit, push, publish, and deployment follow the user's requested scope.
+
+[HLD-21D](docs/work-items/HLD-21D.md) adds eight Java-targeted Guided checkpoints, inspectable
+Architecture and three manual Request sequences to Scaling & State. Consult its actual verification evidence. Whole scheduled faults use schedule identity; Java models/versions and existing
+goldens remain unchanged. Human/hosted/prerequisite/publication gates remain pending.
