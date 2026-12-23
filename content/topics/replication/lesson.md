@@ -7,7 +7,8 @@ should wait for before hearing success.
 
 This direct draft uses one logical leader, one logical follower and one small integer value.
 Use Playground to edit an authored action list and replay exact Java snapshots. Study and
-Practice help you explain the evidence. Guided, Architecture and sequence views are not
+Practice help you explain the evidence. Guided offers eight prediction checkpoints, each
+revealing one actual Java action and its snapshot. Architecture and sequence views are not
 available yet. Human, hosted and publication review remain pending.
 
 ## Learning outcomes

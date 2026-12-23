@@ -1,0 +1,250 @@
+[
+  {
+    "id": "replication-stale-follower-read",
+    "title": "A success response before any copy",
+    "simulationId": "replication",
+    "presetId": "local-stale-read",
+    "target": { "actionId": "read-before", "kind": "READ", "occurrence": 1 },
+    "prompt": "Under LOCAL, write w1=7 is accepted by the leader at 0 ms. The follower is read at 5 ms, before any transfer. What value does the read return, and what has the caller already heard?",
+    "lookFor": "Inspect the read's value and freshness, the follower's received and applied prefixes, and w1's caller status and acknowledgment time.",
+    "explanation": "At 5 ms the follower returns 0 and is behind the leader's applied prefix, which ends at w1. Its received and applied prefixes are both empty. The caller was already acknowledged at 0 ms, because LOCAL answers as soon as the leader accepts. The response promised leader acceptance, not a fresh follower read.",
+    "tradeoff": {
+      "prompt": "A user must see their own change on the next page load, and reads normally go to the follower. Which change addresses that requirement?",
+      "options": [
+        {
+          "id": "read-own-writes",
+          "label": "Read that user's recent writes from the leader, or wait for follower application before answering",
+          "feedback": "Either choice ties the read to a prefix that includes the change. Reading from the leader adds leader load; waiting for application makes every save slower and depends on the follower."
+        },
+        {
+          "id": "retry-read",
+          "label": "Retry the follower read until it changes",
+          "feedback": "Nothing guarantees when the follower applies the change, and a retry loop adds load without a bound."
+        },
+        {
+          "id": "trust-ack",
+          "label": "Treat the acknowledgment as proof that every copy is fresh",
+          "feedback": "This run shows an acknowledged write and a stale follower read at the same time."
+        }
+      ],
+      "recommendedOptionId": "read-own-writes"
+    }
+  },
+  {
+    "id": "replication-received-not-applied",
+    "title": "Received is not yet readable",
+    "simulationId": "replication",
+    "presetId": "received-not-visible",
+    "target": { "actionId": "copy", "kind": "TRANSFER", "occurrence": 1 },
+    "prompt": "Under REPLICA_RECEIVED, the leader copies its prefix through w1 to the follower at 10 ms. Is the caller acknowledged now, and what would a follower read return immediately after?",
+    "lookFor": "Compare the follower's received and applied prefixes, its visible value, and w1's caller status after the transfer.",
+    "explanation": "At 10 ms the transfer puts w1 in the follower's received prefix and the caller is acknowledged at 10 ms. The follower's applied prefix is still empty, so its visible value stays 0 until the apply at 20 ms. Receipt satisfies this response condition; it does not make the value readable.",
+    "tradeoff": {
+      "prompt": "Product asks for a response condition under which an acknowledged write is visible on the follower. Which condition matches?",
+      "options": [
+        {
+          "id": "applied",
+          "label": "REPLICA_APPLIED: answer only after the follower applies the write",
+          "feedback": "Correct for this model: acknowledgment then implies the write is in the follower's applied prefix. The cost is a later answer and dependence on the follower."
+        },
+        {
+          "id": "received",
+          "label": "Keep REPLICA_RECEIVED",
+          "feedback": "This checkpoint shows receipt without visibility, so the requirement is not met."
+        },
+        {
+          "id": "local",
+          "label": "Switch to LOCAL for faster answers",
+          "feedback": "LOCAL answers earliest and promises the least about the follower."
+        }
+      ],
+      "recommendedOptionId": "applied"
+    }
+  },
+  {
+    "id": "replication-wait-for-apply",
+    "title": "Waiting ends at actual application",
+    "simulationId": "replication",
+    "presetId": "wait-for-apply",
+    "target": { "actionId": "apply", "kind": "APPLY", "occurrence": 1 },
+    "prompt": "Under REPLICA_APPLIED, w1 is copied at 10 ms and applied at 20 ms. When is the caller acknowledged, and what does the follower show after the apply?",
+    "lookFor": "Inspect newly acknowledged writes on this event, w1's acknowledgment time and the follower's applied prefix and visible value.",
+    "explanation": "The apply at 20 ms is the event that acknowledges w1: its acknowledgment time is 20 ms, and the follower's applied prefix now holds w1 with visible value 7. The earlier copy at 10 ms acknowledged nothing. The caller waited 20 ms from acceptance at 0 ms in authored virtual time.",
+    "tradeoff": {
+      "prompt": "Waiting for application makes saves slower. When is that cost worth paying in this model?",
+      "options": [
+        {
+          "id": "visible",
+          "label": "When an acknowledged change must be visible on the follower the caller reads next",
+          "feedback": "That is exactly what this condition adds over receipt, at the cost of a later answer."
+        },
+        {
+          "id": "durable",
+          "label": "When the change must survive a disk failure",
+          "feedback": "This model has logical copies only and no disk durability; application on one follower is not a storage guarantee."
+        },
+        {
+          "id": "always",
+          "label": "Always, because stronger is always better",
+          "feedback": "It delays every answer and can leave callers waiting if the follower is lost."
+        }
+      ],
+      "recommendedOptionId": "visible"
+    }
+  },
+  {
+    "id": "replication-acknowledged-missing",
+    "title": "An acknowledged write missing after promotion",
+    "simulationId": "replication",
+    "presetId": "local-ack-loss",
+    "target": { "actionId": "promote", "kind": "PROMOTE", "occurrence": 1 },
+    "prompt": "Under LOCAL, w1=7 was acknowledged at 0 ms, and the leader is lost at 5 ms before any copy. The follower is promoted at 10 ms. What does the new leader hold, and what happens to w1's evidence?",
+    "lookFor": "Inspect the epoch, the active leader, the promoted follower's prefixes and visible value, w1's caller status and the missing-on-promotion list.",
+    "explanation": "At 10 ms promotion makes the follower the active leader in epoch 2 with an empty prefix and visible value 0. w1 stays ACKNOWLEDGED for its caller and is recorded as missing on promotion. Nothing rewrote the caller's success; the promoted copy never received the change.",
+    "tradeoff": {
+      "prompt": "This loss of an acknowledged change is unacceptable for this workload. Which change helps under this model?",
+      "options": [
+        {
+          "id": "wait-receipt",
+          "label": "Acknowledge only after the follower receives the write",
+          "feedback": "Then a write acknowledged before leader loss is in the received prefix that promotion replays. Writes still in flight leave callers uncertain instead."
+        },
+        {
+          "id": "hide",
+          "label": "Remove w1 from the missing list after promotion",
+          "feedback": "That hides evidence; the caller was told success and the promoted copy lacks the change."
+        },
+        {
+          "id": "later-write",
+          "label": "Write w1 again later in epoch 2",
+          "feedback": "A new write has a new identity and epoch; it does not repair the original receipt."
+        }
+      ],
+      "recommendedOptionId": "wait-receipt"
+    }
+  },
+  {
+    "id": "replication-received-survives",
+    "title": "Promotion replays a received prefix",
+    "simulationId": "replication",
+    "presetId": "received-survives",
+    "target": { "actionId": "promote", "kind": "PROMOTE", "occurrence": 1 },
+    "prompt": "The follower received w1 at 5 ms but never applied it. The leader is lost at 10 ms and the follower is promoted at 15 ms. Does 7 survive?",
+    "lookFor": "Compare the promoted follower's received and applied prefixes, its visible value and the missing-on-promotion list.",
+    "explanation": "At 15 ms promotion replays the received prefix into the applied prefix: both hold w1, the visible value becomes 7 and the epoch is 2. Nothing is missing on promotion, and w1's caller stays acknowledged from 5 ms. Receipt, not application, decided what survived this authored promotion policy.",
+    "tradeoff": {
+      "prompt": "Why does replaying the received prefix matter for an acknowledged write under REPLICA_RECEIVED?",
+      "options": [
+        {
+          "id": "keeps-promise",
+          "label": "It keeps every write this condition acknowledged in the promoted copy",
+          "feedback": "Under this model's promotion policy, a write acknowledged on receipt is in the replayed prefix."
+        },
+        {
+          "id": "election",
+          "label": "It proves an election chose the most up-to-date copy",
+          "feedback": "There is one authored promotion and no election or candidate comparison."
+        },
+        {
+          "id": "durability",
+          "label": "It proves the write is on durable storage",
+          "feedback": "The model holds logical copies in memory only."
+        }
+      ],
+      "recommendedOptionId": "keeps-promise"
+    }
+  },
+  {
+    "id": "replication-uncertain-caller",
+    "title": "Leader loss leaves a caller uncertain",
+    "simulationId": "replication",
+    "presetId": "uncertain-retained",
+    "target": { "actionId": "loss", "kind": "LOSE_LEADER", "occurrence": 1 },
+    "prompt": "Under REPLICA_APPLIED, w1 was copied at 5 ms but not applied. The leader is lost at 10 ms. What does the original caller know now, and has w1 disappeared?",
+    "lookFor": "Inspect newly uncertain writes, w1's caller status, the active leader and the follower's received prefix.",
+    "explanation": "At 10 ms the leader is lost before the follower applied w1, so the caller becomes UNCERTAIN: no answer arrived. The follower still holds w1 in its received prefix, and a later promotion at 15 ms makes 7 visible. Uncertainty describes the caller's knowledge, not whether the effect survived.",
+    "tradeoff": {
+      "prompt": "The caller's client times out with no answer. What should the API design provide so a retry is safe?",
+      "options": [
+        {
+          "id": "idempotency",
+          "label": "An idempotency key so a repeated request is recognized instead of applied twice",
+          "feedback": "The original effect may have survived, so a blind repeat can duplicate it. See the Idempotency topic."
+        },
+        {
+          "id": "assume-failed",
+          "label": "Treat no answer as failure and write again",
+          "feedback": "This run shows the effect can be retained after the caller hears nothing."
+        },
+        {
+          "id": "assume-success",
+          "label": "Treat no answer as success",
+          "feedback": "Another run could lose the write before any copy; no answer proves neither outcome."
+        }
+      ],
+      "recommendedOptionId": "idempotency"
+    }
+  },
+  {
+    "id": "replication-follower-loss-waits",
+    "title": "A stronger condition can keep waiting",
+    "simulationId": "replication",
+    "presetId": "replica-loss-waits",
+    "target": { "actionId": "copy", "kind": "TRANSFER", "occurrence": 1 },
+    "prompt": "The follower is lost at 0 ms. Under REPLICA_RECEIVED, w1=7 is written at 5 ms and a copy is attempted at 10 ms. What happens to the copy and to the caller?",
+    "lookFor": "Inspect this event's outcome, the follower's availability and prefixes, w1's caller status and the leader's visible value.",
+    "explanation": "At 10 ms the copy is rejected because no available follower exists, and nothing is copied. w1 stays WAITING: receipt by a follower cannot happen, and the model invents no fallback. The leader already shows 7 because it accepted and applied the write at 5 ms.",
+    "tradeoff": {
+      "prompt": "Callers now wait without a bound when the only follower is lost. What is a reasonable product decision?",
+      "options": [
+        {
+          "id": "explicit-policy",
+          "label": "Choose an explicit policy: time out the caller as unknown, or deliberately degrade to leader acceptance and record it",
+          "feedback": "Either choice is a stated tradeoff between availability and the promise in the response. The model makes neither for you."
+        },
+        {
+          "id": "silent-fallback",
+          "label": "Silently answer success as soon as the leader accepts",
+          "feedback": "Callers would believe a promise that was not kept."
+        },
+        {
+          "id": "reject-all",
+          "label": "Reject every write forever",
+          "feedback": "That removes availability without a recovery plan."
+        }
+      ],
+      "recommendedOptionId": "explicit-policy"
+    }
+  },
+  {
+    "id": "replication-new-epoch-write",
+    "title": "A new write does not repair the old receipt",
+    "simulationId": "replication",
+    "presetId": "new-epoch-write",
+    "target": { "actionId": "write-w2", "kind": "WRITE", "occurrence": 1 },
+    "prompt": "After a lagging promotion that lost acknowledged w1, w2=9 is written at 15 ms. Where does w2 land, and is w1 still missing?",
+    "lookFor": "Inspect w2's epoch, position and acknowledgment time, the promoted follower's prefix and the missing-on-promotion list.",
+    "explanation": "At 15 ms w2 is accepted by the promoted follower in epoch 2 at position 1 and acknowledged at 15 ms under LOCAL; the visible value becomes 9. w1 still appears as missing on promotion and keeps its original epoch 1, position 1 receipt. Position alone is not an operation identity: both writes held position 1 in different epochs.",
+    "tradeoff": {
+      "prompt": "An auditor asks whether every acknowledged write exists in the current copy. What evidence answers this?",
+      "options": [
+        {
+          "id": "audit",
+          "label": "Compare original write identities and epochs with the promoted prefix, using the missing-on-promotion record",
+          "feedback": "Identities and epochs, not positions or the current value, show that w1 was acknowledged but is absent."
+        },
+        {
+          "id": "current-value",
+          "label": "Check that the current value is the latest written",
+          "feedback": "The value 9 is current, yet acknowledged w1 is missing; the value hides that."
+        },
+        {
+          "id": "positions",
+          "label": "Compare positions only",
+          "feedback": "Position 1 was reused in epoch 2, so positions alone conflate different writes."
+        }
+      ],
+      "recommendedOptionId": "audit"
+    }
+  }
+]

@@ -314,7 +314,10 @@ function eventSchema(simulationId, collection = "events") {
   );
   const schema = openapi.components.schemas[event];
   // Scaling Kind has one canonical scalar enum owner. Keep the selector helper closed.
-  if (simulationId === "scaling-state" && schema?.properties?.kind?.$ref) {
+  if (
+    (simulationId === "scaling-state" || simulationId === "replication") &&
+    schema?.properties?.kind?.$ref
+  ) {
     const kind = openapi.components.schemas[ref(schema.properties.kind)];
     return { ...schema, properties: { ...schema.properties, kind } };
   }

@@ -42,8 +42,8 @@ const pairs = ids.map((id) => ({
   input: read(`examples/scaling-state-${id}-input.json`),
   result: read(`examples/scaling-state-${id}-result.json`),
 }));
-test("scaling HTTP1.18.0 registers actual descriptor/run shapes and shared resource errors", () => {
-  assert.equal(api.info.version, "1.18.0");
+test("scaling HTTP1.19.0 registers actual descriptor/run shapes and shared resource errors", () => {
+  assert.equal(api.info.version, "1.19.0");
   const get = api.paths["/api/v1/simulations/scaling-state"].get,
     post = api.paths["/api/v1/simulations/scaling-state/runs"].post;
   assert.equal(

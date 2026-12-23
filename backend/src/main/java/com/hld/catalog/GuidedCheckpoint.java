@@ -7,6 +7,7 @@ import com.hld.delivery.DeliveryEvent.Kind;
 import com.hld.delivery.DeliveryInput;
 import com.hld.idempotency.IdempotencyInput;
 import com.hld.idempotency.IdempotencyResult;
+import com.hld.replication.ReplicationInput;
 import com.hld.simulation.engine.SimulationBudget;
 import com.hld.scaling.ScalingStateInput;
 import com.hld.scaling.ScalingStateResult;
@@ -45,6 +46,7 @@ public record GuidedCheckpoint(
             String stepId,
             String requestId,
             String scheduleId,
+            String actionId,
             String kind,
             int occurrence) {
         private static final Set<Kind> DELIVERY_KINDS =
@@ -89,6 +91,12 @@ public record GuidedCheckpoint(
             this(operation, jobId, messageId, attemptId, operationId, stepId, requestId, null, kind, occurrence);
         }
 
+        /** Existing ten-field scaling canonical callers retain their source and wire shape. */
+        public Target(Integer operation, String jobId, String messageId, String attemptId,
+                String operationId, String stepId, String requestId, String scheduleId, String kind, int occurrence) {
+            this(operation, jobId, messageId, attemptId, operationId, stepId, requestId, scheduleId, null, kind, occurrence);
+        }
+
         private static final Set<String> SCHEDULE_KINDS = Set.of("NODE_FAILED", "NODE_RECOVERED", "STORE_DOWN", "STORE_UP");
         private static final Set<String> SCALING_REQUEST_KINDS = java.util.Arrays.stream(ScalingStateResult.Kind.values())
                 .map(Enum::name).filter(value -> !SCHEDULE_KINDS.contains(value)).collect(java.util.stream.Collectors.toUnmodifiableSet());
@@ -97,11 +105,12 @@ public record GuidedCheckpoint(
             boolean retry = requestId != null;
             boolean delivery = messageId != null || attemptId != null && !retry;
             int groups = (operation == null ? 0 : 1) + (jobId == null ? 0 : 1)
-                    + (delivery ? 1 : 0) + (operationId == null ? 0 : 1) + (stepId == null ? 0 : 1) + (retry ? 1 : 0) + (scheduleId == null ? 0 : 1);
+                    + (delivery ? 1 : 0) + (operationId == null ? 0 : 1) + (stepId == null ? 0 : 1) + (retry ? 1 : 0) + (scheduleId == null ? 0 : 1)
+                    + (actionId == null ? 0 : 1);
             if (groups != 1) {
                 throw new IllegalArgumentException(
                         "A checkpoint requires exactly one operation, jobId, messageId/attemptId"
-                            + " pair, operationId, stepId, requestId, or scheduleId");
+                            + " pair, operationId, stepId, requestId, scheduleId or actionId");
             }
             if (operation != null && operation < 1) {
                 throw new IllegalArgumentException("A checkpoint operation must be 1-based");
@@ -110,7 +119,15 @@ public record GuidedCheckpoint(
                 throw new IllegalArgumentException(
                         "A checkpoint jobId must be a supported job identity");
             }
-            if (scheduleId != null) {
+            if (actionId != null) {
+                if (!Pattern.matches(ReplicationInput.ID_PATTERN, actionId) || kind == null
+                        || java.util.Arrays.stream(ReplicationInput.Kind.values())
+                                .noneMatch(candidate -> candidate.name().equals(kind))
+                        || occurrence != 1) {
+                    throw new IllegalArgumentException(
+                            "A replication checkpoint requires a supported actionId, action kind and occurrence 1");
+                }
+            } else if (scheduleId != null) {
                 if (!Pattern.matches(ScalingStateInput.ID_PATTERN, scheduleId)
                         || !SCHEDULE_KINDS.contains(kind == null ? "" : kind) || occurrence != 1) {
                     throw new IllegalArgumentException("A schedule checkpoint requires a supported scheduleId, atomic fault kind and occurrence 1");

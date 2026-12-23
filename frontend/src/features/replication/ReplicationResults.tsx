@@ -82,7 +82,7 @@ function NodeCard({
   );
 }
 
-function SnapshotView({ state }: { state: ReplicationSnapshot }) {
+export function SnapshotView({ state }: { state: ReplicationSnapshot }) {
   return (
     <div className="replication-snapshot">
       <p className="replication-snapshot-meta">

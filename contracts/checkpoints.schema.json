@@ -38,7 +38,7 @@
         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
       },
       "target": {
-        "description": "Select exactly one identity family: cache operation, capacity job ID, delivery messageId/attemptId, data-access operationId, or scheduled stepId (reservation, atomicity or idempotency). Retry requestId selects request-level evidence or pairs with its actual attemptId. Kind and occurrence select actual Java evidence; every unique operation/step has one outcome. Scaling direct events reuse requestId; whole atomic faults use scheduleId with occurrence 1.",
+        "description": "Select exactly one identity family: cache operation, capacity job ID, delivery messageId/attemptId, data-access operationId, or scheduled stepId (reservation, atomicity or idempotency). Retry requestId selects request-level evidence or pairs with its actual attemptId. Kind and occurrence select actual Java evidence; every unique operation/step has one outcome. Scaling direct events reuse requestId; whole atomic faults use scheduleId with occurrence 1. Replication events use their unique authored actionId with occurrence 1.",
         "oneOf": [
           {
             "type": "object",
@@ -347,6 +347,39 @@
               }
             },
             "description": "Select the entire actual scaling atomic fault by its authored nodeFailures/storeOutages schedule ID. Affected arrays describe membership; no member is a scalar request selector."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["actionId", "kind", "occurrence"],
+            "properties": {
+              "actionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32,
+                "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                "not": {
+                  "pattern": "\\s"
+                }
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "WRITE",
+                  "TRANSFER",
+                  "APPLY",
+                  "READ",
+                  "LOSE_LEADER",
+                  "LOSE_REPLICA",
+                  "PROMOTE"
+                ]
+              },
+              "occurrence": {
+                "type": "integer",
+                "const": 1
+              }
+            },
+            "description": "Select the one actual replication event for a unique authored action ID and its action kind. Every action produces exactly one event, so occurrence is 1."
           }
         ]
       },

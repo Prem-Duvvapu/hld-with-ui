@@ -715,7 +715,7 @@ export interface components {
       title: string;
       simulationId: string;
       presetId: string;
-      /** @description Select exactly one identity family: cache operation, capacity job ID, delivery messageId/attemptId, data-access operationId, or scheduled stepId (reservation, atomicity or idempotency). Retry requestId selects request-level evidence or pairs with its actual attemptId. Kind and occurrence select actual Java evidence; every unique operation/step has one outcome. Scaling direct events reuse requestId; whole atomic faults use scheduleId with occurrence 1. */
+      /** @description Select exactly one identity family: cache operation, capacity job ID, delivery messageId/attemptId, data-access operationId, or scheduled stepId (reservation, atomicity or idempotency). Retry requestId selects request-level evidence or pairs with its actual attemptId. Kind and occurrence select actual Java evidence; every unique operation/step has one outcome. Scaling direct events reuse requestId; whole atomic faults use scheduleId with occurrence 1. Replication events use their unique authored actionId with occurrence 1. */
       target:
         | {
             operation: number;
@@ -822,6 +822,20 @@ export interface components {
             scheduleId: string;
             /** @enum {string} */
             kind: "NODE_FAILED" | "NODE_RECOVERED" | "STORE_DOWN" | "STORE_UP";
+            /** @constant */
+            occurrence: 1;
+          }
+        | {
+            actionId: string;
+            /** @enum {string} */
+            kind:
+              | "WRITE"
+              | "TRANSFER"
+              | "APPLY"
+              | "READ"
+              | "LOSE_LEADER"
+              | "LOSE_REPLICA"
+              | "PROMOTE";
             /** @constant */
             occurrence: 1;
           };

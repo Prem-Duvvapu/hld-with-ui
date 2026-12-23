@@ -40,8 +40,8 @@ const pairs = ids.map((id) => ({
   input: read(`examples/replication-${id}-input.json`),
   result: read(`examples/replication-${id}-result.json`),
 }));
-test("replication HTTP1.18.0 registers actual descriptor/run shapes and shared resource errors", () => {
-  assert.equal(api.info.version, "1.18.0");
+test("replication HTTP1.19.0 registers actual descriptor/run shapes and shared resource errors", () => {
+  assert.equal(api.info.version, "1.19.0");
   const get = api.paths["/api/v1/simulations/replication"].get,
     post = api.paths["/api/v1/simulations/replication/runs"].post;
   assert.equal(
