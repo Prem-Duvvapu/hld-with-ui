@@ -121,3 +121,9 @@ goldens remain unchanged. Human/hosted/prerequisite/publication gates remain pen
 foundation: nine authored programs distinguish received/applied prefixes, three logical
 acknowledgment conditions, caller uncertainty and explicit one-time promotion. Consult actual verification in its work item. No new catalog/API/frontend capability or publication is introduced; prior
 models/versions/goldens remain unchanged. Follow [the handoff](docs/REPLICATION_IMPLEMENTATION_PLAN.md).
+
+[HLD-23A](docs/work-items/HLD-23A.md) adds a separate unregistered pure Java partitioning
+foundation: nine original presets compare hash/range placement over stable partition IDs,
+targeted versus broadcast fan-out, per-epoch skew, hot-key units and moved records on reshard.
+Consistent hashing and virtual nodes remain the next topic. No catalog/API/frontend capability
+or publication is introduced. Follow [the handoff](docs/PARTITIONING_IMPLEMENTATION_PLAN.md).

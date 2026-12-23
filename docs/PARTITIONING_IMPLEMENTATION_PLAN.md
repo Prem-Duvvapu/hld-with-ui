@@ -155,4 +155,5 @@ actual configured serialization at maximum bounds.
    freshness, prerequisite publication review and publication itself.
 
 See [decision 0050](decisions/0050-partitioning-placement-and-fan-out.md) for the frozen
-model choices.
+model choices. [HLD-23A](work-items/HLD-23A.md) records the implemented Java foundation and
+its actual checks; HLD-23B is the next unblocked contribution.
