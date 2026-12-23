@@ -124,6 +124,18 @@ and publication review remain pending in
 [the handoff](docs/NOTIFICATION_IMPLEMENTATION_PLAN.md). Four topics remain published;
 both workshops stay outside discovery.
 
+## Replication draft
+
+The direct draft `/draft/topics/replication` connects strict Java APIs to nine editable
+leader/follower presets with prediction prompts, initial/post-action snapshot playback,
+Study and eight Practice questions. Compare when each logical acknowledgment condition
+answers, why a received-but-unapplied follower read stays old, and which acknowledged writes
+are missing after explicitly promoting a lagging follower. Caller status, copy prefixes and
+read freshness remain separate facts. [HLD-22C](docs/work-items/HLD-22C.md) records the
+integration. Guided, Architecture and sequence views, human/hosted review, prerequisite
+review and publication remain pending. No database product, durability, election or
+production timing is modeled.
+
 ## Scaling & State draft
 
 The direct draft `/draft/topics/scaling-state` connects strict Java APIs to nine editable

@@ -193,6 +193,12 @@ validateSchema(
   "scaling descriptor",
 );
 
+validateSchema(
+  "contracts/replication.descriptor.schema.json",
+  readJson("contracts/examples/replication-descriptor.json"),
+  "replication descriptor",
+);
+
 unique(
   catalog.map((entry) => entry.id),
   "catalog",

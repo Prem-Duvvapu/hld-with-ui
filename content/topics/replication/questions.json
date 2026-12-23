@@ -1,0 +1,141 @@
+[
+  {
+    "id": "replication-local-stale-read",
+    "topicId": "replication",
+    "level": "beginner",
+    "kind": "prediction",
+    "prompt": "In local-stale-read, write w1=7 is acknowledged at 0 ms under LOCAL. Predict the follower reads at 5 ms and 25 ms and explain each from the follower's prefixes.",
+    "modelAnswer": "The 5 ms read returns 0 and is behind: the follower has received and applied nothing, while the leader's applied prefix ends at w1. Copy at 10 ms only extends the received prefix; apply at 20 ms makes 7 visible, so the 25 ms read returns 7 and matches the leader. The 0 ms acknowledgment promised only leader acceptance.",
+    "rubric": [
+      "Gives 0 then 7 for the two follower reads",
+      "Uses the applied prefix, not the write response, to explain visibility",
+      "States that LOCAL acknowledgment promises leader acceptance only"
+    ],
+    "followUp": "Which single change to the action list would make the 5 ms read return 7 without changing the condition?",
+    "sourceIds": ["alex-xu-replication"]
+  },
+  {
+    "id": "replication-received-not-applied",
+    "topicId": "replication",
+    "level": "beginner",
+    "kind": "recall",
+    "prompt": "In received-not-visible, the follower holds w1 after the 10 ms copy. Why does its 15 ms read still return 0?",
+    "options": [
+      {
+        "id": "a",
+        "label": "Reads use the applied prefix, which is still empty until the 20 ms apply.",
+        "distractorExplanation": "This is correct: received and applied are separate prefixes."
+      },
+      {
+        "id": "b",
+        "label": "The caller has not been acknowledged yet.",
+        "distractorExplanation": "The caller was acknowledged at 10 ms under REPLICA_RECEIVED; caller status does not decide what a read returns."
+      },
+      {
+        "id": "c",
+        "label": "The copy failed and will be retried automatically.",
+        "distractorExplanation": "The copy executed, and the model has no automatic retries or catch-up."
+      },
+      {
+        "id": "d",
+        "label": "Follower reads always return the initial value.",
+        "distractorExplanation": "After the 20 ms apply, the 25 ms follower read returns 7."
+      }
+    ],
+    "correctOptionId": "a",
+    "explanation": "The copy extended the follower's received prefix to w1 and acknowledged the caller under REPLICA_RECEIVED, but nothing was applied until 20 ms. A read shows the last applied change, so it returns the initial value 0 and is labeled behind the leader.",
+    "followUp": "Under REPLICA_APPLIED with the same actions, when would the caller be acknowledged?",
+    "sourceIds": ["postgresql-synchronous-replication"]
+  },
+  {
+    "id": "replication-ack-timing",
+    "topicId": "replication",
+    "level": "intermediate",
+    "kind": "calculation",
+    "prompt": "Use write w1 at 0 ms, copy at 10 ms and apply at 20 ms. Give the acknowledgment time of w1 under LOCAL, REPLICA_RECEIVED and REPLICA_APPLIED, and the waiting time each caller experiences.",
+    "modelAnswer": "LOCAL acknowledges at 0 ms (0 ms waiting), REPLICA_RECEIVED at 10 ms when the copy lands (10 ms), and REPLICA_APPLIED at 20 ms when the follower applies (20 ms). These are authored virtual times: the waiting comes from when the copy and apply actions occur, not from measured network delay.",
+    "rubric": [
+      "Gives 0, 10 and 20 ms acknowledgment times",
+      "Links each time to the action that satisfies the condition",
+      "States that the times are authored, not measured"
+    ],
+    "followUp": "What does the stronger condition buy for a follower read at 15 ms, and what does it not buy?",
+    "sourceIds": ["postgresql-synchronous-commit"]
+  },
+  {
+    "id": "replication-ack-missing-promotion",
+    "topicId": "replication",
+    "level": "intermediate",
+    "kind": "diagnosis",
+    "prompt": "In local-ack-loss, w1=7 was acknowledged at 0 ms, the leader is lost at 5 ms and the follower is promoted at 10 ms. The 15 ms read returns 0. Diagnose what happened and where the evidence is.",
+    "modelAnswer": "LOCAL acknowledged w1 before any transfer, so the follower's received prefix was empty when the leader was lost. Promotion replayed that empty prefix into epoch 2, so the new leader shows 0. The result records w1 in acknowledgedMissingOnPromotion while the caller status stays ACKNOWLEDGED. The response was honest about leader acceptance; it never promised survival of leader loss.",
+    "rubric": [
+      "Identifies the empty received prefix at loss time",
+      "Points to the missing-on-promotion evidence separately from caller status",
+      "Explains that LOCAL did not promise survival of leader loss"
+    ],
+    "followUp": "Which acknowledgment condition would have turned this into an uncertain caller instead of a missing acknowledged write?",
+    "sourceIds": ["alex-xu-replication"]
+  },
+  {
+    "id": "replication-uncertain-retained",
+    "topicId": "replication",
+    "level": "intermediate",
+    "kind": "diagnosis",
+    "prompt": "In uncertain-retained (REPLICA_APPLIED), w1 is copied at 5 ms, the leader is lost at 10 ms, and promotion at 15 ms makes the new leader read 7. Why is the original caller UNCERTAIN, and why is that not a contradiction?",
+    "modelAnswer": "The caller was waiting for the follower to apply w1, which had not happened when the accepting leader was lost at 10 ms, so the model marks the caller uncertain rather than inventing a response. Promotion then replays the received prefix, so 7 survives. Caller knowledge and copy contents are separate facts: uncertainty means no answer arrived, not that the write failed.",
+    "rubric": [
+      "Explains why the condition was not met before loss",
+      "Separates caller status from the promoted prefix",
+      "Notes that uncertainty does not prove the write failed"
+    ],
+    "followUp": "If this caller retries the same assignment blindly, what could go wrong, and which topic addresses it?",
+    "sourceIds": ["postgresql-synchronous-replication"]
+  },
+  {
+    "id": "replication-replica-loss-wait",
+    "topicId": "replication",
+    "level": "intermediate",
+    "kind": "prediction",
+    "prompt": "In replica-loss-waits, the follower is lost at 0 ms and w1=7 is written at 5 ms under REPLICA_RECEIVED. Predict the caller status at the end, the outcome of the 10 ms copy, and the leader read at 15 ms.",
+    "modelAnswer": "The copy at 10 ms is rejected because no available follower exists. The caller stays WAITING until the action list ends, because receipt by a follower can never happen and the model invents no fallback. The leader read at 15 ms returns 7: the leader accepted and applied w1 even though the caller has no answer.",
+    "rubric": [
+      "Predicts a rejected copy and a WAITING caller",
+      "Explains that no fallback to a weaker condition is invented",
+      "Separates the leader's visible value from caller status"
+    ],
+    "followUp": "Argue for or against automatically falling back to LOCAL when the follower is lost.",
+    "sourceIds": ["postgresql-synchronous-commit"]
+  },
+  {
+    "id": "replication-equal-time-order",
+    "topicId": "replication",
+    "level": "advanced",
+    "kind": "prediction",
+    "prompt": "equal-time-copy-loss runs copy then leader loss, both at 5 ms, under REPLICA_RECEIVED. Swap only those two actions. Predict the copy outcome, the caller status of w1 and what promotion replays.",
+    "modelAnswer": "With loss first, the 5 ms copy is rejected because the original leader is already unavailable. w1 was still waiting, so leader loss makes the caller UNCERTAIN. Promotion replays an empty received prefix, so the new leader shows 0. In the original order the copy lands first, w1 is acknowledged at 5 ms and promotion keeps 7. Equal timestamps execute in input order.",
+    "rubric": [
+      "Predicts a rejected copy and an uncertain caller after the swap",
+      "States that promotion retains nothing in the swapped order",
+      "Explains input order as the tie-break for equal times"
+    ],
+    "followUp": "Why is it unsafe to assume simultaneous events in a real system have a fixed order?",
+    "sourceIds": ["alex-xu-replication"]
+  },
+  {
+    "id": "replication-choose-condition",
+    "topicId": "replication",
+    "level": "advanced",
+    "kind": "design-decision",
+    "prompt": "A profile page lets users change their display name and immediately reloads it. Reads are normally served by the follower. Choose an acknowledgment condition and read placement, state what it costs, and name one failure it still does not handle.",
+    "modelAnswer": "If the reload must show the change, either read the user's own recent writes from the leader or acknowledge only after the follower applies the change. Reading from the leader adds leader load for those reads; waiting for application makes every save slower and stalls if the follower is lost. Neither choice prevents leader loss before the copy from leaving a caller uncertain or, with LOCAL, losing an acknowledged change. This model has one follower and no election or durability, so a real design also needs failover and retry rules.",
+    "rubric": [
+      "Picks a condition or read placement tied to the reload requirement",
+      "States latency, availability or load cost",
+      "Names a remaining failure such as leader loss or follower loss",
+      "Acknowledges what the model does not include"
+    ],
+    "followUp": "How does your answer change if a second follower is added and reads are spread across both?",
+    "sourceIds": ["alex-xu-replication", "postgresql-synchronous-commit"]
+  }
+]

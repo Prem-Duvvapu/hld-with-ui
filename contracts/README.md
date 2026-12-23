@@ -383,3 +383,16 @@ round-trips records and checks repeat replay; it never repairs examples. Intenti
 Review those diffs before ordinary verification. This flag touches only replication examples.
 Production Java, other goldens, versions and generated API types are unchanged. See
 [HLD-22B](../docs/work-items/HLD-22B.md) and [the handoff](../docs/REPLICATION_IMPLEMENTATION_PLAN.md).
+
+## Replication HTTP (1.18.0)
+
+`GET /api/v1/simulations/replication` returns the canonical descriptor
+(`replication.descriptor.schema.json`, example `examples/replication-descriptor.json`): the
+nine actual Java presets with prediction prompts, limits derived from the validator
+constants, versions and assumptions. `POST /api/v1/simulations/replication/runs` parses raw
+JSON strictly (duplicate keys, trailing tokens, unknown/missing fields, string or fractional
+integers and invalid enums are 400 before execution), then runs the unchanged Java model.
+Shared byte, response-size and admission guards apply. OpenAPI components are exported from
+the standalone schemas by `sync-simulation-contracts.mjs`; the frontend validates descriptors
+and results with the same schemas. Model/schema versions and all goldens are unchanged. See
+[HLD-22C](../docs/work-items/HLD-22C.md).

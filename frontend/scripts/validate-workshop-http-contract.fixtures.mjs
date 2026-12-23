@@ -89,7 +89,7 @@ const details = [
   },
 ];
 test("HTTP1.15 declares catalog-resolved workshop destinations without changing authored Workshop1", () => {
-  assert.equal(api.info.version, "1.17.0");
+  assert.equal(api.info.version, "1.18.0");
   assert.deepEqual(schemas.CaseStudyDetail.required, [
     "entry",
     "workshop",

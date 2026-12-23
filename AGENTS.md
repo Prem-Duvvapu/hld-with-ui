@@ -136,3 +136,8 @@ or publication is introduced. Follow [the handoff](docs/PARTITIONING_IMPLEMENTAT
 links with explicit non-proofs, HLD-24A–E acceptance and separate gates. No catalog entry,
 content or code exists. HLD-24A is blocked until replication is registered and technically
 complete; follow [the handoff](docs/RATE_LIMITER_WORKSHOP_IMPLEMENTATION_PLAN.md).
+
+[HLD-22C](docs/work-items/HLD-22C.md) integrates strict replication descriptor/run APIs (HTTP
+1.18.0) and the direct draft `/draft/topics/replication`: nine editable Java presets with
+snapshot playback, Study and eight Practice questions. Guided/Architecture/sequence (HLD-22D)
+and human/hosted/prerequisite/publication gates remain pending. Four topics remain published.

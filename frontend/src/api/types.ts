@@ -1,5 +1,19 @@
 import type { components } from "./generated";
 
+export type ReplicationInput = components["schemas"]["ReplicationInput"];
+export type ReplicationResult = components["schemas"]["ReplicationResult"];
+export type ReplicationDescriptor =
+  components["schemas"]["ReplicationDescriptor"];
+export type ReplicationLimits = components["schemas"]["ReplicationLimits"];
+export type ReplicationPreset = components["schemas"]["ReplicationPreset"];
+export type ReplicationAction = components["schemas"]["ReplicationAction"];
+export type ReplicationSnapshot = components["schemas"]["ReplicationSnapshot"];
+export type ReplicationNodeState =
+  components["schemas"]["ReplicationNodeState"];
+export type ReplicationEntry = components["schemas"]["ReplicationEntry"];
+export type ReplicationEvent = components["schemas"]["ReplicationEvent"];
+export type ReplicationMetrics = components["schemas"]["ReplicationMetrics"];
+
 export type ScalingStateInput = components["schemas"]["ScalingStateInput"];
 export type ScalingStateResult = components["schemas"]["ScalingStateResult"];
 export type ScalingStateDescriptor =

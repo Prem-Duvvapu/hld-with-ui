@@ -8,6 +8,9 @@ import {
   CacheCompatibilityError,
 } from "./cacheCompatibility";
 import type {
+  ReplicationInput,
+  ReplicationResult,
+  ReplicationDescriptor,
   ScalingStateInput,
   ScalingStateResult,
   ScalingStateDescriptor,
@@ -129,6 +132,37 @@ async function request<T>(
 }
 
 export const api = {
+  getReplication: async (signal?: AbortSignal) => {
+    const { assertReplicationDescriptor } =
+      await import("./replicationCompatibility");
+    return request<ReplicationDescriptor>(
+      "/api/v1/simulations/replication",
+      { signal },
+      deliveryValidation(assertReplicationDescriptor),
+    );
+  },
+  runReplication: async (input: ReplicationInput, signal?: AbortSignal) => {
+    const submitted: ReplicationInput = JSON.parse(JSON.stringify(input));
+    const { assertReplicationInput, assertReplicationResult } =
+      await import("./replicationCompatibility");
+    try {
+      assertReplicationInput(submitted);
+    } catch (error) {
+      throw new ApiClientError(
+        error instanceof Error ? error.message : "Check the replication input.",
+      );
+    }
+    return request<ReplicationResult>(
+      "/api/v1/simulations/replication/runs",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(submitted),
+        signal,
+      },
+      deliveryValidation((body) => assertReplicationResult(body, submitted)),
+    );
+  },
   getScalingState: async (signal?: AbortSignal) => {
     const { assertScalingDescriptor } = await import("./scalingCompatibility");
     return request<ScalingStateDescriptor>(

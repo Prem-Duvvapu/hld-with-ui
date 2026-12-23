@@ -30,6 +30,7 @@ MODEL_BASELINE_FIXTURES = {
     "timeouts-retries": "timeouts-retries",
     "idempotency": "idempotency",
     "scaling-state": "scaling-state",
+    "replication": "replication",
 }
 
 
@@ -85,6 +86,11 @@ def verify_draft_model(base, model_id):
             "independent-one-node", "independent-two-nodes", "local-round-robin-miss",
             "local-affinity-skew", "external-any-node", "local-node-loss", "external-node-loss",
             "external-store-pressure", "external-store-outage")]
+    elif model_id == "replication":
+        variants = [(identifier, identifier) for identifier in (
+            "local-stale-read", "received-not-visible", "wait-for-apply", "local-ack-loss",
+            "received-survives", "uncertain-retained", "replica-loss-waits", "new-epoch-write",
+            "equal-time-copy-loss")]
     elif model_id == "idempotency":
         variants = [(identifier, identifier) for identifier in (
             "unprotected-response-loss", "split-crash-gap", "split-race",

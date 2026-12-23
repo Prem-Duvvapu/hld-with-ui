@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "HLD with UI API",
-    "version": "1.17.0",
+    "version": "1.18.0",
     "description": "Versioned contract for the HLD learning application. Simulation results are illustrative modeled runs."
   },
   "servers": [
@@ -1514,6 +1514,114 @@
           }
         },
         "description": "Strict bounded input runs the pure Java preference model. Shared byte and synchronous admission guards apply; only complete model results are returned."
+      }
+    },
+    "/api/v1/simulations/replication": {
+      "get": {
+        "operationId": "getReplicationDescriptor",
+        "summary": "Describe the Replication model and scenarios",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplicationDescriptor"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns the nine actual Java presets with prediction prompts, authoritative finite bounds, versions and explicit model assumptions."
+      }
+    },
+    "/api/v1/simulations/replication/runs": {
+      "post": {
+        "operationId": "runReplication",
+        "summary": "Run a bounded leader/follower action program",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplicationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplicationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Structured error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "request_too_large: raw API POST body exceeds the configured byte limit (default 256 KiB), including unknown-length/chunked bodies. No model executes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "result_too_large: complete serialized result exceeds the response limit. A structured error replaces the result; no partial successful JSON is sent. Reduce workload before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: unexpected model or serialization failure, distinct from intentional whole-result byte limits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "simulation_busy: all process-local run slots are occupied. Try again explicitly after the Retry-After hint; it does not guarantee capacity is free.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Retry hint in seconds. Capacity may remain occupied.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$",
+                  "examples": ["1"]
+                }
+              }
+            }
+          }
+        },
+        "description": "Strict bounded input runs the pure Java logical replication model. Unknown fields, duplicate keys, trailing tokens, coercions and invalid references fail before execution. Shared byte and synchronous admission guards apply; only complete model results are returned."
       }
     }
   },
@@ -16116,6 +16224,1151 @@
           },
           "input": {
             "$ref": "#/components/schemas/ScalingStateInput"
+          }
+        }
+      },
+      "ReplicationInput": {
+        "title": "Replication input",
+        "description": "Closed parsed shape, finite bounds and per-kind field applicability for the logical leader/follower model. Java additionally checks unique action/write identities, authored write references and nondecreasing virtual time. JSON Schema does not prove execution, duplicate JSON-key rejection or integer token spelling.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schemaVersion",
+          "modelVersion",
+          "ackPolicy",
+          "initialValue",
+          "actions"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "const": "1.0"
+          },
+          "modelVersion": {
+            "const": "1.0.0"
+          },
+          "ackPolicy": {
+            "$ref": "#/components/schemas/ReplicationAckPolicy"
+          },
+          "initialValue": {
+            "$ref": "#/components/schemas/ReplicationValue"
+          },
+          "actions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/ReplicationAction"
+            },
+            "contains": {
+              "type": "object",
+              "required": ["kind"],
+              "properties": {
+                "kind": {
+                  "const": "WRITE"
+                }
+              }
+            },
+            "minContains": 0,
+            "maxContains": 12,
+            "description": "1–32 authored actions with at most 12 WRITE actions. Java checks nondecreasing time, unique IDs and write references."
+          }
+        }
+      },
+      "ReplicationIdentifier": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,31}$",
+        "description": "Authored action or write identity; Java checks uniqueness and references."
+      },
+      "ReplicationActionKind": {
+        "enum": [
+          "WRITE",
+          "TRANSFER",
+          "APPLY",
+          "READ",
+          "LOSE_LEADER",
+          "LOSE_REPLICA",
+          "PROMOTE"
+        ]
+      },
+      "ReplicationNodeId": {
+        "enum": ["LEADER", "REPLICA"]
+      },
+      "ReplicationAckPolicy": {
+        "enum": ["LOCAL", "REPLICA_RECEIVED", "REPLICA_APPLIED"]
+      },
+      "ReplicationTimeMs": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000
+      },
+      "ReplicationValue": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "ReplicationAction": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "timeMs", "kind"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ReplicationIdentifier"
+          },
+          "timeMs": {
+            "$ref": "#/components/schemas/ReplicationTimeMs"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReplicationActionKind"
+          },
+          "writeId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplicationIdentifier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplicationValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "throughWriteId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplicationIdentifier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplicationNodeId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "WRITE uses writeId/value, TRANSFER and APPLY use throughWriteId and READ uses target. Inapplicable fields may be omitted or null.",
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "required": ["kind"],
+              "properties": {
+                "kind": {
+                  "const": "WRITE"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": ["writeId", "value"],
+              "properties": {
+                "writeId": {
+                  "$ref": "#/components/schemas/ReplicationIdentifier"
+                },
+                "value": {
+                  "$ref": "#/components/schemas/ReplicationValue"
+                }
+              }
+            },
+            "else": {
+              "type": "object",
+              "properties": {
+                "writeId": {
+                  "type": "null"
+                },
+                "value": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["kind"],
+              "properties": {
+                "kind": {
+                  "enum": ["TRANSFER", "APPLY"]
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": ["throughWriteId"],
+              "properties": {
+                "throughWriteId": {
+                  "$ref": "#/components/schemas/ReplicationIdentifier"
+                }
+              }
+            },
+            "else": {
+              "type": "object",
+              "properties": {
+                "throughWriteId": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["kind"],
+              "properties": {
+                "kind": {
+                  "const": "READ"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": ["target"],
+              "properties": {
+                "target": {
+                  "$ref": "#/components/schemas/ReplicationNodeId"
+                }
+              }
+            },
+            "else": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ReplicationResult": {
+        "title": "Replication result",
+        "description": "Closed completed result for the logical leader/follower model. Configured serialization omits absent facts, so explicit null facts are invalid. The schema checks local applicability only; Java owns prefix contents, acknowledgment timing, references, accounting and replay.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schemaVersion",
+          "modelVersion",
+          "simulationId",
+          "status",
+          "input",
+          "assumptions",
+          "initialState",
+          "events",
+          "finalState",
+          "metrics"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "const": "1.0"
+          },
+          "modelVersion": {
+            "const": "1.0.0"
+          },
+          "simulationId": {
+            "const": "replication"
+          },
+          "status": {
+            "const": "completed"
+          },
+          "input": {
+            "$ref": "#/components/schemas/ReplicationInput"
+          },
+          "assumptions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          },
+          "initialState": {
+            "$ref": "#/components/schemas/ReplicationSnapshot"
+          },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/ReplicationEvent"
+            }
+          },
+          "finalState": {
+            "$ref": "#/components/schemas/ReplicationSnapshot"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/ReplicationMetrics"
+          }
+        }
+      },
+      "ReplicationCallerStatus": {
+        "enum": [
+          "NOT_STARTED",
+          "REJECTED",
+          "WAITING",
+          "ACKNOWLEDGED",
+          "UNCERTAIN"
+        ]
+      },
+      "ReplicationOutcome": {
+        "enum": ["EXECUTED", "NO_CHANGE", "REJECTED"]
+      },
+      "ReplicationFreshness": {
+        "enum": [
+          "CURRENT_LEADER_PREFIX",
+          "BEHIND_LEADER_PREFIX",
+          "NO_LEADER_REFERENCE",
+          "UNAVAILABLE"
+        ]
+      },
+      "ReplicationEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["writeId", "epoch", "position", "value"],
+        "properties": {
+          "writeId": {
+            "$ref": "#/components/schemas/ReplicationIdentifier"
+          },
+          "epoch": {
+            "enum": [1, 2]
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "value": {
+            "$ref": "#/components/schemas/ReplicationValue"
+          }
+        }
+      },
+      "ReplicationNodeState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "available", "received", "applied", "visibleValue"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ReplicationNodeId"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "received": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ReplicationEntry"
+            }
+          },
+          "applied": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ReplicationEntry"
+            }
+          },
+          "visibleValue": {
+            "$ref": "#/components/schemas/ReplicationValue"
+          }
+        }
+      },
+      "ReplicationWriteState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "value", "callerStatus"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ReplicationIdentifier"
+          },
+          "value": {
+            "$ref": "#/components/schemas/ReplicationValue"
+          },
+          "callerStatus": {
+            "$ref": "#/components/schemas/ReplicationCallerStatus"
+          },
+          "acceptedAtMs": {
+            "$ref": "#/components/schemas/ReplicationTimeMs"
+          },
+          "acknowledgedAtMs": {
+            "$ref": "#/components/schemas/ReplicationTimeMs"
+          },
+          "acceptingNode": {
+            "$ref": "#/components/schemas/ReplicationNodeId"
+          },
+          "epoch": {
+            "enum": [1, 2]
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
+        },
+        "description": "Original caller knowledge. Accepted writes keep their accepting node, epoch and position; only acknowledged writes carry acknowledgedAtMs. Unstarted and rejected writes have no placement.",
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "required": ["callerStatus"],
+              "properties": {
+                "callerStatus": {
+                  "enum": ["NOT_STARTED", "REJECTED"]
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "not": {
+                "anyOf": [
+                  {
+                    "required": ["acceptedAtMs"]
+                  },
+                  {
+                    "required": ["acceptingNode"]
+                  },
+                  {
+                    "required": ["epoch"]
+                  },
+                  {
+                    "required": ["position"]
+                  },
+                  {
+                    "required": ["acknowledgedAtMs"]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["callerStatus"],
+              "properties": {
+                "callerStatus": {
+                  "enum": ["WAITING", "UNCERTAIN"]
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "acceptedAtMs",
+                "acceptingNode",
+                "epoch",
+                "position"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": ["acknowledgedAtMs"]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["callerStatus"],
+              "properties": {
+                "callerStatus": {
+                  "const": "ACKNOWLEDGED"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "acceptedAtMs",
+                "acceptingNode",
+                "epoch",
+                "position",
+                "acknowledgedAtMs"
+              ]
+            }
+          }
+        ]
+      },
+      "ReplicationRead": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["actionId", "timeMs", "node", "freshness"],
+        "properties": {
+          "actionId": {
+            "$ref": "#/components/schemas/ReplicationIdentifier"
+          },
+          "timeMs": {
+            "$ref": "#/components/schemas/ReplicationTimeMs"
+          },
+          "node": {
+            "$ref": "#/components/schemas/ReplicationNodeId"
+          },
+          "value": {
+            "$ref": "#/components/schemas/ReplicationValue"
+          },
+          "observedWriteId": {
+            "$ref": "#/components/schemas/ReplicationIdentifier"
+          },
+          "referenceWriteId": {
+            "$ref": "#/components/schemas/ReplicationIdentifier"
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/ReplicationFreshness"
+          }
+        },
+        "description": "An unavailable node returns no value. With no active leader there is no comparable reference write, so the read is not labeled fresh. A behind read names the active leader's newer applied write.",
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "required": ["freshness"],
+              "properties": {
+                "freshness": {
+                  "const": "UNAVAILABLE"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "not": {
+                "anyOf": [
+                  {
+                    "required": ["value"]
+                  },
+                  {
+                    "required": ["observedWriteId"]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["freshness"],
+              "properties": {
+                "freshness": {
+                  "enum": [
+                    "CURRENT_LEADER_PREFIX",
+                    "BEHIND_LEADER_PREFIX",
+                    "NO_LEADER_REFERENCE"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": ["value"]
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["freshness"],
+              "properties": {
+                "freshness": {
+                  "const": "NO_LEADER_REFERENCE"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "not": {
+                "anyOf": [
+                  {
+                    "required": ["referenceWriteId"]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["freshness"],
+              "properties": {
+                "freshness": {
+                  "const": "BEHIND_LEADER_PREFIX"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": ["referenceWriteId"]
+            }
+          }
+        ]
+      },
+      "ReplicationSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "timeMs",
+          "epoch",
+          "promoted",
+          "leader",
+          "replica",
+          "writes",
+          "reads",
+          "acknowledgedMissingOnPromotion"
+        ],
+        "properties": {
+          "timeMs": {
+            "$ref": "#/components/schemas/ReplicationTimeMs"
+          },
+          "activeLeader": {
+            "$ref": "#/components/schemas/ReplicationNodeId"
+          },
+          "epoch": {
+            "enum": [1, 2]
+          },
+          "promoted": {
+            "type": "boolean"
+          },
+          "leader": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReplicationNodeState"
+              }
+            ],
+            "properties": {
+              "id": {
+                "const": "LEADER"
+              }
+            }
+          },
+          "replica": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReplicationNodeState"
+              }
+            ],
+            "properties": {
+              "id": {
+                "const": "REPLICA"
+              }
+            }
+          },
+          "writes": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ReplicationWriteState"
+            }
+          },
+          "reads": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/ReplicationRead"
+            }
+          },
+          "acknowledgedMissingOnPromotion": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ReplicationIdentifier"
+            }
+          }
+        },
+        "description": "A complete logical snapshot. Before promotion the epoch is 1, any active leader is the original leader and no missing-on-promotion identity exists. After the one supported promotion the epoch is 2 and any active leader is the promoted follower. An absent activeLeader means no node currently accepts writes.",
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "required": ["promoted"],
+              "properties": {
+                "promoted": {
+                  "const": false
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "epoch": {
+                  "const": 1
+                },
+                "activeLeader": {
+                  "const": "LEADER"
+                },
+                "acknowledgedMissingOnPromotion": {
+                  "type": "array",
+                  "maxItems": 0
+                }
+              }
+            },
+            "else": {
+              "type": "object",
+              "properties": {
+                "epoch": {
+                  "const": 2
+                },
+                "activeLeader": {
+                  "const": "REPLICA"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["activeLeader"],
+              "properties": {
+                "activeLeader": {
+                  "const": "LEADER"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "leader": {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["activeLeader"],
+              "properties": {
+                "activeLeader": {
+                  "const": "REPLICA"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "replica": {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ReplicationEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "actionId",
+          "timeMs",
+          "kind",
+          "outcome",
+          "explanation",
+          "newlyAcknowledgedWriteIds",
+          "newlyUncertainWriteIds",
+          "postState"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          },
+          "actionId": {
+            "$ref": "#/components/schemas/ReplicationIdentifier"
+          },
+          "timeMs": {
+            "$ref": "#/components/schemas/ReplicationTimeMs"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReplicationActionKind"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ReplicationOutcome"
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "newlyAcknowledgedWriteIds": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ReplicationIdentifier"
+            }
+          },
+          "newlyUncertainWriteIds": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ReplicationIdentifier"
+            }
+          },
+          "postState": {
+            "$ref": "#/components/schemas/ReplicationSnapshot"
+          }
+        },
+        "description": "Rejected and unchanged actions create no new caller knowledge. Only WRITE, TRANSFER and APPLY can acknowledge; only node loss can create uncertainty. Only TRANSFER, APPLY and repeated loss can be unchanged.",
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "required": ["outcome"],
+              "properties": {
+                "outcome": {
+                  "enum": ["REJECTED", "NO_CHANGE"]
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "newlyAcknowledgedWriteIds": {
+                  "type": "array",
+                  "maxItems": 0
+                },
+                "newlyUncertainWriteIds": {
+                  "type": "array",
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["outcome"],
+              "properties": {
+                "outcome": {
+                  "const": "NO_CHANGE"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": ["TRANSFER", "APPLY", "LOSE_LEADER", "LOSE_REPLICA"]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["kind"],
+              "properties": {
+                "kind": {
+                  "enum": ["READ", "PROMOTE", "LOSE_LEADER", "LOSE_REPLICA"]
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "newlyAcknowledgedWriteIds": {
+                  "type": "array",
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["kind"],
+              "properties": {
+                "kind": {
+                  "enum": ["WRITE", "TRANSFER", "APPLY", "READ", "PROMOTE"]
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "newlyUncertainWriteIds": {
+                  "type": "array",
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "required": ["kind"],
+              "properties": {
+                "kind": {
+                  "enum": ["LOSE_LEADER", "LOSE_REPLICA"]
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "enum": ["EXECUTED", "NO_CHANGE"]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ReplicationMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "authoredActions",
+          "executedActions",
+          "rejectedActions",
+          "noChangeActions",
+          "authoredWrites",
+          "acknowledgedWrites",
+          "waitingWrites",
+          "uncertainWrites",
+          "rejectedWrites",
+          "successfulReads",
+          "unavailableReads",
+          "behindLeaderReads",
+          "acknowledgedMissingOnPromotion"
+        ],
+        "properties": {
+          "authoredActions": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          },
+          "executedActions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
+          },
+          "rejectedActions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
+          },
+          "noChangeActions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
+          },
+          "authoredWrites": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "acknowledgedWrites": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "waitingWrites": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "uncertainWrites": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "rejectedWrites": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "successfulReads": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
+          },
+          "unavailableReads": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
+          },
+          "behindLeaderReads": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
+          },
+          "acknowledgedMissingOnPromotion": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/ReplicationIdentifier"
+            }
+          }
+        },
+        "description": "Java-owned counts. Action counts use the authored action population, caller counts use the authored write population and read counts use READ actions. Java checks the arithmetic."
+      },
+      "ReplicationDescriptor": {
+        "title": "Replication model descriptor",
+        "description": "Closed metadata and actual Java presets for the logical leader/follower model. Schema checks shape; Java owns execution. No database product, durability or production timing guarantee.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "schemaVersion",
+          "modelVersion",
+          "description",
+          "defaultPresetId",
+          "limits",
+          "presets",
+          "assumptions"
+        ],
+        "properties": {
+          "id": {
+            "const": "replication"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "kind": {
+            "const": "simulation"
+          },
+          "schemaVersion": {
+            "const": "1.0"
+          },
+          "modelVersion": {
+            "const": "1.0.0"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "defaultPresetId": {
+            "const": "local-stale-read"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/ReplicationLimits"
+          },
+          "presets": {
+            "type": "array",
+            "minItems": 9,
+            "maxItems": 9,
+            "items": {
+              "$ref": "#/components/schemas/ReplicationPreset"
+            }
+          },
+          "assumptions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          }
+        }
+      },
+      "ReplicationLimits": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "minActions",
+          "maxActions",
+          "maxWrites",
+          "maxTimeMs",
+          "maxValue",
+          "maxIdLength",
+          "maxEvents"
+        ],
+        "properties": {
+          "minActions": {
+            "const": 1
+          },
+          "maxActions": {
+            "const": 32
+          },
+          "maxWrites": {
+            "const": 12
+          },
+          "maxTimeMs": {
+            "const": 10000
+          },
+          "maxValue": {
+            "const": 100
+          },
+          "maxIdLength": {
+            "const": 32
+          },
+          "maxEvents": {
+            "const": 32
+          }
+        }
+      },
+      "ReplicationPreset": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "question", "input"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "local-stale-read",
+              "received-not-visible",
+              "wait-for-apply",
+              "local-ack-loss",
+              "received-survives",
+              "uncertain-retained",
+              "replica-loss-waits",
+              "new-epoch-write",
+              "equal-time-copy-loss"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "input": {
+            "$ref": "#/components/schemas/ReplicationInput"
           }
         }
       }

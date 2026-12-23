@@ -2,11 +2,23 @@ package com.hld.replication;
 
 import static com.hld.replication.ReplicationInput.*;
 import java.util.List;
+import java.util.Map;
 
 /** Original teaching programs; all timing is an authored condition. */
 public final class ReplicationPresets {
     private ReplicationPresets() {}
-    public record Preset(String id, String title, ReplicationInput input) {}
+    /** Prediction prompts shown before a run; they describe, never compute, outcomes. */
+    private static final Map<String, String> QUESTIONS = Map.of(
+            "local-stale-read", "The caller hears success at 0 ms. Will the follower read at 5 ms return 7, and what must happen before it does?",
+            "received-not-visible", "The caller is acknowledged when the follower receives w1 at 10 ms. Will the follower read at 15 ms return 7?",
+            "wait-for-apply", "Waiting for application: at what time is the caller acknowledged, and what does the 15 ms follower read return?",
+            "local-ack-loss", "w1 was acknowledged at 0 ms, then the leader is lost before any copy. After promotion, what does the new leader return, and what happened to w1?",
+            "received-survives", "The follower received w1 but never applied it before leader loss. Does promotion keep 7?",
+            "uncertain-retained", "The leader is lost before the follower applies w1. What does the caller know, and does 7 survive promotion?",
+            "replica-loss-waits", "The follower is lost before w1 is written. When is the caller acknowledged under follower receipt?",
+            "new-epoch-write", "After a lagging promotion, w2 is written in epoch 2. Does w2 repair the missing acknowledged w1?",
+            "equal-time-copy-loss", "The copy and leader loss share 5 ms. What survives promotion in this order, and what would change if they were swapped?");
+    public record Preset(String id, String title, String question, ReplicationInput input) {}
     public static List<Preset> all() {
         return List.of(
             preset("local-stale-read", "A successful write can precede a fresh follower read", AckPolicy.LOCAL,
@@ -32,7 +44,7 @@ public final class ReplicationPresets {
         return new ReplicationInput(SCHEMA_VERSION, MODEL_VERSION, policy, 0, List.of(actions));
     }
     private static Preset preset(String id, String title, AckPolicy policy, Action... actions) {
-        return new Preset(id,title,input(policy,actions));
+        return new Preset(id, title, QUESTIONS.get(id), input(policy, actions));
     }
     public static Action write(String id,int time,int value) { return new Action("write-"+id,time,Kind.WRITE,id,value,null,null); }
     public static Action read(String id,int time,NodeId target) { return new Action(id,time,Kind.READ,null,null,null,target); }

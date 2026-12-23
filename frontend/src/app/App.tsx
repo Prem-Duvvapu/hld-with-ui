@@ -68,6 +68,11 @@ const RetryPage = lazy(() =>
     default: module.RetryPage,
   })),
 );
+const ReplicationPage = lazy(() =>
+  import("../pages/ReplicationPage").then((module) => ({
+    default: module.ReplicationPage,
+  })),
+);
 const ScalingStatePage = lazy(() =>
   import("../pages/ScalingStatePage").then((module) => ({
     default: module.ScalingStatePage,
@@ -161,6 +166,10 @@ export function App() {
             <Route
               path="/draft/topics/scaling-state"
               element={<ScalingStatePage />}
+            />
+            <Route
+              path="/draft/topics/replication"
+              element={<ReplicationPage />}
             />
             <Route
               path="/draft/topics/idempotency"
