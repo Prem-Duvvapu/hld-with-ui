@@ -127,3 +127,9 @@ foundation: nine original presets compare hash/range placement over stable parti
 targeted versus broadcast fan-out, per-epoch skew, hot-key units and moved records on reshard.
 Consistent hashing and virtual nodes remain the next topic. No catalog/API/frontend capability
 or publication is introduced. Follow [the handoff](docs/PARTITIONING_IMPLEMENTATION_PLAN.md).
+
+[HLD-24-PREP](docs/work-items/HLD-24-PREP.md) adds a planning-only handoff for the integrated
+`rate-limiter-workshop` case: ten stages guided by Alex Xu Volume 1 chapter 4, experiment
+links with explicit non-proofs, HLD-24A–E acceptance and separate gates. No catalog entry,
+content or code exists. HLD-24A is blocked until replication is registered and technically
+complete; follow [the handoff](docs/RATE_LIMITER_WORKSHOP_IMPLEMENTATION_PLAN.md).

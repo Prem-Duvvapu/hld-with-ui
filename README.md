@@ -141,6 +141,14 @@ This models harmless read-only themes, with no authentication, real session libr
 replication, physical durability or production-performance guarantee. Four topics remain
 published. See [the staged plan](docs/SCALING_STATE_IMPLEMENTATION_PLAN.md).
 
+## Rate Limiter workshop (planned)
+
+[The Rate Limiter workshop handoff](docs/RATE_LIMITER_WORKSHOP_IMPLEMENTATION_PLAN.md)
+prepares the integrated `rate-limiter-workshop` case: ten stages, per-stage links to existing
+experiments with what each does not prove, and HLD-24A–E acceptance criteria. Nothing is
+implemented yet; it starts after the replication prerequisite is technically complete. See
+[HLD-24-PREP](docs/work-items/HLD-24-PREP.md) for what was reviewed and checked.
+
 ## Record your learning
 
 The first learning path separates saved answers from progress you explicitly record. Expand
