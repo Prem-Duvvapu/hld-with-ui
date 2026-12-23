@@ -25,6 +25,24 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Cache Maven wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('backend/.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Bootstrap Maven wrapper (bounded download retry)
+        if: ${{ hashFiles('backend/pom.xml') != '' }}
+        working-directory: backend
+        run: |
+          # Retries only the distribution download; builds and tests below run once.
+          for attempt in 1 2 3; do
+            if ./mvnw -B -q --version; then exit 0; fi
+            echo "Maven wrapper bootstrap attempt $attempt failed" >&2
+            sleep $((attempt * 15))
+          done
+          exit 1
       - name: Validate plan and launcher
         run: |
           node scripts/validate-plan.mjs
@@ -78,6 +96,24 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Cache Maven wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('backend/.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Bootstrap Maven wrapper (bounded download retry)
+        if: ${{ hashFiles('backend/pom.xml') != '' }}
+        working-directory: backend
+        run: |
+          # Retries only the distribution download; builds and tests below run once.
+          for attempt in 1 2 3; do
+            if ./mvnw -B -q --version; then exit 0; fi
+            echo "Maven wrapper bootstrap attempt $attempt failed" >&2
+            sleep $((attempt * 15))
+          done
+          exit 1
       - name: Package backend
         run: ./mvnw -B -q package -DskipTests
         working-directory: backend
@@ -149,6 +185,24 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Cache Maven wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('backend/.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Bootstrap Maven wrapper (bounded download retry)
+        if: ${{ hashFiles('backend/pom.xml') != '' }}
+        working-directory: backend
+        run: |
+          # Retries only the distribution download; builds and tests below run once.
+          for attempt in 1 2 3; do
+            if ./mvnw -B -q --version; then exit 0; fi
+            echo "Maven wrapper bootstrap attempt $attempt failed" >&2
+            sleep $((attempt * 15))
+          done
+          exit 1
       - name: Build executable jar
         run: ./mvnw -B -q package -DskipTests
         working-directory: backend

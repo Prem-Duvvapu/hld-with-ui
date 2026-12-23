@@ -1,10 +1,15 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { api, ApiClientError } from "./client";
 import {
   baselineInput,
   baselineResult,
   descriptor,
 } from "./deliveryTestFixtures";
+
+// The client lazily loads this module and compiles its Ajv schemas on first use. That
+// one-time setup took 3.5-3.8 s locally and exceeded the 5 s per-test limit under load,
+// so warm it with an explicit hook budget instead of charging it to one behavior test.
+beforeAll(() => import("./deliveryCompatibility"), 30_000);
 
 afterEach(() => vi.unstubAllGlobals());
 function respond(body: unknown, status = 200) {
