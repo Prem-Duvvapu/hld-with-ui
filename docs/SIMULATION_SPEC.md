@@ -532,7 +532,9 @@ scheduler and computes no displayed outcome metrics. Optional null input fields 
 canonically with Java's omitted-null echo. Atomic failure membership and historical worker/
 lookup facts remain explicit. [Decision 0047](decisions/0047-scaling-state-draft-integration.md)
 records the boundary. Historical core-only descriptions above do not describe current
-availability. Guided/design and human/hosted/publication gates remain separate.
+availability. [HLD-21D](work-items/HLD-21D.md) later added eight Java-targeted Guided
+checkpoints, inspectable Architecture and three manual Request sequences without changing
+model behavior or versions; human/hosted/publication gates remain separate.
 
 ## Unregistered authored replication foundation
 
