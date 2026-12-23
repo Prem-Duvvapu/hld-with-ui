@@ -157,8 +157,8 @@ published. See [the staged plan](docs/SCALING_STATE_IMPLEMENTATION_PLAN.md).
 
 [The Rate Limiter workshop handoff](docs/RATE_LIMITER_WORKSHOP_IMPLEMENTATION_PLAN.md)
 prepares the integrated `rate-limiter-workshop` case: ten stages, per-stage links to existing
-experiments with what each does not prove, and HLD-24A–E acceptance criteria. Nothing is
-implemented yet; it starts after the replication prerequisite is technically complete. See
+experiments with what each does not prove, and HLD-24A–E acceptance criteria. HLD-24A (PR #103)
+adds the draft catalog entry and the Requirements stage; HLD-24B–E remain. See
 [HLD-24-PREP](docs/work-items/HLD-24-PREP.md) for what was reviewed and checked.
 
 ## Record your learning
