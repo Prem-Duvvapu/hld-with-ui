@@ -135,9 +135,9 @@ Follow [the handoff](docs/PARTITIONING_IMPLEMENTATION_PLAN.md).
 
 [HLD-24-PREP](docs/work-items/HLD-24-PREP.md) adds a planning-only handoff for the integrated
 `rate-limiter-workshop` case: ten stages guided by Alex Xu Volume 1 chapter 4, experiment
-links with explicit non-proofs, HLD-24A–E acceptance and separate gates. No catalog entry,
-content or code exists. HLD-22C has registered replication's interactive draft, so HLD-24A
-may start (owner decision); follow [the handoff](docs/RATE_LIMITER_WORKSHOP_IMPLEMENTATION_PLAN.md).
+links with explicit non-proofs, HLD-24A–E acceptance and separate gates.
+HLD-24A (PR #103) has since added the draft catalog entry and the Requirements stage, after HLD-22C
+as the owner decided; follow [the handoff](docs/RATE_LIMITER_WORKSHOP_IMPLEMENTATION_PLAN.md) for HLD-24B–E.
 
 [HLD-22C](docs/work-items/HLD-22C.md) integrates strict replication descriptor/run APIs (HTTP
 1.18.0) and the direct draft `/draft/topics/replication`: nine editable Java presets with

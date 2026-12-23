@@ -72,7 +72,7 @@ gate is claimed: this contribution changes only docs.
 
 No new simulator is proposed. Leases, regional reconciliation, hot-key sharding and races are
 taught as authored reasoning with explicit bounds, linked to analogous experiments that do not
-execute them. Next work is HLD-24A; HLD-22C merged in PR #100 on 2026-12-23, so it may start.
+execute them. HLD-22C merged in PR #100 and HLD-24A merged in PR #103 on 2026-12-23; next is HLD-24B.
 
 ## Owner decisions (2026-12-23)
 
