@@ -41,5 +41,5 @@ automatic balancing, compound keys and cross-partition transactions remain out o
 
 ## Verification
 
-HLD-23A must record executed placement, fan-out, skew, hot-key, moved-record, rejection,
-immutability, replay, isolation and maximum-bound serialization checks in its work item.
+[HLD-23A](../work-items/HLD-23A.md) records the executed placement, fan-out, skew, hot-key,
+moved-record, rejection, immutability, replay, isolation and maximum-bound serialization checks.
