@@ -84,15 +84,15 @@ verification belongs in each work item/PR;
 human/hosted/prerequisite publication gates remain open. No actual notification endpoints,
 provider, physical database or combined pipeline simulator are introduced by these stages.
 
-## Current scaling-state Java core
+## Scaling-state Java core (historical HLD-21A/B foundation)
 
 [HLD-21A](work-items/HLD-21A.md) adds the pure Java core for preference ownership and
 application-node capacity, with nine scenarios and immutable returned evidence. Its
 [handoff](SCALING_STATE_IMPLEMENTATION_PLAN.md) and [HLD-21B](work-items/HLD-21B.md) record
-closed standalone contract/golden evidence. Strict API and runnable frontend registration
-are the next bounded contribution, followed by Guided/design views.
-It is not an available topic; current catalog/discovery and all earlier models remain
-unchanged. This foundation supports the later Rate Limiter workshop, which also requires
+closed standalone contract/golden evidence. At that point strict API and frontend
+registration were still pending; HLD-21C and HLD-21D (below) have since delivered the
+direct draft with six views. It remains outside published discovery, and all earlier
+models remain unchanged. This foundation supports the later Rate Limiter workshop, which also requires
 replication. Consult the work item/PR for actual verification and remaining gates.
 
 ## 1. Objective and scope

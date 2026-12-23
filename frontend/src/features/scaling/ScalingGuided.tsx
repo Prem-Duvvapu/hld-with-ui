@@ -54,7 +54,10 @@ export function ScalingGuided({
               {event.requestId && <p>Request {event.requestId}</p>}
               {event.scheduleId && (
                 <p>
-                  Authored fault {event.scheduleId} · node {event.nodeId}
+                  Authored fault {event.scheduleId} ·{" "}
+                  {event.nodeId === "session-store"
+                    ? "shared store session-store"
+                    : `application node ${event.nodeId}`}
                 </p>
               )}
               {event.affectedRequestIds && (

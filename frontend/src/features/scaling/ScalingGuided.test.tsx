@@ -67,6 +67,14 @@ it.each(checkpoints)(
     });
     expect(evidence).toHaveTextContent(event.explanation);
     expect(evidence).toHaveTextContent(`${event.timeMs} ms`);
+    if (event.scheduleId) {
+      // A store fault names the shared store, never an application node.
+      const store = event.kind.startsWith("STORE_");
+      expect(evidence).toHaveTextContent(
+        `Authored fault ${event.scheduleId} · ${store ? "shared store session-store" : `application node ${event.nodeId}`}`,
+      );
+      expect(evidence).not.toHaveTextContent("node session-store");
+    }
     for (const request of event.postState.requests) {
       expect(
         screen.getByRole("article", {
