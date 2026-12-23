@@ -1,0 +1,34 @@
+[
+  {
+    "id": "alex-xu-replication",
+    "title": "System Design Interview — An Insider’s Guide, Volume 1, chapter 1",
+    "author": "Alex Xu",
+    "organization": "ByteByteGo",
+    "url": "https://github.com/aasthas2022/SDE-Interview-and-Prep-Roadmap/blob/main/System%20Design/Resources/System%20Design%20Interview%20by%20Alex%20Xu.pdf",
+    "sourceType": "book-chapter",
+    "relevantSections": "Database replication text, one-based PDF pages 12–14 of the owner-linked 269-page edition, consulted 2026-12-21 for HLD-22A. No whole chapter, figures, Chapter 6 or Volume 2 review is claimed; this integration added no new book consultation.",
+    "supports": "Primary coverage reference for read/write placement across a primary and copies and for the caution that a promoted copy may lag. All teaching prose, examples and diagrams are original.",
+    "reviewedAt": "2026-12-21",
+    "accessStatus": "available"
+  },
+  {
+    "id": "postgresql-synchronous-replication",
+    "title": "PostgreSQL 19 documentation: Synchronous Replication",
+    "organization": "PostgreSQL Global Development Group",
+    "url": "https://www.postgresql.org/docs/19/warm-standby.html#SYNCHRONOUS-REPLICATION",
+    "sourceType": "documentation",
+    "relevantSections": "Section 26.2.8 Synchronous Replication, consulted 2026-12-21 for HLD-22A; only the read-your-writes introductory paragraph was seen. No full section review is claimed.",
+    "supports": "A product can make a commit wait for a standby at different points, so a confirmed write and a fresh standby read are different promises. No PostgreSQL behavior is emulated.",
+    "reviewedAt": "2026-12-21"
+  },
+  {
+    "id": "postgresql-synchronous-commit",
+    "title": "PostgreSQL 19 documentation: synchronous_commit",
+    "organization": "PostgreSQL Global Development Group",
+    "url": "https://www.postgresql.org/docs/19/runtime-config-wal.html#GUC-SYNCHRONOUS-COMMIT",
+    "sourceType": "documentation",
+    "relevantSections": "Section 19.5.1, synchronous_commit setting, consulted 2026-12-21 for HLD-22A.",
+    "supports": "Waiting points such as standby receipt, durable flush and standby visibility are distinct settings. The model's three logical conditions are teaching names, not these product settings, and model no disk durability.",
+    "reviewedAt": "2026-12-21"
+  }
+]

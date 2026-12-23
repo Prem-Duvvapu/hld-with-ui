@@ -445,3 +445,6 @@ No catalog/API/UI capability is registered. See [decision0049](decisions/0049-re
 and [the handoff](REPLICATION_IMPLEMENTATION_PLAN.md); actual verification is recorded in its work item.
 [HLD-22B](work-items/HLD-22B.md) adds closed standalone schemas and 13 configured-Java pairs
 without HTTP/OpenAPI registration; the content gate checks every pair.
+[HLD-22C](work-items/HLD-22C.md) registers strict descriptor/run endpoints (HTTP 1.18.0)
+behind the shared resource guards and one catalog-derived draft route. React renders Java
+snapshots and validates them against the canonical schemas; it computes no outcome.

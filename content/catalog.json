@@ -435,5 +435,35 @@
       "google-sre-resource-pressure"
     ],
     "checkpointsPath": "topics/scaling-state/checkpoints.json"
+  },
+  {
+    "id": "replication",
+    "kind": "topic",
+    "title": "Replication",
+    "summary": "A successful write response and a fresh follower read are different promises. Compare acknowledgment conditions, received versus applied prefixes and explicit promotion after leader loss.",
+    "category": "Data & Storage",
+    "level": "Intermediate",
+    "order": 14,
+    "status": "draft",
+    "prerequisites": ["data-access-models"],
+    "outcomes": [
+      "Predict a follower read from its applied prefix rather than the write response.",
+      "Compare when each acknowledgment condition answers and what it guarantees.",
+      "Diagnose an acknowledged write missing after promoting a lagging follower.",
+      "Separate an uncertain caller from whether the write's effect survived."
+    ],
+    "capabilities": ["study", "simulation", "practice"],
+    "lessonPath": "topics/replication/lesson.md",
+    "questionsPath": "topics/replication/questions.json",
+    "resourcesPath": "topics/replication/resources.json",
+    "simulationIds": ["replication"],
+    "estimatorIds": [],
+    "contentVersion": "1.0.0",
+    "reviewedAt": "2026-12-23",
+    "sourceIds": [
+      "alex-xu-replication",
+      "postgresql-synchronous-replication",
+      "postgresql-synchronous-commit"
+    ]
   }
 ]

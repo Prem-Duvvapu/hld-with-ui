@@ -45,7 +45,8 @@ export function supportsDraftTopicResume(id: string) {
     id === "transactions-isolation" ||
     id === "timeouts-retries" ||
     id === "idempotency" ||
-    id === "scaling-state"
+    id === "scaling-state" ||
+    id === "replication"
   );
 }
 

@@ -25,6 +25,7 @@ import "./validate-replication-contract.fixtures.mjs";
 import "./validate-retry-http-contract.fixtures.mjs";
 import "./validate-idempotency-http-contract.fixtures.mjs";
 import "./validate-scaling-http-contract.fixtures.mjs";
+import "./validate-replication-http-contract.fixtures.mjs";
 import "./validate-workshop-http-contract.fixtures.mjs";
 import "./validate-atomicity-http-contract.fixtures.mjs";
 import "./event-selector-capabilities.fixtures.mjs";

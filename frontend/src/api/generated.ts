@@ -593,6 +593,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/simulations/replication": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Describe the Replication model and scenarios
+     * @description Returns the nine actual Java presets with prediction prompts, authoritative finite bounds, versions and explicit model assumptions.
+     */
+    get: operations["getReplicationDescriptor"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/simulations/replication/runs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Run a bounded leader/follower action program
+     * @description Strict bounded input runs the pure Java logical replication model. Unknown fields, duplicate keys, trailing tokens, coercions and invalid references fail before execution. Shared byte and synchronous admission guards apply; only complete model results are returned.
+     */
+    post: operations["runReplication"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3285,6 +3325,214 @@ export interface components {
       question: string;
       input: components["schemas"]["ScalingStateInput"];
     };
+    /**
+     * Replication input
+     * @description Closed parsed shape, finite bounds and per-kind field applicability for the logical leader/follower model. Java additionally checks unique action/write identities, authored write references and nondecreasing virtual time. JSON Schema does not prove execution, duplicate JSON-key rejection or integer token spelling.
+     */
+    ReplicationInput: {
+      /** @constant */
+      schemaVersion: "1.0";
+      /** @constant */
+      modelVersion: "1.0.0";
+      ackPolicy: components["schemas"]["ReplicationAckPolicy"];
+      initialValue: components["schemas"]["ReplicationValue"];
+      /** @description 1–32 authored actions with at most 12 WRITE actions. Java checks nondecreasing time, unique IDs and write references. */
+      actions: components["schemas"]["ReplicationAction"][];
+    };
+    /** @description Authored action or write identity; Java checks uniqueness and references. */
+    ReplicationIdentifier: string;
+    /** @enum {unknown} */
+    ReplicationActionKind:
+      | "WRITE"
+      | "TRANSFER"
+      | "APPLY"
+      | "READ"
+      | "LOSE_LEADER"
+      | "LOSE_REPLICA"
+      | "PROMOTE";
+    /** @enum {unknown} */
+    ReplicationNodeId: "LEADER" | "REPLICA";
+    /** @enum {unknown} */
+    ReplicationAckPolicy: "LOCAL" | "REPLICA_RECEIVED" | "REPLICA_APPLIED";
+    ReplicationTimeMs: number;
+    ReplicationValue: number;
+    /** @description WRITE uses writeId/value, TRANSFER and APPLY use throughWriteId and READ uses target. Inapplicable fields may be omitted or null. */
+    ReplicationAction: {
+      id: components["schemas"]["ReplicationIdentifier"];
+      timeMs: components["schemas"]["ReplicationTimeMs"];
+      kind: components["schemas"]["ReplicationActionKind"];
+      writeId?: components["schemas"]["ReplicationIdentifier"] | null;
+      value?: components["schemas"]["ReplicationValue"] | null;
+      throughWriteId?: components["schemas"]["ReplicationIdentifier"] | null;
+      target?: components["schemas"]["ReplicationNodeId"] | null;
+    } & (unknown & unknown & unknown);
+    /**
+     * Replication result
+     * @description Closed completed result for the logical leader/follower model. Configured serialization omits absent facts, so explicit null facts are invalid. The schema checks local applicability only; Java owns prefix contents, acknowledgment timing, references, accounting and replay.
+     */
+    ReplicationResult: {
+      /** @constant */
+      schemaVersion: "1.0";
+      /** @constant */
+      modelVersion: "1.0.0";
+      /** @constant */
+      simulationId: "replication";
+      /** @constant */
+      status: "completed";
+      input: components["schemas"]["ReplicationInput"];
+      assumptions: string[];
+      initialState: components["schemas"]["ReplicationSnapshot"];
+      events: components["schemas"]["ReplicationEvent"][];
+      finalState: components["schemas"]["ReplicationSnapshot"];
+      metrics: components["schemas"]["ReplicationMetrics"];
+    };
+    /** @enum {unknown} */
+    ReplicationCallerStatus:
+      "NOT_STARTED" | "REJECTED" | "WAITING" | "ACKNOWLEDGED" | "UNCERTAIN";
+    /** @enum {unknown} */
+    ReplicationOutcome: "EXECUTED" | "NO_CHANGE" | "REJECTED";
+    /** @enum {unknown} */
+    ReplicationFreshness:
+      | "CURRENT_LEADER_PREFIX"
+      | "BEHIND_LEADER_PREFIX"
+      | "NO_LEADER_REFERENCE"
+      | "UNAVAILABLE";
+    ReplicationEntry: {
+      writeId: components["schemas"]["ReplicationIdentifier"];
+      /** @enum {unknown} */
+      epoch: 1 | 2;
+      position: number;
+      value: components["schemas"]["ReplicationValue"];
+    };
+    ReplicationNodeState: {
+      id: components["schemas"]["ReplicationNodeId"];
+      available: boolean;
+      received: components["schemas"]["ReplicationEntry"][];
+      applied: components["schemas"]["ReplicationEntry"][];
+      visibleValue: components["schemas"]["ReplicationValue"];
+    };
+    /** @description Original caller knowledge. Accepted writes keep their accepting node, epoch and position; only acknowledged writes carry acknowledgedAtMs. Unstarted and rejected writes have no placement. */
+    ReplicationWriteState: {
+      id: components["schemas"]["ReplicationIdentifier"];
+      value: components["schemas"]["ReplicationValue"];
+      callerStatus: components["schemas"]["ReplicationCallerStatus"];
+      acceptedAtMs?: components["schemas"]["ReplicationTimeMs"];
+      acknowledgedAtMs?: components["schemas"]["ReplicationTimeMs"];
+      acceptingNode?: components["schemas"]["ReplicationNodeId"];
+      /** @enum {unknown} */
+      epoch?: 1 | 2;
+      position?: number;
+    } & (unknown & unknown & unknown);
+    /** @description An unavailable node returns no value. With no active leader there is no comparable reference write, so the read is not labeled fresh. A behind read names the active leader's newer applied write. */
+    ReplicationRead: {
+      actionId: components["schemas"]["ReplicationIdentifier"];
+      timeMs: components["schemas"]["ReplicationTimeMs"];
+      node: components["schemas"]["ReplicationNodeId"];
+      value?: components["schemas"]["ReplicationValue"];
+      observedWriteId?: components["schemas"]["ReplicationIdentifier"];
+      referenceWriteId?: components["schemas"]["ReplicationIdentifier"];
+      freshness: components["schemas"]["ReplicationFreshness"];
+    } & (unknown & unknown & unknown & unknown);
+    /** @description A complete logical snapshot. Before promotion the epoch is 1, any active leader is the original leader and no missing-on-promotion identity exists. After the one supported promotion the epoch is 2 and any active leader is the promoted follower. An absent activeLeader means no node currently accepts writes. */
+    ReplicationSnapshot: {
+      timeMs: components["schemas"]["ReplicationTimeMs"];
+      activeLeader?: components["schemas"]["ReplicationNodeId"];
+      /** @enum {unknown} */
+      epoch: 1 | 2;
+      promoted: boolean;
+      leader: {
+        /** @constant */
+        id?: "LEADER";
+      } & components["schemas"]["ReplicationNodeState"];
+      replica: {
+        /** @constant */
+        id?: "REPLICA";
+      } & components["schemas"]["ReplicationNodeState"];
+      writes: components["schemas"]["ReplicationWriteState"][];
+      reads: components["schemas"]["ReplicationRead"][];
+      acknowledgedMissingOnPromotion: components["schemas"]["ReplicationIdentifier"][];
+    } & (unknown & unknown & unknown);
+    /** @description Rejected and unchanged actions create no new caller knowledge. Only WRITE, TRANSFER and APPLY can acknowledge; only node loss can create uncertainty. Only TRANSFER, APPLY and repeated loss can be unchanged. */
+    ReplicationEvent: {
+      sequence: number;
+      actionId: components["schemas"]["ReplicationIdentifier"];
+      timeMs: components["schemas"]["ReplicationTimeMs"];
+      kind: components["schemas"]["ReplicationActionKind"];
+      outcome: components["schemas"]["ReplicationOutcome"];
+      explanation: string;
+      newlyAcknowledgedWriteIds: components["schemas"]["ReplicationIdentifier"][];
+      newlyUncertainWriteIds: components["schemas"]["ReplicationIdentifier"][];
+      postState: components["schemas"]["ReplicationSnapshot"];
+    } & (unknown & unknown & unknown & unknown & unknown);
+    /** @description Java-owned counts. Action counts use the authored action population, caller counts use the authored write population and read counts use READ actions. Java checks the arithmetic. */
+    ReplicationMetrics: {
+      authoredActions: number;
+      executedActions: number;
+      rejectedActions: number;
+      noChangeActions: number;
+      authoredWrites: number;
+      acknowledgedWrites: number;
+      waitingWrites: number;
+      uncertainWrites: number;
+      rejectedWrites: number;
+      successfulReads: number;
+      unavailableReads: number;
+      behindLeaderReads: number;
+      acknowledgedMissingOnPromotion: components["schemas"]["ReplicationIdentifier"][];
+    };
+    /**
+     * Replication model descriptor
+     * @description Closed metadata and actual Java presets for the logical leader/follower model. Schema checks shape; Java owns execution. No database product, durability or production timing guarantee.
+     */
+    ReplicationDescriptor: {
+      /** @constant */
+      id: "replication";
+      title: string;
+      /** @constant */
+      kind: "simulation";
+      /** @constant */
+      schemaVersion: "1.0";
+      /** @constant */
+      modelVersion: "1.0.0";
+      description: string;
+      /** @constant */
+      defaultPresetId: "local-stale-read";
+      limits: components["schemas"]["ReplicationLimits"];
+      presets: components["schemas"]["ReplicationPreset"][];
+      assumptions: string[];
+    };
+    ReplicationLimits: {
+      /** @constant */
+      minActions: 1;
+      /** @constant */
+      maxActions: 32;
+      /** @constant */
+      maxWrites: 12;
+      /** @constant */
+      maxTimeMs: 10000;
+      /** @constant */
+      maxValue: 100;
+      /** @constant */
+      maxIdLength: 32;
+      /** @constant */
+      maxEvents: 32;
+    };
+    ReplicationPreset: {
+      /** @enum {string} */
+      id:
+        | "local-stale-read"
+        | "received-not-visible"
+        | "wait-for-apply"
+        | "local-ack-loss"
+        | "received-survives"
+        | "uncertain-retained"
+        | "replica-loss-waits"
+        | "new-epoch-write"
+        | "equal-time-copy-loss";
+      title: string;
+      question: string;
+      input: components["schemas"]["ReplicationInput"];
+    };
   };
   responses: never;
   parameters: {
@@ -4516,6 +4764,97 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ScalingStateResult"];
+        };
+      };
+      /** @description Structured error */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description request_too_large: raw API POST body exceeds the configured byte limit (default 256 KiB), including unknown-length/chunked bodies. No model executes. */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description result_too_large: complete serialized result exceeds the response limit. A structured error replaces the result; no partial successful JSON is sent. Reduce workload before retrying. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description internal_error: unexpected model or serialization failure, distinct from intentional whole-result byte limits. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+      /** @description simulation_busy: all process-local run slots are occupied. Try again explicitly after the Retry-After hint; it does not guarantee capacity is free. */
+      503: {
+        headers: {
+          /** @description Retry hint in seconds. Capacity may remain occupied. */
+          "Retry-After"?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiError"];
+        };
+      };
+    };
+  };
+  getReplicationDescriptor: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReplicationDescriptor"];
+        };
+      };
+    };
+  };
+  runReplication: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReplicationInput"];
+      };
+    };
+    responses: {
+      /** @description Successful response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReplicationResult"];
         };
       };
       /** @description Structured error */

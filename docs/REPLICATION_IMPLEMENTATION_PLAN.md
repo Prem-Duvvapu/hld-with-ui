@@ -80,6 +80,8 @@ results own their collections; all state is run-local. No random choice is used.
    `early-rejections`, `no-leader-reads` and `promoted-wait-then-loss` contract fixtures.
 3. HLD-22C: strict descriptor/run transport, resource guards and generated compatibility;
    register one direct draft only when editable Playground/Study/Practice genuinely work.
+   Implemented in [HLD-22C](work-items/HLD-22C.md): HTTP 1.18.0, `/draft/topics/replication`,
+   nine presets with prediction prompts, an original lesson and eight Practice questions.
 4. HLD-22D: eight semantic Guided checkpoints, inspectable Architecture and three original
    manual sequences with complete Java-verified state and text equivalents.
 5. Technical UI/accessibility/zoom checks, human teach-back/screen-reader, hosted artifact

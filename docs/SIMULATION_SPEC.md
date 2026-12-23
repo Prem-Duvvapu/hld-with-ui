@@ -553,4 +553,6 @@ catalog or React capability. See [the handoff](REPLICATION_IMPLEMENTATION_PLAN.m
 [HLD-22B](work-items/HLD-22B.md) adds closed standalone input/result schemas and 13 actual
 configured-Java pairs. Ordinary golden verification does not write. Schemas enforce parsed
 shape, bounds, per-kind field applicability and omitted null result facts; Java still owns
-identities, references, temporal order, prefix contents and accounting. No HTTP is registered.
+identities, references, temporal order, prefix contents and accounting.
+[HLD-22C](work-items/HLD-22C.md) registers strict HTTP 1.18.0 transport and the direct draft;
+presets gain prediction prompts only, with model/schema versions and goldens unchanged.
