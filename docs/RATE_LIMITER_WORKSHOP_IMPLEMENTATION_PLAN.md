@@ -1,7 +1,8 @@
 # Rate Limiter workshop implementation handoff
 
-Status: **planning only** (2026-12-23). No catalog entry, workshop resource, API, Java test or
-frontend view for `rate-limiter-workshop` exists. [HLD-24-PREP](work-items/HLD-24-PREP.md)
+Status: **HLD-24A in progress** (2026-12-23). The owner accepted starting after HLD-22C.
+[HLD-24A](work-items/HLD-24A.md) adds the draft catalog row and a Requirements-only workshop
+with three catalog-derived experiment links. [HLD-24-PREP](work-items/HLD-24-PREP.md)
 records what was reviewed and actually checked for this handoff.
 
 ## Learning outcome and boundary

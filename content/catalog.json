@@ -465,5 +465,37 @@
       "postgresql-synchronous-replication",
       "postgresql-synchronous-commit"
     ]
+  },
+  {
+    "id": "rate-limiter-workshop",
+    "kind": "case-study",
+    "title": "Rate Limiter Workshop",
+    "summary": "Design and defend server-side rate limiting for a multi-tenant API: rule identity and scope, what a 429 promises, and explicit overshoot bounds. Draft stages start with Requirements.",
+    "category": "Case Studies",
+    "level": "Intermediate",
+    "order": 15,
+    "status": "draft",
+    "prerequisites": [
+      "distributed-rate-limiter",
+      "scaling-state",
+      "replication"
+    ],
+    "outcomes": [
+      "Name each rule's operation, identity, scope and allowance, and why the server enforces it.",
+      "Separate allowed, rejected, bypassed and unavailable decisions and what a 429 promises.",
+      "Choose hard or soft limits with an explicit overshoot tolerance, one objective and non-goals."
+    ],
+    "capabilities": ["case-study"],
+    "workshopPath": "case-studies/rate-limiter-workshop/workshop.json",
+    "resourcesPath": "case-studies/rate-limiter-workshop/resources.json",
+    "simulationIds": [],
+    "estimatorIds": [],
+    "contentVersion": "1.0.0",
+    "reviewedAt": "2026-12-23",
+    "sourceIds": [
+      "alex-xu-rate-limiter-v1",
+      "rfc-6585-429",
+      "rfc-9110-retry-after"
+    ]
   }
 ]
