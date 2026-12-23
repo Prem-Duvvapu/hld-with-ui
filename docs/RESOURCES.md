@@ -155,3 +155,18 @@ and [WAL response settings](https://www.postgresql.org/docs/19/runtime-config-wa
 check the distinction between receipt, physical flush and application/visibility. The Java
 model implements only declared logical memory prefixes, not PostgreSQL, disk flushing,
 election, quorum or production durability. See [the handoff](REPLICATION_IMPLEMENTATION_PLAN.md).
+
+## Partitioning handoff consultation (2026-12-23)
+
+Alex Xu Volume1, owner-linked PDF, one-based pages 28–30 (Chapter 1 sharding), 71–81 and 85
+(Chapter 5 rehashing problem, ring and virtual-node introduction, wrap-up) and 93–94
+(Chapter 6 data partition) were read as extracted text; figures were not reviewed and no
+whole-chapter or Volume 2 review is claimed. MongoDB's
+[ranged sharding](https://www.mongodb.com/docs/manual/core/ranged-sharding/),
+[hashed sharding](https://www.mongodb.com/docs/manual/core/hashed-sharding/) and
+[targeted versus broadcast operations](https://www.mongodb.com/docs/manual/core/sharded-cluster-query-router/)
+pages check routing distinctions only. The existing `dynamo-paper` entry was consulted for
+sections 4.2 and the first part of 6.2. The public-domain
+[MurmurHash3 source](https://github.com/aappleby/smhasher/blob/master/src/MurmurHash3.cpp)
+supplies the fixed `fmix32` finalizer. Examples and logic are original; no product is
+emulated. See [the handoff](PARTITIONING_IMPLEMENTATION_PLAN.md).
