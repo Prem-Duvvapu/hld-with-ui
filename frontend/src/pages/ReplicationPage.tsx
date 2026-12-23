@@ -6,6 +6,7 @@ import { ModuleShell } from "../components/ModuleShell";
 import { StudyView } from "../features/learning/StudyView";
 import { PracticeView } from "../features/learning/PracticeView";
 import { ReplicationPlayground } from "../features/replication/ReplicationPlayground";
+import { ReplicationGuided } from "../features/replication/ReplicationGuided";
 import { NotFoundPage } from "./NotFoundPage";
 const id = "replication";
 export function ReplicationPage() {
@@ -23,16 +24,16 @@ export function ReplicationPage() {
       api.draftTopic(id, request.signal),
       api.getReplication(request.signal),
     ])
-      .then(([topic, descriptor]) => {
+      .then(async ([topic, descriptor]) => {
         if (!active) return;
         if (
           topic.topic?.id !== id ||
           topic.topic.kind !== "topic" ||
           topic.topic.status !== "draft" ||
           !Array.isArray(topic.topic.capabilities) ||
-          topic.topic.capabilities.length !== 3 ||
-          !(["study", "simulation", "practice"] as const).every((capability) =>
-            topic.topic.capabilities.includes(capability),
+          topic.topic.capabilities.length !== 4 ||
+          !(["study", "simulation", "guided", "practice"] as const).every(
+            (capability) => topic.topic.capabilities.includes(capability),
           ) ||
           !Array.isArray(topic.topic.simulationIds) ||
           topic.topic.simulationIds.length !== 1 ||
@@ -46,7 +47,7 @@ export function ReplicationPage() {
               question.topicId !== id || typeof question.id !== "string",
           ) ||
           !Array.isArray(topic.checkpoints) ||
-          topic.checkpoints.length > 0 ||
+          !topic.checkpoints.length ||
           descriptor.id !== id
         ) {
           setError(
@@ -54,7 +55,10 @@ export function ReplicationPage() {
           );
           return;
         }
-        setData({ topic, descriptor });
+        const { assertReplicationCheckpoints } =
+          await import("../api/replicationCompatibility");
+        assertReplicationCheckpoints(topic.checkpoints, descriptor);
+        if (active) setData({ topic, descriptor });
       })
       .catch((cause: unknown) => {
         if (!active) return;
@@ -102,7 +106,7 @@ export function ReplicationPage() {
         <p className="eyebrow">Draft learning module</p>
         <p>
           Separate a successful write response from a fresh follower read.
-          Explore the Java evidence through this direct review link. Guided,
+          Explore the Java evidence through this direct review link.
           Architecture and sequence views are not available yet; human, hosted
           and publication review remain pending.
         </p>
@@ -111,6 +115,7 @@ export function ReplicationPage() {
         topic={data.topic.topic}
         tabs={[
           { id: "playground", label: "Playground" },
+          { id: "guided", label: "Guided" },
           { id: "study", label: "Study" },
           { id: "practice", label: "Practice" },
         ]}
@@ -120,6 +125,13 @@ export function ReplicationPage() {
             <ReplicationPlayground
               key={`${data.topic.topic.contentVersion}/${data.descriptor.modelVersion}`}
               descriptor={data.descriptor}
+            />
+          ),
+          guided: (
+            <ReplicationGuided
+              checkpoints={data.topic.checkpoints}
+              descriptor={data.descriptor}
+              contentVersion={data.topic.topic.contentVersion}
             />
           ),
           study: (

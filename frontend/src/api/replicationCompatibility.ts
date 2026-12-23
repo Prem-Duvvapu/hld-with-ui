@@ -2,7 +2,9 @@ import Ajv2020 from "ajv/dist/2020.js";
 import inputSchema from "../../../contracts/replication.input.schema.json";
 import resultSchema from "../../../contracts/replication.result.schema.json";
 import descriptorSchema from "../../../contracts/replication.descriptor.schema.json";
+import checkpointsSchema from "../../../contracts/checkpoints.schema.json";
 import type {
+  GuidedCheckpoint,
   ReplicationDescriptor,
   ReplicationInput,
   ReplicationResult,
@@ -16,6 +18,35 @@ const ajv = new Ajv2020({
 const validInput = ajv.compile(inputSchema);
 const validResult = ajv.compile(resultSchema);
 const validDescriptor = ajv.compile(descriptorSchema);
+const validCheckpoints = ajv.compile(checkpointsSchema);
+
+/** Every checkpoint must name an authored action of its preset with the same kind. */
+export function assertReplicationCheckpoints(
+  body: unknown,
+  descriptor: ReplicationDescriptor,
+): void {
+  if (!validCheckpoints(body)) throw new ReplicationCompatibilityError();
+  const checkpoints = body as GuidedCheckpoint[];
+  const ids = checkpoints.map((checkpoint) => checkpoint.id);
+  if (
+    new Set(ids).size !== ids.length ||
+    !checkpoints.every((checkpoint) => {
+      const actionId = (checkpoint.target as { actionId?: unknown }).actionId;
+      const preset = descriptor.presets.find(
+        (item) => item.id === checkpoint.presetId,
+      );
+      return (
+        checkpoint.simulationId === "replication" &&
+        typeof actionId === "string" &&
+        preset?.input.actions.some(
+          (action) =>
+            action.id === actionId && action.kind === checkpoint.target.kind,
+        ) === true
+      );
+    })
+  )
+    throw new ReplicationCompatibilityError();
+}
 
 export class ReplicationCompatibilityError extends Error {
   constructor() {
