@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "rate-limiter-workshop",
-  "contentVersion": "1.0.0",
-  "introduction": "# Rate Limiter Workshop: Decide What a 429 Promises\n\nA tenant's script floods a public parts API while other tenants keep working. Before choosing an algorithm or a counter store, decide what is limited, for whom, where it is enforced and what a rejection means.\n\nStart with **Requirements**: attempt an explanation, compare it with the reference, then revise it. This first draft stage links to separate working Java models; it does not run a gateway, a counter store or a combined rate-limiter simulation.",
+  "contentVersion": "1.1.0",
+  "introduction": "# Rate Limiter Workshop: Decide What a 429 Promises\n\nA tenant's script floods a public parts API while other tenants keep working. Before choosing an algorithm or a counter store, decide what is limited, for whom, where it is enforced and what a rejection means.\n\nWork through **Requirements, Estimates, API and Data**: attempt an explanation, compare it with the reference, then revise it. These draft stages link to separate working Java models; it does not run a gateway, a counter store or a combined rate-limiter simulation.",
   "invariant": "Within one declared enforcement scope, admitted requests never exceed a rule's allowance plus its declared overshoot bound, and every admitted request is either counted against exactly one rule state or recorded as bypassed.",
   "stages": [
     {
@@ -57,6 +57,132 @@
         "alex-xu-rate-limiter-v1",
         "rfc-6585-429",
         "rfc-9110-retry-after"
+      ],
+      "walkthroughs": []
+    },
+    {
+      "id": "estimates",
+      "title": "Estimates",
+      "prompt": "Estimate the limiter's own workload for parts-api before choosing a counter store. Derive daily, mean and peak counter decisions with units, the concurrency a decision latency implies, and how much counter state exists at once. Say which Calculator output does not describe overwritten counters, which number changes when the peak factor or the number of identities changes, and which resource is likely to limit the design first.",
+      "reference": "### Count decisions, not just requests\n\nAssume 50,000 API keys are active each day and each sends 2,000 rule-checked requests. Every such request makes one counter decision for its rule, so one Calculator request stands for one counter decision here. These are illustrative assumptions, not measurements.\n\n| Quantity | Value | How |\n| --- | --- | --- |\n| Daily decisions | **100,000,000 decisions/day** | 50,000 keys × 2,000 |\n| Mean rate | **1,157.41 decisions/s** | ÷ 86,400 s |\n| Peak rate (factor 6) | **6,944.44 decisions/s** | × 6 |\n| Peak with 50% headroom | **10,416.67 decisions/s** | × 1.5 |\n| Concurrent decisions at 1 ms each | **6.94 decisions** | peak × 0.001 s |\n\nDoubling the peak factor to 12 doubles the peak to **13,888.89 decisions/s** while the daily total stays the same. The mean concurrency is not a worker or connection pool size; bursts and latency tails need their own allowance.\n\n### Counter state is small and overwritten\n\nA counter is updated in place, not appended. With 50,000 R1 key counters plus an assumed 2,000 R2 tenant counters and an assumed 200 bytes per counter including overhead, live state is about **10.4 MB**, or **31.2 MB** with three copies. The Calculator's storage output multiplies daily writes by record size and retention (here **20.00 GB** for 0.2 kB and one day). That formula describes accumulated records, so it **does not apply** to counters; ignore it for this design.\n\nThe number that grows with abuse is identity count: one million invented identities × 200 bytes is about 200 MB. Bound which identities can create counters, for example by authenticating before keyed limits.\n\n### What limits first\n\nMemory is not the first limit. Operation rate on the shared store, one hot key's single counter, and the extra round trip on every request are. Keep these as hypotheses to check with operational evidence; the numbers here are not a store benchmark.\n\n### Explain it simply\n\n**To a teammate:** “We make about 7,000 counter decisions a second at peak. The counters fit in a few megabytes, so memory is not our problem; the rate on one store and on one busy key is.”\n\n**Changed condition:** If keys rotate to dodge limits, the decision rate stays similar but counter state grows with each new identity. Say which number moves and which control bounds it.",
+      "rubric": [
+        {
+          "id": "population",
+          "prompt": "I defined one counter decision per rule-checked request and kept it separate from other request counts."
+        },
+        {
+          "id": "arithmetic",
+          "prompt": "I derived daily, mean, peak, headroom and concurrency values with units."
+        },
+        {
+          "id": "state",
+          "prompt": "I sized live counter state separately and said why the Calculator storage output does not apply."
+        },
+        {
+          "id": "first-limit",
+          "prompt": "I named store operation rate, a hot key or the extra round trip as the likely first limit, not memory."
+        },
+        {
+          "id": "sensitivity",
+          "prompt": "I explained what changes with a higher peak factor or many new identities."
+        }
+      ],
+      "experimentLinks": [
+        {
+          "topicId": "capacity-estimation",
+          "label": "Calculate the counter-decision workload",
+          "instruction": "Enter daily active users 50000, requests per user per day 2000, peak factor 6, read percentage 0, record size 0.2 kB, response size 0.5 kB, retention 1 day, copies 3, mean latency 1 ms and headroom 50%. Compare peak, headroom and concurrency with the table, then change only the peak factor to 12. One request means one counter decision. The storage output accumulates daily writes and does not describe overwritten counters; the Calculator also does not show a hot key or latency percentiles."
+        }
+      ],
+      "sourceIds": [
+        "alex-xu-rate-limiter-v1"
+      ],
+      "walkthroughs": []
+    },
+    {
+      "id": "api",
+      "title": "API",
+      "prompt": "Specify what parts-api returns for an allowed request, an exhausted R1 quota and a limiter that cannot decide. Choose status codes, the Retry-After value and any quota headers, and say what each promises. Explain how a millisecond delay becomes a header value, why the same Retry-After for many callers can synchronize them, and what you return when a decision was bypassed or unavailable.",
+      "reference": "### One response contract per decision\n\n| Decision | Status | Headers | Promise |\n| --- | --- | --- | --- |\n| `allowed` | The operation's normal status | Optional quota snapshot | Checked and counted; nothing about later requests |\n| `rejected` | 429 | `Retry-After` in whole seconds; optional quota snapshot | This caller exceeded this rule now |\n| `unavailable` | 503 | Optional `Retry-After` for the outage, not the quota | We could not check; not quota exhaustion |\n| `bypassed` | The operation's normal status | No quota snapshot | Not checked; recorded separately as a bypass |\n\nReturning 429 during a counter outage would tell a well-behaved caller it misbehaved. Returning a remaining-quota header after a bypass would report a number the gateway never read.\n\n### From a delay to Retry-After\n\nThe decision knows a delay in milliseconds; [RFC 9110 §10.2.3](https://www.rfc-editor.org/rfc/rfc9110.html#name-retry-after) carries whole seconds or a date. Round **up**: a 250 ms wait becomes `Retry-After: 1`, never `0` and never `250`. With R1 empty and refilling 20 tokens per second, the next token arrives after 50 ms, which is still `Retry-After: 1`. Waiting is a hint: other requests may spend the new token first.\n\n### Quota headers are advisory\n\nAlex Xu's chapter uses `X-Ratelimit-*` names, a common convention rather than a standard. The IETF [RateLimit header draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/) defines fields including `RateLimit` and `RateLimit-Policy`; it is still a draft and says clients must not treat quota values as a guarantee. With several gateways, a remaining count is a snapshot that may already be stale.\n\n### Retries can arrive together\n\nIf many callers receive `Retry-After: 1` at the same moment, they can all return in the same second. Document that clients should add random jitter and cap retries; the server can also vary the hint slightly. This design adds no real endpoint to the learning app.\n\n### Explain it simply\n\n**To a teammate:** “429 means your budget is spent now, with a rounded-up wait. 503 means we could not check. Headers are hints, not promises.”\n\n**Changed condition:** A partner asks for an exact remaining count across all regions. Explain why the header stays a hint and which design would be needed to make it exact.",
+      "rubric": [
+        {
+          "id": "statuses",
+          "prompt": "I mapped allowed, rejected, unavailable and bypassed decisions to responses without reporting an outage as 429."
+        },
+        {
+          "id": "retry-after",
+          "prompt": "I rounded a millisecond delay up to whole seconds and said waiting does not guarantee success."
+        },
+        {
+          "id": "headers",
+          "prompt": "I treated quota headers as advisory snapshots and named the draft or convention I chose."
+        },
+        {
+          "id": "synchronized-retries",
+          "prompt": "I explained how identical Retry-After values can synchronize clients and how jitter and caps help."
+        },
+        {
+          "id": "explain",
+          "prompt": "I explained the contract in plain language and handled a changed condition."
+        }
+      ],
+      "experimentLinks": [
+        {
+          "topicId": "distributed-rate-limiter",
+          "label": "Turn a model delay into a header value",
+          "instruction": "Run shared-window and read Request 6: rejected with a 1,000 ms retry delay, so Retry-After: 1. Then run backend-outage and compare the policy outcomes. The model returns decisions inside a successful simulation response; it never sends 429, 503, Retry-After or RateLimit headers."
+        },
+        {
+          "topicId": "timeouts-retries",
+          "label": "See retries pile up without spacing",
+          "instruction": "Optional reference: compare immediate-outage with jittered-recovery and inspect when each attempt starts. Retries without spacing spend attempts together; seeded jitter spreads them. This separate model has no 429 or Retry-After semantics and does not show many independent clients."
+        }
+      ],
+      "sourceIds": [
+        "alex-xu-rate-limiter-v1",
+        "rfc-6585-429",
+        "rfc-9110-retry-after",
+        "ietf-ratelimit-headers-draft"
+      ],
+      "walkthroughs": []
+    },
+    {
+      "id": "data",
+      "title": "Data",
+      "prompt": "Define the rule configuration and the counter state for R1 and R2. Give each counter's key, value and expiry, the clock that drives refill and windows, and how one decision reads and updates its counter. Explain what goes wrong if the gateway reads the counter, checks it and writes it back in separate steps, and what a rule change does to existing counters.",
+      "reference": "### Rules are configuration; counters are state\n\nA rule record holds its ID, version, route match, scope (API key or tenant), algorithm, parameters and failure policy. Gateways load rule versions into memory and refresh them asynchronously; a request never waits for a rule fetch.\n\n| Counter | Key | Value | Expiry |\n| --- | --- | --- | --- |\n| R1 token bucket | `rl:reads-per-key:k-17` | tokens remaining and last refill time | At least the time to refill from empty to full: 40 ÷ 20 = **2 s** after the last use |\n| R2 fixed window | `rl:exports-per-tenant:t-blue:<window start>` | count in that window | After the window ends: **60 s** from its start |\n\nAn expired counter is the same as a full bucket or a fresh window, so an early expiry gives extra allowance; set expiry from the rule, never shorter.\n\n### One atomic decision\n\nOne decision must read the counter, apply refill or the window, compare with the limit and consume in a **single atomic operation** in the counter store. If the gateway reads, checks and writes in separate steps, two concurrent requests can both see the last token and both be admitted: an overshoot the rule never allowed. In Redis this is typically one server-side script, which [Redis documents](https://redis.io/docs/latest/develop/programmability/eval-intro/) as executing atomically; it also requires every key the script touches to be declared, so all keys of one decision must live on the same shard. This workshop does not run Redis.\n\n### One clock\n\nRefill and window boundaries need one time source, such as the counter store's clock. If each gateway supplies its own time, a gateway whose clock runs ahead can refill tokens early.\n\n### Rule changes\n\nIf the key includes the rule version, a new version starts with fresh counters and briefly admits extra requests. If it does not, the new limit applies to the existing count. Choose one per rule and roll it out deliberately.\n\n### Explain it simply\n\n**To a teammate:** “Each rule gets one small counter per identity that expires on its own. The check and the consume happen together in the store, using the store's clock.”\n\n**Changed condition:** A tenant needs a temporary higher limit. Say whether it is a new rule version or an override, and what happens to its current counter.",
+      "rubric": [
+        {
+          "id": "keys",
+          "prompt": "I defined counter keys, values and expiry per rule and explained why expiry must not be shorter than the rule needs."
+        },
+        {
+          "id": "atomic",
+          "prompt": "I made read, check and consume one atomic store operation and showed the overshoot from separate steps."
+        },
+        {
+          "id": "clock",
+          "prompt": "I named one clock authority for refill and windows."
+        },
+        {
+          "id": "versions",
+          "prompt": "I decided what a rule version change does to existing counters."
+        },
+        {
+          "id": "explain",
+          "prompt": "I explained the data model in plain language and handled a changed condition."
+        }
+      ],
+      "experimentLinks": [
+        {
+          "topicId": "transactions-isolation",
+          "label": "See two requests take the same last unit",
+          "instruction": "Optional reference: run unsafe-baseline, then protected-baseline and serial-control. A stale read-then-write lets two reservations take one unit; a current-state check in one step does not. The model reserves stock units; it has no counter, token refill, expiry, Redis script or shard."
+        }
+      ],
+      "sourceIds": [
+        "alex-xu-rate-limiter-v1",
+        "redis-scripting-atomicity"
       ],
       "walkthroughs": []
     }
