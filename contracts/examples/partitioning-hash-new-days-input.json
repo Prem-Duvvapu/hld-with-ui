@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "records": [
+    { "id": "order-01", "customer": 7, "day": 12 },
+    { "id": "order-02", "customer": 7, "day": 48 },
+    { "id": "order-03", "customer": 15, "day": 95 },
+    { "id": "order-04", "customer": 23, "day": 130 },
+    { "id": "order-05", "customer": 42, "day": 170 },
+    { "id": "order-06", "customer": 42, "day": 215 },
+    { "id": "order-07", "customer": 58, "day": 260 },
+    { "id": "order-08", "customer": 61, "day": 300 },
+    { "id": "order-09", "customer": 77, "day": 340 },
+    { "id": "order-10", "customer": 84, "day": 360 },
+    { "id": "order-11", "customer": 90, "day": 20 },
+    { "id": "order-12", "customer": 99, "day": 150 }
+  ],
+  "layout": {
+    "keyField": "DAY",
+    "strategy": "HASH",
+    "partitions": [
+      { "id": "p1" },
+      { "id": "p2" },
+      { "id": "p3" },
+      { "id": "p4" }
+    ]
+  },
+  "steps": [
+    {
+      "id": "insert-361",
+      "kind": "INSERT",
+      "record": { "id": "order-361", "customer": 34, "day": 361 }
+    },
+    {
+      "id": "insert-362",
+      "kind": "INSERT",
+      "record": { "id": "order-362", "customer": 35, "day": 362 }
+    },
+    {
+      "id": "insert-363",
+      "kind": "INSERT",
+      "record": { "id": "order-363", "customer": 36, "day": 363 }
+    },
+    {
+      "id": "insert-364",
+      "kind": "INSERT",
+      "record": { "id": "order-364", "customer": 30, "day": 364 }
+    },
+    {
+      "id": "insert-365",
+      "kind": "INSERT",
+      "record": { "id": "order-365", "customer": 31, "day": 365 }
+    },
+    {
+      "id": "insert-366",
+      "kind": "INSERT",
+      "record": { "id": "order-366", "customer": 32, "day": 366 }
+    }
+  ]
+}

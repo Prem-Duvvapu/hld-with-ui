@@ -396,3 +396,32 @@ Shared byte, response-size and admission guards apply. OpenAPI components are ex
 the standalone schemas by `sync-simulation-contracts.mjs`; the frontend validates descriptors
 and results with the same schemas. Model/schema versions and all goldens are unchanged. See
 [HLD-22C](../docs/work-items/HLD-22C.md).
+
+## Standalone partitioning contracts
+
+`partitioning.input.schema.json` and `.result.schema.json` describe the bounded placement,
+fan-out, skew and resharding model (schema `1.0`, model `1.0.0`). The 12
+`examples/partitioning-*-{input,result}.json` pairs come from the configured Java mapper:
+nine canonical presets plus three contract-only fixtures (an owner visited without a match,
+a one-partition layout, and a zero-load epoch followed by a hottest tie). There is no HTTP
+endpoint, OpenAPI component, catalog capability or frontend renderer yet.
+
+The content gate validates every pair. Strict Node fixtures check closed nested objects,
+versions, enums, types and bounds; step-kind applicability (applicable fields required,
+inapplicable fields absent or null in input); hash/range state facts (bucket and key hash
+versus inclusive bounds); request/insert/reshard event shapes; and loaded/idle epoch facts.
+Result serialization omits absent facts, so an explicit null result fact is invalid. The
+embedded input is checked against the standalone input schema. Schemas do not prove unique
+identities, ascending range bounds, an unbounded last range, placement, routing, arithmetic,
+moved records, duplicate JSON-key rejection or integer token spelling; Java owns those.
+
+Ordinary `PartitioningGoldenTest` compares parsed JSON with actual Java serialization,
+round-trips records and checks repeat replay; it never repairs examples. Intentional authoring:
+
+```bash
+(cd backend && ./mvnw -B -Dtest=PartitioningGoldenTest -Dhld.writePartitioningGoldens=true test)
+(cd frontend && npx prettier --write '../contracts/examples/partitioning-*.json')
+```
+
+This flag touches only partitioning examples. See [HLD-23B](../docs/work-items/HLD-23B.md)
+and [the staged plan](../docs/PARTITIONING_IMPLEMENTATION_PLAN.md).

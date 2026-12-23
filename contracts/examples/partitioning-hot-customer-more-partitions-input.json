@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "records": [
+    { "id": "order-01", "customer": 7, "day": 12 },
+    { "id": "order-02", "customer": 7, "day": 48 },
+    { "id": "order-03", "customer": 15, "day": 95 },
+    { "id": "order-04", "customer": 23, "day": 130 },
+    { "id": "order-05", "customer": 42, "day": 170 },
+    { "id": "order-06", "customer": 42, "day": 215 },
+    { "id": "order-07", "customer": 58, "day": 260 },
+    { "id": "order-08", "customer": 61, "day": 300 },
+    { "id": "order-09", "customer": 77, "day": 340 },
+    { "id": "order-10", "customer": 84, "day": 360 },
+    { "id": "order-11", "customer": 90, "day": 20 },
+    { "id": "order-12", "customer": 99, "day": 150 }
+  ],
+  "layout": {
+    "keyField": "CUSTOMER",
+    "strategy": "HASH",
+    "partitions": [
+      { "id": "p1" },
+      { "id": "p2" },
+      { "id": "p3" },
+      { "id": "p4" }
+    ]
+  },
+  "steps": [
+    {
+      "id": "before-busy-customer",
+      "kind": "POINT",
+      "field": "CUSTOMER",
+      "value": 7,
+      "count": 600
+    },
+    {
+      "id": "before-customer-15",
+      "kind": "POINT",
+      "field": "CUSTOMER",
+      "value": 15,
+      "count": 40
+    },
+    {
+      "id": "before-customer-42",
+      "kind": "POINT",
+      "field": "CUSTOMER",
+      "value": 42,
+      "count": 40
+    },
+    {
+      "id": "before-customer-84",
+      "kind": "POINT",
+      "field": "CUSTOMER",
+      "value": 84,
+      "count": 40
+    },
+    {
+      "id": "grow-to-six",
+      "kind": "RESHARD",
+      "layout": {
+        "keyField": "CUSTOMER",
+        "strategy": "HASH",
+        "partitions": [
+          { "id": "p1" },
+          { "id": "p2" },
+          { "id": "p3" },
+          { "id": "p4" },
+          { "id": "p5" },
+          { "id": "p6" }
+        ]
+      }
+    },
+    {
+      "id": "after-busy-customer",
+      "kind": "POINT",
+      "field": "CUSTOMER",
+      "value": 7,
+      "count": 600
+    },
+    {
+      "id": "after-customer-15",
+      "kind": "POINT",
+      "field": "CUSTOMER",
+      "value": 15,
+      "count": 40
+    },
+    {
+      "id": "after-customer-42",
+      "kind": "POINT",
+      "field": "CUSTOMER",
+      "value": 42,
+      "count": 40
+    },
+    {
+      "id": "after-customer-84",
+      "kind": "POINT",
+      "field": "CUSTOMER",
+      "value": 84,
+      "count": 40
+    }
+  ]
+}
