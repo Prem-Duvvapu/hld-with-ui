@@ -3,12 +3,25 @@ package com.hld.partitioning;
 import static com.hld.partitioning.PartitioningInput.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Original teaching programs over an invented orders table; customers and days are illustrative. */
 public final class PartitioningPresets {
     private PartitioningPresets() {}
 
-    public record Preset(String id, String title, PartitioningInput input) {}
+    /** Prediction prompts shown before a run; they describe, never compute, outcomes. */
+    private static final Map<String, String> QUESTIONS = Map.of(
+            "range-day-locality", "Days are split into four ranges. How many partitions must the day 120–180 query visit, and how many must a lookup by customer 42 visit?",
+            "hash-day-scatter", "The same table is hashed on day. How many partitions does the same day 120–180 query visit now, and why?",
+            "range-new-days", "Six orders arrive for days 361–366 under range placement on day. Which partition receives them?",
+            "hash-new-days", "The same six new days are hashed on day. Will every partition receive exactly the same number of inserts?",
+            "hot-customer", "Customer 7 receives 600 lookups while three others receive 40 each. Which partition does the most work, and roughly what share?",
+            "hot-customer-more-partitions", "Resharding from four to six hash partitions: how many records move, and do customer 7's 600 lookups spread out?",
+            "range-split", "The last day range is split at day 340. Which records move, and how many partitions does the day 330–365 query visit afterwards?",
+            "hash-four-to-five", "Hash partitions grow from four to five. Out of 12 records, roughly how many change partition?",
+            "change-partition-key", "The key changes from day ranges to customer hash. Which request becomes local, and which becomes a broadcast?");
+
+    public record Preset(String id, String title, String question, PartitioningInput input) {}
 
     /** Twelve orders: customer 7 and 42 each own two; days spread across 12–360. */
     public static final List<RecordSpec> ORDERS = List.of(
@@ -57,7 +70,7 @@ public final class PartitioningPresets {
     }
 
     static Preset preset(String id, String title, Layout layout, Step... steps) {
-        return new Preset(id, title, input(layout, steps));
+        return new Preset(id, title, QUESTIONS.get(id), input(layout, steps));
     }
 
     static Preset preset(String id, String title, Layout layout, List<Step> steps) {
