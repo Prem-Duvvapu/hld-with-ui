@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "ackPolicy": "REPLICA_RECEIVED",
+  "initialValue": 0,
+  "actions": [
+    {
+      "id": "write-w1",
+      "timeMs": 0,
+      "kind": "WRITE",
+      "writeId": "w1",
+      "value": 7
+    },
+    { "id": "loss", "timeMs": 5, "kind": "LOSE_LEADER" },
+    { "id": "copy", "timeMs": 5, "kind": "TRANSFER", "throughWriteId": "w1" },
+    { "id": "promote", "timeMs": 10, "kind": "PROMOTE" },
+    { "id": "read-new", "timeMs": 15, "kind": "READ", "target": "REPLICA" }
+  ]
+}

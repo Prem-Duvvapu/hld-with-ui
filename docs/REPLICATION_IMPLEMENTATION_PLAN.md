@@ -76,6 +76,8 @@ results own their collections; all state is run-local. No random choice is used.
    bounds tests. No catalog/API/UI capability claimed by the foundation.
 2. HLD-22B: closed standalone schemas, actual configured-Java pairs and negative structural
    fixtures; ordinary verification compares without rewriting. Preserve all prior goldens.
+   Implemented in [HLD-22B](work-items/HLD-22B.md): nine presets plus `equal-time-loss-copy`,
+   `early-rejections`, `no-leader-reads` and `promoted-wait-then-loss` contract fixtures.
 3. HLD-22C: strict descriptor/run transport, resource guards and generated compatibility;
    register one direct draft only when editable Playground/Study/Practice genuinely work.
 4. HLD-22D: eight semantic Guided checkpoints, inspectable Architecture and three original

@@ -1,0 +1,345 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "simulationId": "replication",
+  "status": "completed",
+  "input": {
+    "schemaVersion": "1.0",
+    "modelVersion": "1.0.0",
+    "ackPolicy": "REPLICA_APPLIED",
+    "initialValue": 0,
+    "actions": [
+      {
+        "id": "write-w1",
+        "timeMs": 0,
+        "kind": "WRITE",
+        "writeId": "w1",
+        "value": 7
+      },
+      {
+        "id": "copy",
+        "timeMs": 10,
+        "kind": "TRANSFER",
+        "throughWriteId": "w1"
+      },
+      {
+        "id": "read-before",
+        "timeMs": 15,
+        "kind": "READ",
+        "target": "REPLICA"
+      },
+      { "id": "apply", "timeMs": 20, "kind": "APPLY", "throughWriteId": "w1" }
+    ]
+  },
+  "assumptions": [
+    "Two logical nodes retain integer assignments in memory; no physical durability, database, backup or production timing is modeled.",
+    "Completed means the finite authored program ended; writes can remain waiting or uncertain.",
+    "Authored virtual timestamps execute in input order, including ties. Transfer and apply are explicit actions, not measured network delays.",
+    "The leader appends/applies immediately. Transfer and apply extend contiguous received/applied prefixes without shrinking them.",
+    "LOCAL, REPLICA_RECEIVED and REPLICA_APPLIED are logical response conditions, not named database configuration settings.",
+    "Loss means permanent unavailability in this run; offline history remains inspectable but is not a serving or recoverable copy.",
+    "Explicit promotion requires original leader loss, replays the follower's received prefix and creates epoch 2; no election, quorum, fencing or rejoin is implemented.",
+    "After promotion no follower remains. Transfer/apply reject; new local writes work, while stronger acknowledgment conditions can remain waiting.",
+    "Accepted writes without acknowledgments become uncertain when their accepting leader is lost. Promotion does not manufacture responses.",
+    "Missing-on-promotion records previously acknowledged write identities absent from the promoted prefix, separately from current value and caller uncertainty.",
+    "Reads have no comparable leader freshness reference while no leader is active. No retries, cancellation, autonomous catch-up or real network is modeled."
+  ],
+  "initialState": {
+    "timeMs": 0,
+    "activeLeader": "LEADER",
+    "epoch": 1,
+    "promoted": false,
+    "leader": {
+      "id": "LEADER",
+      "available": true,
+      "received": [],
+      "applied": [],
+      "visibleValue": 0
+    },
+    "replica": {
+      "id": "REPLICA",
+      "available": true,
+      "received": [],
+      "applied": [],
+      "visibleValue": 0
+    },
+    "writes": [{ "id": "w1", "value": 7, "callerStatus": "NOT_STARTED" }],
+    "reads": [],
+    "acknowledgedMissingOnPromotion": []
+  },
+  "events": [
+    {
+      "sequence": 1,
+      "actionId": "write-w1",
+      "timeMs": 0,
+      "kind": "WRITE",
+      "outcome": "EXECUTED",
+      "explanation": "Write w1 sets 7 on LEADER in epoch 1; caller is WAITING.",
+      "newlyAcknowledgedWriteIds": [],
+      "newlyUncertainWriteIds": [],
+      "postState": {
+        "timeMs": 0,
+        "activeLeader": "LEADER",
+        "epoch": 1,
+        "promoted": false,
+        "leader": {
+          "id": "LEADER",
+          "available": true,
+          "received": [
+            { "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }
+          ],
+          "applied": [
+            { "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }
+          ],
+          "visibleValue": 7
+        },
+        "replica": {
+          "id": "REPLICA",
+          "available": true,
+          "received": [],
+          "applied": [],
+          "visibleValue": 0
+        },
+        "writes": [
+          {
+            "id": "w1",
+            "value": 7,
+            "callerStatus": "WAITING",
+            "acceptedAtMs": 0,
+            "acceptingNode": "LEADER",
+            "epoch": 1,
+            "position": 1
+          }
+        ],
+        "reads": [],
+        "acknowledgedMissingOnPromotion": []
+      }
+    },
+    {
+      "sequence": 2,
+      "actionId": "copy",
+      "timeMs": 10,
+      "kind": "TRANSFER",
+      "outcome": "EXECUTED",
+      "explanation": "Follower received the prefix through w1; visibility still follows its applied prefix.",
+      "newlyAcknowledgedWriteIds": [],
+      "newlyUncertainWriteIds": [],
+      "postState": {
+        "timeMs": 10,
+        "activeLeader": "LEADER",
+        "epoch": 1,
+        "promoted": false,
+        "leader": {
+          "id": "LEADER",
+          "available": true,
+          "received": [
+            { "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }
+          ],
+          "applied": [
+            { "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }
+          ],
+          "visibleValue": 7
+        },
+        "replica": {
+          "id": "REPLICA",
+          "available": true,
+          "received": [
+            { "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }
+          ],
+          "applied": [],
+          "visibleValue": 0
+        },
+        "writes": [
+          {
+            "id": "w1",
+            "value": 7,
+            "callerStatus": "WAITING",
+            "acceptedAtMs": 0,
+            "acceptingNode": "LEADER",
+            "epoch": 1,
+            "position": 1
+          }
+        ],
+        "reads": [],
+        "acknowledgedMissingOnPromotion": []
+      }
+    },
+    {
+      "sequence": 3,
+      "actionId": "read-before",
+      "timeMs": 15,
+      "kind": "READ",
+      "outcome": "EXECUTED",
+      "explanation": "Read read-before observes 0 from REPLICA; reference: BEHIND_LEADER_PREFIX.",
+      "newlyAcknowledgedWriteIds": [],
+      "newlyUncertainWriteIds": [],
+      "postState": {
+        "timeMs": 15,
+        "activeLeader": "LEADER",
+        "epoch": 1,
+        "promoted": false,
+        "leader": {
+          "id": "LEADER",
+          "available": true,
+          "received": [
+            { "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }
+          ],
+          "applied": [
+            { "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }
+          ],
+          "visibleValue": 7
+        },
+        "replica": {
+          "id": "REPLICA",
+          "available": true,
+          "received": [
+            { "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }
+          ],
+          "applied": [],
+          "visibleValue": 0
+        },
+        "writes": [
+          {
+            "id": "w1",
+            "value": 7,
+            "callerStatus": "WAITING",
+            "acceptedAtMs": 0,
+            "acceptingNode": "LEADER",
+            "epoch": 1,
+            "position": 1
+          }
+        ],
+        "reads": [
+          {
+            "actionId": "read-before",
+            "timeMs": 15,
+            "node": "REPLICA",
+            "value": 0,
+            "referenceWriteId": "w1",
+            "freshness": "BEHIND_LEADER_PREFIX"
+          }
+        ],
+        "acknowledgedMissingOnPromotion": []
+      }
+    },
+    {
+      "sequence": 4,
+      "actionId": "apply",
+      "timeMs": 20,
+      "kind": "APPLY",
+      "outcome": "EXECUTED",
+      "explanation": "Follower applied through w1; its visible value is 7.",
+      "newlyAcknowledgedWriteIds": ["w1"],
+      "newlyUncertainWriteIds": [],
+      "postState": {
+        "timeMs": 20,
+        "activeLeader": "LEADER",
+        "epoch": 1,
+        "promoted": false,
+        "leader": {
+          "id": "LEADER",
+          "available": true,
+          "received": [
+            { "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }
+          ],
+          "applied": [
+            { "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }
+          ],
+          "visibleValue": 7
+        },
+        "replica": {
+          "id": "REPLICA",
+          "available": true,
+          "received": [
+            { "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }
+          ],
+          "applied": [
+            { "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }
+          ],
+          "visibleValue": 7
+        },
+        "writes": [
+          {
+            "id": "w1",
+            "value": 7,
+            "callerStatus": "ACKNOWLEDGED",
+            "acceptedAtMs": 0,
+            "acknowledgedAtMs": 20,
+            "acceptingNode": "LEADER",
+            "epoch": 1,
+            "position": 1
+          }
+        ],
+        "reads": [
+          {
+            "actionId": "read-before",
+            "timeMs": 15,
+            "node": "REPLICA",
+            "value": 0,
+            "referenceWriteId": "w1",
+            "freshness": "BEHIND_LEADER_PREFIX"
+          }
+        ],
+        "acknowledgedMissingOnPromotion": []
+      }
+    }
+  ],
+  "finalState": {
+    "timeMs": 20,
+    "activeLeader": "LEADER",
+    "epoch": 1,
+    "promoted": false,
+    "leader": {
+      "id": "LEADER",
+      "available": true,
+      "received": [{ "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }],
+      "applied": [{ "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }],
+      "visibleValue": 7
+    },
+    "replica": {
+      "id": "REPLICA",
+      "available": true,
+      "received": [{ "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }],
+      "applied": [{ "writeId": "w1", "epoch": 1, "position": 1, "value": 7 }],
+      "visibleValue": 7
+    },
+    "writes": [
+      {
+        "id": "w1",
+        "value": 7,
+        "callerStatus": "ACKNOWLEDGED",
+        "acceptedAtMs": 0,
+        "acknowledgedAtMs": 20,
+        "acceptingNode": "LEADER",
+        "epoch": 1,
+        "position": 1
+      }
+    ],
+    "reads": [
+      {
+        "actionId": "read-before",
+        "timeMs": 15,
+        "node": "REPLICA",
+        "value": 0,
+        "referenceWriteId": "w1",
+        "freshness": "BEHIND_LEADER_PREFIX"
+      }
+    ],
+    "acknowledgedMissingOnPromotion": []
+  },
+  "metrics": {
+    "authoredActions": 4,
+    "executedActions": 4,
+    "rejectedActions": 0,
+    "noChangeActions": 0,
+    "authoredWrites": 1,
+    "acknowledgedWrites": 1,
+    "waitingWrites": 0,
+    "uncertainWrites": 0,
+    "rejectedWrites": 0,
+    "successfulReads": 1,
+    "unavailableReads": 0,
+    "behindLeaderReads": 1,
+    "acknowledgedMissingOnPromotion": []
+  }
+}

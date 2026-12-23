@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "ackPolicy": "LOCAL",
+  "initialValue": 0,
+  "actions": [
+    {
+      "id": "write-w1",
+      "timeMs": 0,
+      "kind": "WRITE",
+      "writeId": "w1",
+      "value": 7
+    },
+    { "id": "read-before", "timeMs": 5, "kind": "READ", "target": "REPLICA" },
+    { "id": "copy", "timeMs": 10, "kind": "TRANSFER", "throughWriteId": "w1" },
+    { "id": "apply", "timeMs": 20, "kind": "APPLY", "throughWriteId": "w1" },
+    { "id": "read-after", "timeMs": 25, "kind": "READ", "target": "REPLICA" }
+  ]
+}

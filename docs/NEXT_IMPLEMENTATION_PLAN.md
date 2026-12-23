@@ -360,3 +360,5 @@ conditions, stale reads, caller uncertainty and explicit promotion. Consult actu
 [the replication handoff](REPLICATION_IMPLEMENTATION_PLAN.md): standalone contracts first,
 then strict API and editable React evidence, then Guided/design and independent release
 reviews. This foundation does not complete the integrated Rate Limiter workshop or Chat.
+[HLD-22B](work-items/HLD-22B.md) records the standalone contracts and Java pairs; strict API
+and the editable draft are next.

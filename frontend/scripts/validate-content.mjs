@@ -100,6 +100,31 @@ for (const scenario of [
   }
 }
 
+for (const scenario of [
+  "local-stale-read",
+  "received-not-visible",
+  "wait-for-apply",
+  "local-ack-loss",
+  "received-survives",
+  "uncertain-retained",
+  "replica-loss-waits",
+  "new-epoch-write",
+  "equal-time-copy-loss",
+  "equal-time-loss-copy",
+  "early-rejections",
+  "no-leader-reads",
+  "promoted-wait-then-loss",
+]) {
+  for (const kind of ["input", "result"]) {
+    const example = `replication-${scenario}-${kind}`;
+    validateSchema(
+      `contracts/replication.${kind}.schema.json`,
+      readJson(`contracts/examples/${example}.json`),
+      example,
+    );
+  }
+}
+
 for (const model of ["queue-capacity", "queue-delivery", "data-access"]) {
   for (const kind of ["input", "result"]) {
     const example = `${model}-baseline-${kind}`;

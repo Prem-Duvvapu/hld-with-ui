@@ -121,6 +121,9 @@ goldens remain unchanged. Human/hosted/prerequisite/publication gates remain pen
 foundation: nine authored programs distinguish received/applied prefixes, three logical
 acknowledgment conditions, caller uncertainty and explicit one-time promotion. Consult actual verification in its work item. No new catalog/API/frontend capability or publication is introduced; prior
 models/versions/goldens remain unchanged. Follow [the handoff](docs/REPLICATION_IMPLEMENTATION_PLAN.md).
+[HLD-22B](docs/work-items/HLD-22B.md) adds closed standalone replication input/result schemas,
+13 configured-Java pairs and strict structural fixtures in the canonical content check. Ordinary
+Java verification compares without rewriting; no HTTP, catalog or UI capability is claimed.
 
 [HLD-23A](docs/work-items/HLD-23A.md) adds a separate unregistered pure Java partitioning
 foundation: nine original presets compare hash/range placement over stable partition IDs,
