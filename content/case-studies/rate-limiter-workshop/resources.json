@@ -6,7 +6,7 @@
     "organization": "Byte Code LLC",
     "url": "https://github.com/aasthas2022/SDE-Interview-and-Prep-Roadmap/blob/main/System%20Design/Resources/System%20Design%20Interview%20by%20Alex%20Xu.pdf",
     "sourceType": "book-chapter",
-    "relevantSections": "Chapter 4 \"Design a rate limiter\", one-based PDF pages 51–70 of the owner-linked reading copy; text read on 2026-12-23 for HLD-24-PREP (figures not reviewed). This contribution added no new consultation.",
+    "relevantSections": "Chapter 4 \"Design a rate limiter\", one-based PDF pages 51–70 of the owner-linked reading copy; text read on 2026-12-23 for HLD-24-PREP (figures not reviewed). HLD-24A and HLD-24B added no new consultation.",
     "supports": "Primary coverage reference for the workshop's order: client versus server limiting, identity, placement, algorithms, the read-then-increment race, multiple limiters and monitoring. Product, rules, numbers and prose are original.",
     "reviewedAt": "2026-12-23",
     "accessStatus": "available"
@@ -28,5 +28,23 @@
     "sourceType": "standard",
     "supports": "Section 10.2.3: Retry-After is an HTTP date or nonnegative integer delay in seconds, not simulator milliseconds.",
     "reviewedAt": "2026-10-07"
+  },
+  {
+    "id": "ietf-ratelimit-headers-draft",
+    "title": "RateLimit header fields for HTTP (draft-ietf-httpapi-ratelimit-headers)",
+    "organization": "IETF",
+    "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/",
+    "sourceType": "standard",
+    "supports": "Datatracker page opened 2026-12-23 for HLD-24-PREP (draft 12, an Internet-Draft, not an RFC): defines fields including RateLimit and RateLimit-Policy and says clients must not treat quota values as a service guarantee.",
+    "reviewedAt": "2026-12-23"
+  },
+  {
+    "id": "redis-scripting-atomicity",
+    "title": "Redis: Scripting with Lua",
+    "organization": "Redis",
+    "url": "https://redis.io/docs/latest/develop/programmability/eval-intro/",
+    "sourceType": "documentation",
+    "supports": "Opened 2026-12-23 for HLD-24-PREP: scripts execute atomically and every key a script accesses must be passed as a key argument for clustered use. Implementation reference only; the workshop runs no Redis.",
+    "reviewedAt": "2026-12-23"
   }
 ]

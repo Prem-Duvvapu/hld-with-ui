@@ -470,7 +470,7 @@
     "id": "rate-limiter-workshop",
     "kind": "case-study",
     "title": "Rate Limiter Workshop",
-    "summary": "Design and defend server-side rate limiting for a multi-tenant API: rule identity and scope, what a 429 promises, and explicit overshoot bounds. Draft stages start with Requirements.",
+    "summary": "Design and defend server-side rate limiting for a multi-tenant API: rule identity and scope, what a 429 promises, and explicit overshoot bounds. Draft stages cover Requirements, Estimates, API and Data.",
     "category": "Case Studies",
     "level": "Intermediate",
     "order": 15,
@@ -483,19 +483,23 @@
     "outcomes": [
       "Name each rule's operation, identity, scope and allowance, and why the server enforces it.",
       "Separate allowed, rejected, bypassed and unavailable decisions and what a 429 promises.",
-      "Choose hard or soft limits with an explicit overshoot tolerance, one objective and non-goals."
+      "Choose hard or soft limits with an explicit overshoot tolerance, one objective and non-goals.",
+      "Size counter decisions and live counter state, and explain why memory is not the first limit.",
+      "Specify 429, 503 and Retry-After semantics and an atomic, expiring counter per rule."
     ],
     "capabilities": ["case-study"],
     "workshopPath": "case-studies/rate-limiter-workshop/workshop.json",
     "resourcesPath": "case-studies/rate-limiter-workshop/resources.json",
     "simulationIds": [],
     "estimatorIds": [],
-    "contentVersion": "1.0.0",
+    "contentVersion": "1.1.0",
     "reviewedAt": "2026-12-23",
     "sourceIds": [
       "alex-xu-rate-limiter-v1",
       "rfc-6585-429",
-      "rfc-9110-retry-after"
+      "rfc-9110-retry-after",
+      "ietf-ratelimit-headers-draft",
+      "redis-scripting-atomicity"
     ]
   }
 ]

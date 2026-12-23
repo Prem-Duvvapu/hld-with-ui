@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** Third authored case: Requirements only, catalog-derived links to real experiments, outside discovery. */
+/** Third authored case: Requirements through Data, catalog-derived links to real experiments, outside discovery. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class RateLimiterWorkshopApiTest {
@@ -36,45 +36,60 @@ class RateLimiterWorkshopApiTest {
         return mapper.readTree(response.getContentAsByteArray());
     }
 
-    @Test void deliversOnlyTheAuthoredRequirementsStageWithExactMetadata() throws Exception {
+    @Test void deliversTheFourAuthoredStagesWithExactMetadata() throws Exception {
         var body = read("/api/v1/case-studies/" + ID);
         assertThat(body.propertyNames()).containsExactlyInAnyOrder("entry", "workshop", "experimentDestinations");
         var detail = mapper.treeToValue(body, CaseStudyDetail.class);
         assertThat(detail.entry().kind()).isEqualTo("case-study");
         assertThat(detail.entry().status()).isEqualTo("draft");
-        assertThat(detail.entry().contentVersion()).isEqualTo("1.0.0");
+        assertThat(detail.entry().contentVersion()).isEqualTo("1.1.0");
         assertThat(detail.entry().capabilities()).containsExactly("case-study");
         assertThat(detail.entry().prerequisites()).containsExactly("distributed-rate-limiter", "scaling-state", "replication");
         assertThat(detail.entry().simulationIds()).isEmpty();
         assertThat(detail.entry().estimatorIds()).isEmpty();
         assertThat(detail.workshop().id()).isEqualTo(ID);
         assertThat(detail.workshop().contentVersion()).isEqualTo(detail.entry().contentVersion());
-        assertThat(detail.workshop().stages()).extracting(Workshop.WorkshopStage::id).containsExactly("requirements");
+        assertThat(detail.workshop().stages()).extracting(Workshop.WorkshopStage::id).containsExactly("requirements", "estimates", "api", "data");
         assertThat(detail.workshop().stages().get(0).rubric()).extracting(criterion -> criterion.id())
                 .containsExactly("server-side", "rules", "decisions", "hard-soft", "objectives", "explain");
         assertThat(body.path("workshop")).isEqualTo(mapper.valueToTree(mapper.readValue(Files.readAllBytes(
                 Path.of("../content/case-studies/rate-limiter-workshop/workshop.json")), Workshop.class)));
     }
 
-    @Test void resolvesThreeOrderedDestinationsWhoseTargetsAndNamedPresetsExist() throws Exception {
+    @Test void resolvesSixOrderedDestinationsWhoseTargetsAndNamedPresetsExist() throws Exception {
         var body = read("/api/v1/case-studies/" + ID);
         var detail = mapper.treeToValue(body, CaseStudyDetail.class);
         assertThat(detail.experimentDestinations()).containsExactly(
                 new ExperimentDestination("distributed-rate-limiter", "published", "/topics/distributed-rate-limiter"),
                 new ExperimentDestination("scaling-state", "draft", "/draft/topics/scaling-state"),
-                new ExperimentDestination("replication", "draft", "/draft/topics/replication"));
+                new ExperimentDestination("replication", "draft", "/draft/topics/replication"),
+                new ExperimentDestination("capacity-estimation", "published", "/topics/capacity-estimation"),
+                new ExperimentDestination("timeouts-retries", "draft", "/draft/topics/timeouts-retries"),
+                new ExperimentDestination("transactions-isolation", "draft", "/draft/topics/transactions-isolation"));
         for (var destination : detail.experimentDestinations()) {
             var topic = mapper.treeToValue(read("/api/v1" + destination.path()), TopicDetail.class).topic();
             assertThat(topic.id()).isEqualTo(destination.topicId());
             assertThat(topic.status()).isEqualTo(destination.status());
-            assertThat(topic.capabilities()).contains("simulation");
+            assertThat(topic.capabilities()).containsAnyOf("simulation", "estimator");
         }
-        // Each instruction names presets that the real descriptor serves and states a non-proof.
+        // Optional draft references are links only, never added prerequisites.
+        assertThat(detail.entry().prerequisites()).doesNotContain("timeouts-retries", "transactions-isolation", "capacity-estimation");
+        // Each simulation instruction names presets that the real descriptor serves and states a non-proof.
         var presets = List.of(
                 List.of("/api/v1/simulations/distributed-rate-limiter", "shared-window", "backend-outage"),
                 List.of("/api/v1/simulations/scaling-state", "local-affinity-skew", "external-any-node"),
-                List.of("/api/v1/simulations/replication", "local-ack-loss"));
-        var links = detail.workshop().stages().get(0).experimentLinks();
+                List.of("/api/v1/simulations/replication", "local-ack-loss"),
+                List.of("/api/v1/simulations/distributed-rate-limiter", "shared-window", "backend-outage"),
+                List.of("/api/v1/simulations/timeouts-retries", "immediate-outage", "jittered-recovery"),
+                List.of("/api/v1/simulations/transactions-isolation", "unsafe-baseline", "protected-baseline", "serial-control"));
+        var links = new java.util.ArrayList<Workshop.ExperimentLink>();
+        for (var stage : detail.workshop().stages()) {
+            for (var link : stage.experimentLinks()) {
+                assertThat(link.instruction()).containsAnyOf("not ", "never", "no ");
+                if (!link.topicId().equals("capacity-estimation")) links.add(link);
+            }
+        }
+        assertThat(links).hasSize(presets.size());
         for (int index = 0; index < links.size(); index++) {
             var descriptor = read(presets.get(index).get(0));
             var ids = new java.util.ArrayList<String>();

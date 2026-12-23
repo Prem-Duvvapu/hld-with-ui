@@ -19,7 +19,7 @@ const valid = ajv.compile(
 const original = (page: import("@playwright/test").Page) =>
   page.getByRole("textbox", { name: "Your original answer", exact: true });
 
-test("rate limiter Java detail reconciles Requirements-only content and draft destinations outside discovery", async ({
+test("rate limiter Java detail reconciles four authored stages and draft destinations outside discovery", async ({
   page,
   request,
 }) => {
@@ -30,7 +30,11 @@ test("rate limiter Java detail reconciles Requirements-only content and draft de
   expect(detail.workshop).toEqual(content);
   expect(detail.workshop.stages.map((stage) => stage.id)).toEqual([
     "requirements",
+    "estimates",
+    "api",
+    "data",
   ]);
+  expect(detail.entry.contentVersion).toBe("1.1.0");
   expect(detail.entry.prerequisites).toEqual([
     "distributed-rate-limiter",
     "scaling-state",
@@ -52,6 +56,21 @@ test("rate limiter Java detail reconciles Requirements-only content and draft de
       status: "draft",
       path: "/draft/topics/replication",
     },
+    {
+      topicId: "capacity-estimation",
+      status: "published",
+      path: "/topics/capacity-estimation",
+    },
+    {
+      topicId: "timeouts-retries",
+      status: "draft",
+      path: "/draft/topics/timeouts-retries",
+    },
+    {
+      topicId: "transactions-isolation",
+      status: "draft",
+      path: "/draft/topics/transactions-isolation",
+    },
   ]);
   for (const path of ["/api/v1/topics", "/api/v1/case-studies"])
     expect(
@@ -67,13 +86,13 @@ test("rate limiter Java detail reconciles Requirements-only content and draft de
   await page.goto(route);
   await expect(
     page.getByRole("region", { name: "Draft workshop", exact: true }),
-  ).toContainText("1 authored stage");
+  ).toContainText("4 authored stages");
 });
 
-test("rate limiter related links open the three actual renderers and keep the local attempt without runs", async ({
+test("rate limiter related links open every actual renderer and keep the local attempt without runs", async ({
   page,
 }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   const posts: string[] = [];
   page.on("request", (request) => {
     if (request.method() === "POST") posts.push(request.url());
@@ -81,10 +100,15 @@ test("rate limiter related links open the three actual renderers and keep the lo
   const detail = (await (
     await page.request.get(endpoint)
   ).json()) as CaseStudyDetail;
-  await page.goto(route);
-  const attempt = "A 429 means this caller used its budget, not an outage.";
-  await original(page).fill(attempt);
+  const stageOf = (topicId: string) =>
+    detail.workshop.stages.find((stage) =>
+      stage.experimentLinks.some((link) => link.topicId === topicId),
+    )!.id;
   for (const destination of detail.experimentDestinations) {
+    const stage = stageOf(destination.topicId);
+    await page.goto(`${route}?stage=${stage}`);
+    const attempt = `My ${stage} answer keeps decisions separate.`;
+    await original(page).fill(attempt);
     const target = await (
       await page.request.get(`/api/v1${destination.path}`)
     ).json();
@@ -105,12 +129,43 @@ test("rate limiter related links open the three actual renderers and keep the lo
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("tab", { name: "Playground", exact: true }),
+      page.getByRole("tab", {
+        name: target.topic.capabilities.includes("estimator")
+          ? "Calculator"
+          : "Playground",
+        exact: true,
+      }),
     ).toBeVisible();
     await page.goBack();
     await expect(original(page)).toHaveValue(attempt);
   }
   expect(posts).toHaveLength(0);
+});
+
+test("rate limiter Estimates, API and Data keep independent saved answers", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.goto(route);
+  for (let index = 0; index < content.stages.length; index++) {
+    const stage = content.stages[index];
+    await page
+      .getByRole("navigation", { name: /stages/i })
+      .getByRole("button", { name: new RegExp(stage.title) })
+      .click();
+    if (index > 0)
+      await expect(page).toHaveURL(new RegExp(`stage=${stage.id}$`));
+    await expect(
+      page.getByRole("heading", { name: stage.title, exact: true }).first(),
+    ).toBeVisible();
+    await original(page).fill(`Answer ${index} for ${stage.id}`);
+  }
+  await page.reload();
+  for (let index = 0; index < content.stages.length; index++) {
+    const stage = content.stages[index];
+    await page.goto(`${route}?stage=${stage.id}`);
+    await expect(original(page)).toHaveValue(`Answer ${index} for ${stage.id}`);
+  }
 });
 
 for (const width of [320, 768, 1440])
