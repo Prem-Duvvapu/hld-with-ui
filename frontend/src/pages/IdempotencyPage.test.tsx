@@ -3,11 +3,15 @@ import questions from "../../../content/topics/idempotency/questions.json";
 import checkpoints from "../../../content/topics/idempotency/checkpoints.json";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { api, ApiClientError } from "../api/client";
 import type { TopicDetail } from "../api/types";
 import { descriptor, result } from "../api/idempotencyTestFixtures";
 import { IdempotencyPage } from "./IdempotencyPage";
+// The page lazily loads this module and compiles its Ajv schemas on first use. That one-time
+// setup made the first test take 6.5 s locally (over the 5 s per-test limit), so warm it
+// with an explicit hook budget instead of charging it to one behavior test.
+beforeAll(() => import("../api/idempotencyCompatibility"), 30_000);
 vi.mock("../api/client", async (original) => ({
   ...(await original<typeof import("../api/client")>()),
   api: {
