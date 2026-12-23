@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "rate-limiter-workshop",
+  "contentVersion": "1.0.0",
+  "introduction": "# Rate Limiter Workshop: Decide What a 429 Promises\n\nA tenant's script floods a public parts API while other tenants keep working. Before choosing an algorithm or a counter store, decide what is limited, for whom, where it is enforced and what a rejection means.\n\nStart with **Requirements**: attempt an explanation, compare it with the reference, then revise it. This first draft stage links to separate working Java models; it does not run a gateway, a counter store or a combined rate-limiter simulation.",
+  "invariant": "Within one declared enforcement scope, admitted requests never exceed a rule's allowance plus its declared overshoot bound, and every admitted request is either counted against exactly one rule state or recorded as bypassed.",
+  "stages": [
+    {
+      "id": "requirements",
+      "title": "Requirements",
+      "prompt": "Design server-side rate limiting for parts-api, a public REST API that tenants call with API keys. Tenant t-blue owns key k-17. Name the operations you limit, the identity and scope of each rule, and why a client-side limit is not enough. Decide whether each limit is hard or soft, what a 429 response promises and what it does not, one measurable objective with its observation point, and the non-goals. State assumptions before choosing an algorithm or a store.",
+      "reference": "### Start with two rules\n\n`parts-api` is an original example product. Authentication resolves the API key before any keyed limit applies. Two rules protect different things:\n\n| Rule | Operation | Scope | Algorithm | Allowance |\n| --- | --- | --- | --- | --- |\n| R1 `reads-per-key` | `GET /v1/parts*` | API key | Token bucket | Capacity 40, refill 20 tokens/s: sustained 20 requests/s, bursts up to 40 |\n| R2 `exports-per-tenant` | `POST /v1/exports` | Tenant | Fixed one-minute window | 5 per window |\n\nR2's fixed window can admit 10 exports in a rolling minute when two windows meet. That is acceptable here only because export workers keep their own admission bound; otherwise choose a token bucket. Say this up front instead of discovering it later.\n\nThis is an authored design exercise. It does not run a gateway, a counter store or any real endpoint.\n\n### Why the server must enforce it\n\nA client-side limit helps a well-behaved client avoid wasted calls, but any caller can change or skip it. The protection must sit where the service can trust it: after authentication, before expensive work.\n\n### Agree what each decision means\n\nEvery request ends in exactly one class:\n\n| Decision | What it means | What it does not mean |\n| --- | --- | --- |\n| `allowed` | Checked and counted against one rule state | The protected service has spare capacity |\n| `rejected` | Checked; quota exhausted; respond 429 | The caller is malicious, or the service is down |\n| `bypassed` | Not checked because the limiter failed open | An enforced allow; record it separately |\n| `unavailable` | Not checked because the limiter failed closed; respond 503 | Quota exhaustion; never report it as 429 |\n\nA 429 says this caller exceeded this rule's allowance now, optionally with a `Retry-After` hint. It does not promise that a retry at that time will succeed, and it is not a capacity signal for the whole service.\n\n### Hard versus soft limits\n\nA hard limit never admits more than its allowance in its scope. A soft limit tolerates a stated overshoot, for example while several gateways or regions converge. Overshoot tolerance is a product decision: write it down per rule rather than promising an exact global count.\n\n### Name one objective and the non-goals\n\nOne objective: the limiter's added decision time at the gateway stays within a budget you agree with the product team, measured at the gateway for requests that reach rule evaluation. No number here is a measurement; choose it with the team.\n\nNon-goals for this design: exact global fairness, an exact limit across regions, billing-grade metering, network-layer DDoS protection, an authentication system and measured latency. Rate limiting is not the protected service's capacity plan.\n\n### Explain it simply\n\n**To a teammate:** “Each rule names an operation and whose budget it spends. The gateway checks and counts in one step after we know the caller. A 429 means you used your budget; a 503 means we could not check. We write down how far over the limit we may go when parts of the limiter disagree.”\n\n**In an interview:** Clarify client versus server limiting, identity and scope per rule, hard versus soft limits and the response contract; name one objective with its observation point; then choose algorithms and placement.\n\n**Changed condition:** What if one tenant shares a single key across many servers? What if the counter store is unreachable? State the changed constraint, what you would observe and which rule's policy you would change.\n\n### Sources and scope\n\nAlex Xu's Volume 1 chapter 4 guides the coverage and order. [RFC 6585 §4](https://www.rfc-editor.org/rfc/rfc6585.html#section-4) defines 429 and leaves identity and counting unspecified. [RFC 9110 §10.2.3](https://www.rfc-editor.org/rfc/rfc9110.html#name-retry-after) defines `Retry-After`. The product, rules, numbers and objectives above are original workshop choices, not a reproduction of any source.",
+      "rubric": [
+        {
+          "id": "server-side",
+          "prompt": "I explained why the server enforces the limit after authentication and before expensive work."
+        },
+        {
+          "id": "rules",
+          "prompt": "I named each rule's operation, identity, scope and allowance, including the fixed-window boundary for R2."
+        },
+        {
+          "id": "decisions",
+          "prompt": "I separated allowed, rejected, bypassed and unavailable decisions and what a 429 does and does not promise."
+        },
+        {
+          "id": "hard-soft",
+          "prompt": "I chose hard or soft per rule and stated an explicit overshoot tolerance as a product decision."
+        },
+        {
+          "id": "objectives",
+          "prompt": "I gave one objective with its population and observation point, plus explicit non-goals."
+        },
+        {
+          "id": "explain",
+          "prompt": "I explained the design in plain language and handled a changed condition."
+        }
+      ],
+      "experimentLinks": [
+        {
+          "topicId": "distributed-rate-limiter",
+          "label": "Compare an exhausted quota with a limiter outage",
+          "instruction": "Run shared-window, then backend-outage. Separate a rejection for exhausted quota from a decision made while the counter backend is unavailable. The model has one identity and one cost per request and returns decisions inside a 200 response; it never sends real 429 headers."
+        },
+        {
+          "topicId": "scaling-state",
+          "label": "See why sticky routing cannot spread one identity",
+          "instruction": "Compare local-affinity-skew with external-any-node. One bound identity stays on one node, while shared state adds a dependency. These are read-only preferences, not counters: there is no consume, refill or overshoot."
+        },
+        {
+          "topicId": "replication",
+          "label": "Check what survives promoting a lagging copy",
+          "instruction": "Run local-ack-loss: an acknowledged write can be absent after promotion. For a counter, a lost consume becomes extra allowance. The model sets one integer per write rather than incrementing, and has no TTL, Redis WAIT or automatic failover."
+        }
+      ],
+      "sourceIds": [
+        "alex-xu-rate-limiter-v1",
+        "rfc-6585-429",
+        "rfc-9110-retry-after"
+      ],
+      "walkthroughs": []
+    }
+  ]
+}

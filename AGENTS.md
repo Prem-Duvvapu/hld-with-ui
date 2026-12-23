@@ -141,3 +141,7 @@ complete; follow [the handoff](docs/RATE_LIMITER_WORKSHOP_IMPLEMENTATION_PLAN.md
 1.18.0) and the direct draft `/draft/topics/replication`: nine editable Java presets with
 snapshot playback, Study and eight Practice questions. Guided/Architecture/sequence (HLD-22D)
 and human/hosted/prerequisite/publication gates remain pending. Four topics remain published.
+
+[HLD-24A](docs/work-items/HLD-24A.md) adds the draft `rate-limiter-workshop` case (Requirements
+only, content 1.0.0) with catalog-derived links to `distributed-rate-limiter`, `scaling-state`
+and `replication`. It stays outside discovery; nine stages and all review gates remain.
