@@ -170,3 +170,14 @@ sections 4.2 and the first part of 6.2. The public-domain
 [MurmurHash3 source](https://github.com/aappleby/smhasher/blob/master/src/MurmurHash3.cpp)
 supplies the fixed `fmix32` finalizer. Examples and logic are original; no product is
 emulated. See [the handoff](PARTITIONING_IMPLEMENTATION_PLAN.md).
+
+## Rate limiter workshop handoff consultation (2026-12-23)
+
+For HLD-24-PREP, Alex Xu Volume 1 chapter 4 ("Design a rate limiter"), one-based PDF pages
+51–70 of the owner-linked 269-page reading copy, was actually text-extracted and read: scope,
+requirements, placement, algorithms, high-level and detailed design, race and synchronization,
+regions, monitoring, wrap-up and references. Embedded figures were not reviewed; no Volume 2 or
+chapter 6 review is claimed. RFC 6585 section 4, the Redis scripting and replication pages, the
+IETF RateLimit header-field draft (draft 12) and Envoy's global rate-limiting and HTTP filter
+pages were opened to check precise mechanisms. Scopes and remaining checks are recorded in
+[the handoff](RATE_LIMITER_WORKSHOP_IMPLEMENTATION_PLAN.md). Nothing from these sources is copied.
