@@ -181,3 +181,12 @@ chapter 6 review is claimed. RFC 6585 section 4, the Redis scripting and replica
 IETF RateLimit header-field draft (draft 12) and Envoy's global rate-limiting and HTTP filter
 pages were opened to check precise mechanisms. Scopes and remaining checks are recorded in
 [the handoff](RATE_LIMITER_WORKSHOP_IMPLEMENTATION_PLAN.md). Nothing from these sources is copied.
+
+## Consistent-hashing handoff consultation (2026-12-23)
+
+For HLD-25-PREP, Alex Xu Volume 1 chapter 5, one-based PDF pages 71–86 of the owner-linked
+reading copy, was read as extracted text (page 84 extracted empty; figures and tables were not
+reviewed). The existing `dynamo-paper` entry was consulted for sections 4.2 and 6.2 (Strategies
+1–3). Karger et al. 1997 was not opened. The book's hotspot-key benefit is narrowed to spreading
+many keys; one key's traffic is not split. See
+[the handoff](CONSISTENT_HASHING_IMPLEMENTATION_PLAN.md). Nothing from these sources is copied.

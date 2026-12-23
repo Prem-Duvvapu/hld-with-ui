@@ -63,9 +63,10 @@ link to `replication` is rejected until that topic is registered.
 | `node scripts/validate-plan.mjs` | Passed on 2026-12-23 after rebasing onto HLD-23A (#97): 160 docs, 862 local links, 59 curriculum IDs, 13 catalog identities |
 | `git diff --cached --check` | Passed (no whitespace errors) |
 | Arithmetic in the plan (decision rate, peak, headroom, concurrency, counter memory) | Checked by hand; HLD-24B must add a Java test |
-| Expected `distributed-rate-limiter` 3-node/limit-2 result | Derived from the simulator source, **not run**; HLD-24D must run it |
+| `distributed-rate-limiter` 3-node example, follow-up 2026-12-23: `./mvnw -B -q package -DskipTests` at `d5a3f83`, `java -jar` on port 18580, two `POST /api/v1/simulations/distributed-rate-limiter/runs` (fixed window 1,000 ms, 12 arrivals at 0 ms, `LOCAL_PER_NODE` limit 2 and `SHARED` limit 6), server stopped afterwards | Observed: both 6 allowed / 6 rejected; local remaining 1, 1, 1, 0, 0, 0 for requests 1–6; shared 5 to 0; requests 7–12 rejected with `retryAfterMs` 1000; `maximumAggregateAllowance` 6 for both (3 counters versus 1). Matches the earlier source-derived expectation. HLD-24D still owns skew/stranded allowance (not modelled) and a re-run before quoting |
 
-No Java, frontend, browser or runtime check is claimed: this contribution changes only docs.
+Apart from the two packaged-jar API runs above, no Java test, frontend, browser or runtime
+gate is claimed: this contribution changes only docs.
 
 ## Limits and next work
 

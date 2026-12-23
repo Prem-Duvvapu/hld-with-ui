@@ -165,10 +165,22 @@ instruction must name its preset and say what the run does **not** establish.
 | API, Failures | `timeouts-retries`: `immediate-outage`, `backoff-recovery`, `jittered-recovery`, `retry-budget` | Retry amplification and jitter after rejections or outage | No 429/`Retry-After` semantics; caller and server models only |
 
 Before authoring each instruction, re-run the named preset through the real API and record
-the observed values in that contribution's work item. Expected values for one new Evolution
-example (to verify, not yet run): `distributed-rate-limiter`, fixed window, 3 nodes, 12
-arrivals at 0 ms; local limit 2 per node admits 6 and rejects 6, matching a shared limit of 6
-only because routing is round-robin.
+the observed values in that contribution's work item.
+
+**Observed Evolution example** (run 2026-12-23 through `POST
+/api/v1/simulations/distributed-rate-limiter/runs` on the packaged jar built from `d5a3f83`,
+model 1.0.0; see [HLD-24-PREP](work-items/HLD-24-PREP.md)). Fixed window 1,000 ms, 3 nodes,
+12 arrivals at 0 ms, backend available:
+
+| Counter scope and limit | Allowed / rejected | Per-request evidence | `maximumAggregateAllowance` |
+| --- | --- | --- | --- |
+| `LOCAL_PER_NODE`, 2 per node | 6 / 6 | Requests 1–6 allowed (A, B, C, A, B, C; remaining 1, 1, 1, 0, 0, 0); 7–12 rejected, retry after 1,000 ms | 6 (3 counters) |
+| `SHARED`, 6 | 6 / 6 | Requests 1–6 allowed (remaining 5 down to 0); 7–12 rejected, retry after 1,000 ms | 6 (1 counter) |
+
+The totals match only because the model routes round-robin, so each node receives exactly
+four arrivals. The model cannot show skew, so it cannot show allowance stranded on an idle
+node. HLD-24D still owns that point as authored reasoning, and must re-run this example
+against the then-current model before quoting it.
 
 ## Contribution sequence
 
