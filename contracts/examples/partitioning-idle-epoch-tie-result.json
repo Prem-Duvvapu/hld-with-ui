@@ -1,0 +1,898 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "simulationId": "partitioning",
+  "status": "completed",
+  "input": {
+    "schemaVersion": "1.0",
+    "modelVersion": "1.0.0",
+    "records": [
+      { "id": "order-01", "customer": 7, "day": 12 },
+      { "id": "order-02", "customer": 7, "day": 48 },
+      { "id": "order-03", "customer": 15, "day": 95 },
+      { "id": "order-04", "customer": 23, "day": 130 },
+      { "id": "order-05", "customer": 42, "day": 170 },
+      { "id": "order-06", "customer": 42, "day": 215 },
+      { "id": "order-07", "customer": 58, "day": 260 },
+      { "id": "order-08", "customer": 61, "day": 300 },
+      { "id": "order-09", "customer": 77, "day": 340 },
+      { "id": "order-10", "customer": 84, "day": 360 },
+      { "id": "order-11", "customer": 90, "day": 20 },
+      { "id": "order-12", "customer": 99, "day": 150 }
+    ],
+    "layout": {
+      "keyField": "DAY",
+      "strategy": "HASH",
+      "partitions": [
+        { "id": "p1" },
+        { "id": "p2" },
+        { "id": "p3" },
+        { "id": "p4" }
+      ]
+    },
+    "steps": [
+      {
+        "id": "to-ranges",
+        "kind": "RESHARD",
+        "layout": {
+          "keyField": "DAY",
+          "strategy": "RANGE",
+          "partitions": [
+            { "id": "p1", "upperExclusive": 100 },
+            { "id": "p2", "upperExclusive": 200 },
+            { "id": "p3", "upperExclusive": 300 },
+            { "id": "p4" }
+          ]
+        }
+      },
+      {
+        "id": "early",
+        "kind": "POINT",
+        "field": "DAY",
+        "value": 50,
+        "count": 5
+      },
+      {
+        "id": "middle",
+        "kind": "POINT",
+        "field": "DAY",
+        "value": 150,
+        "count": 5
+      }
+    ]
+  },
+  "assumptions": [
+    "Records, keys and request counts are original illustrative values, not a measured production workload.",
+    "Each partition is one logical storage location identified by its stable ID; a record moves exactly when its owning partition ID changes.",
+    "HASH placement applies the fixed public-domain MurmurHash3 fmix32 finalizer to the key value, unsigned, modulo the partition count; no seed is used.",
+    "RANGE placement uses ascending exclusive upper bounds; the last partition owns the rest of the key space through 999.",
+    "Routing is a declared rule: equality on the key field visits its owner; a key-field range under RANGE visits intersecting ranges; every other request visits all partitions.",
+    "The router never inspects stored records to narrow a fan-out; an owner is visited even when no record matches.",
+    "One request instance costs one visit on every routed partition. Steps execute in input order; there is no clock, latency, concurrency or throughput.",
+    "A reshard reassigns every record at once and closes the current load epoch; copy duration, dual writes and blocked traffic are not modeled.",
+    "Hot-key units count only targeted POINT and INSERT steps on the current key field.",
+    "Consistent hashing, virtual nodes, replication, secondary indexes, balancing and cross-partition transactions are not modeled."
+  ],
+  "initialState": {
+    "epoch": 1,
+    "layout": {
+      "keyField": "DAY",
+      "strategy": "HASH",
+      "partitions": [
+        { "id": "p1" },
+        { "id": "p2" },
+        { "id": "p3" },
+        { "id": "p4" }
+      ]
+    },
+    "partitions": [
+      {
+        "id": "p1",
+        "hashBucket": 0,
+        "recordIds": ["order-02", "order-08", "order-09"],
+        "visits": 0
+      },
+      {
+        "id": "p2",
+        "hashBucket": 1,
+        "recordIds": ["order-03", "order-07", "order-11", "order-12"],
+        "visits": 0
+      },
+      {
+        "id": "p3",
+        "hashBucket": 2,
+        "recordIds": ["order-04", "order-05"],
+        "visits": 0
+      },
+      {
+        "id": "p4",
+        "hashBucket": 3,
+        "recordIds": ["order-01", "order-06", "order-10"],
+        "visits": 0
+      }
+    ],
+    "records": [
+      {
+        "recordId": "order-01",
+        "customer": 7,
+        "day": 12,
+        "keyValue": 12,
+        "keyHash": 2089332083,
+        "partitionId": "p4"
+      },
+      {
+        "recordId": "order-02",
+        "customer": 7,
+        "day": 48,
+        "keyValue": 48,
+        "keyHash": 3365116440,
+        "partitionId": "p1"
+      },
+      {
+        "recordId": "order-03",
+        "customer": 15,
+        "day": 95,
+        "keyValue": 95,
+        "keyHash": 2736270177,
+        "partitionId": "p2"
+      },
+      {
+        "recordId": "order-04",
+        "customer": 23,
+        "day": 130,
+        "keyValue": 130,
+        "keyHash": 3828224862,
+        "partitionId": "p3"
+      },
+      {
+        "recordId": "order-05",
+        "customer": 42,
+        "day": 170,
+        "keyValue": 170,
+        "keyHash": 2219286678,
+        "partitionId": "p3"
+      },
+      {
+        "recordId": "order-06",
+        "customer": 42,
+        "day": 215,
+        "keyValue": 215,
+        "keyHash": 3469300155,
+        "partitionId": "p4"
+      },
+      {
+        "recordId": "order-07",
+        "customer": 58,
+        "day": 260,
+        "keyValue": 260,
+        "keyHash": 3361547965,
+        "partitionId": "p2"
+      },
+      {
+        "recordId": "order-08",
+        "customer": 61,
+        "day": 300,
+        "keyValue": 300,
+        "keyHash": 801179088,
+        "partitionId": "p1"
+      },
+      {
+        "recordId": "order-09",
+        "customer": 77,
+        "day": 340,
+        "keyValue": 340,
+        "keyHash": 2050372500,
+        "partitionId": "p1"
+      },
+      {
+        "recordId": "order-10",
+        "customer": 84,
+        "day": 360,
+        "keyValue": 360,
+        "keyHash": 3519460359,
+        "partitionId": "p4"
+      },
+      {
+        "recordId": "order-11",
+        "customer": 90,
+        "day": 20,
+        "keyValue": 20,
+        "keyHash": 3528132897,
+        "partitionId": "p2"
+      },
+      {
+        "recordId": "order-12",
+        "customer": 99,
+        "day": 150,
+        "keyValue": 150,
+        "keyHash": 3062336361,
+        "partitionId": "p2"
+      }
+    ],
+    "keyLoads": []
+  },
+  "events": [
+    {
+      "sequence": 1,
+      "stepId": "to-ranges",
+      "kind": "RESHARD",
+      "routing": "NOT_A_REQUEST",
+      "routedPartitionIds": [],
+      "fanOut": 0,
+      "crossPartition": false,
+      "requestCount": 0,
+      "partitionVisits": 0,
+      "matchedRecordIds": [],
+      "moves": [
+        {
+          "recordId": "order-01",
+          "fromPartitionId": "p4",
+          "toPartitionId": "p1"
+        },
+        {
+          "recordId": "order-03",
+          "fromPartitionId": "p2",
+          "toPartitionId": "p1"
+        },
+        {
+          "recordId": "order-04",
+          "fromPartitionId": "p3",
+          "toPartitionId": "p2"
+        },
+        {
+          "recordId": "order-05",
+          "fromPartitionId": "p3",
+          "toPartitionId": "p2"
+        },
+        {
+          "recordId": "order-06",
+          "fromPartitionId": "p4",
+          "toPartitionId": "p3"
+        },
+        {
+          "recordId": "order-07",
+          "fromPartitionId": "p2",
+          "toPartitionId": "p3"
+        },
+        {
+          "recordId": "order-08",
+          "fromPartitionId": "p1",
+          "toPartitionId": "p4"
+        },
+        {
+          "recordId": "order-09",
+          "fromPartitionId": "p1",
+          "toPartitionId": "p4"
+        },
+        {
+          "recordId": "order-11",
+          "fromPartitionId": "p2",
+          "toPartitionId": "p1"
+        }
+      ],
+      "recordsConsidered": 12,
+      "explanation": "Resharding to RANGE on DAY moved 9 of 12 records; epoch 2 starts with zero load.",
+      "postState": {
+        "epoch": 2,
+        "layout": {
+          "keyField": "DAY",
+          "strategy": "RANGE",
+          "partitions": [
+            { "id": "p1", "upperExclusive": 100 },
+            { "id": "p2", "upperExclusive": 200 },
+            { "id": "p3", "upperExclusive": 300 },
+            { "id": "p4" }
+          ]
+        },
+        "partitions": [
+          {
+            "id": "p1",
+            "lowestKey": 0,
+            "highestKey": 99,
+            "recordIds": ["order-01", "order-02", "order-03", "order-11"],
+            "visits": 0
+          },
+          {
+            "id": "p2",
+            "lowestKey": 100,
+            "highestKey": 199,
+            "recordIds": ["order-04", "order-05", "order-12"],
+            "visits": 0
+          },
+          {
+            "id": "p3",
+            "lowestKey": 200,
+            "highestKey": 299,
+            "recordIds": ["order-06", "order-07"],
+            "visits": 0
+          },
+          {
+            "id": "p4",
+            "lowestKey": 300,
+            "highestKey": 999,
+            "recordIds": ["order-08", "order-09", "order-10"],
+            "visits": 0
+          }
+        ],
+        "records": [
+          {
+            "recordId": "order-01",
+            "customer": 7,
+            "day": 12,
+            "keyValue": 12,
+            "partitionId": "p1"
+          },
+          {
+            "recordId": "order-02",
+            "customer": 7,
+            "day": 48,
+            "keyValue": 48,
+            "partitionId": "p1"
+          },
+          {
+            "recordId": "order-03",
+            "customer": 15,
+            "day": 95,
+            "keyValue": 95,
+            "partitionId": "p1"
+          },
+          {
+            "recordId": "order-04",
+            "customer": 23,
+            "day": 130,
+            "keyValue": 130,
+            "partitionId": "p2"
+          },
+          {
+            "recordId": "order-05",
+            "customer": 42,
+            "day": 170,
+            "keyValue": 170,
+            "partitionId": "p2"
+          },
+          {
+            "recordId": "order-06",
+            "customer": 42,
+            "day": 215,
+            "keyValue": 215,
+            "partitionId": "p3"
+          },
+          {
+            "recordId": "order-07",
+            "customer": 58,
+            "day": 260,
+            "keyValue": 260,
+            "partitionId": "p3"
+          },
+          {
+            "recordId": "order-08",
+            "customer": 61,
+            "day": 300,
+            "keyValue": 300,
+            "partitionId": "p4"
+          },
+          {
+            "recordId": "order-09",
+            "customer": 77,
+            "day": 340,
+            "keyValue": 340,
+            "partitionId": "p4"
+          },
+          {
+            "recordId": "order-10",
+            "customer": 84,
+            "day": 360,
+            "keyValue": 360,
+            "partitionId": "p4"
+          },
+          {
+            "recordId": "order-11",
+            "customer": 90,
+            "day": 20,
+            "keyValue": 20,
+            "partitionId": "p1"
+          },
+          {
+            "recordId": "order-12",
+            "customer": 99,
+            "day": 150,
+            "keyValue": 150,
+            "partitionId": "p2"
+          }
+        ],
+        "keyLoads": []
+      }
+    },
+    {
+      "sequence": 2,
+      "stepId": "early",
+      "kind": "POINT",
+      "routing": "TARGETED",
+      "routedPartitionIds": ["p1"],
+      "fanOut": 1,
+      "crossPartition": false,
+      "requestCount": 5,
+      "partitionVisits": 5,
+      "matchedRecordIds": [],
+      "moves": [],
+      "recordsConsidered": 12,
+      "explanation": "Equality on the partition key DAY routes to its owner only; 0 record(s) match.",
+      "postState": {
+        "epoch": 2,
+        "layout": {
+          "keyField": "DAY",
+          "strategy": "RANGE",
+          "partitions": [
+            { "id": "p1", "upperExclusive": 100 },
+            { "id": "p2", "upperExclusive": 200 },
+            { "id": "p3", "upperExclusive": 300 },
+            { "id": "p4" }
+          ]
+        },
+        "partitions": [
+          {
+            "id": "p1",
+            "lowestKey": 0,
+            "highestKey": 99,
+            "recordIds": ["order-01", "order-02", "order-03", "order-11"],
+            "visits": 5
+          },
+          {
+            "id": "p2",
+            "lowestKey": 100,
+            "highestKey": 199,
+            "recordIds": ["order-04", "order-05", "order-12"],
+            "visits": 0
+          },
+          {
+            "id": "p3",
+            "lowestKey": 200,
+            "highestKey": 299,
+            "recordIds": ["order-06", "order-07"],
+            "visits": 0
+          },
+          {
+            "id": "p4",
+            "lowestKey": 300,
+            "highestKey": 999,
+            "recordIds": ["order-08", "order-09", "order-10"],
+            "visits": 0
+          }
+        ],
+        "records": [
+          {
+            "recordId": "order-01",
+            "customer": 7,
+            "day": 12,
+            "keyValue": 12,
+            "partitionId": "p1"
+          },
+          {
+            "recordId": "order-02",
+            "customer": 7,
+            "day": 48,
+            "keyValue": 48,
+            "partitionId": "p1"
+          },
+          {
+            "recordId": "order-03",
+            "customer": 15,
+            "day": 95,
+            "keyValue": 95,
+            "partitionId": "p1"
+          },
+          {
+            "recordId": "order-04",
+            "customer": 23,
+            "day": 130,
+            "keyValue": 130,
+            "partitionId": "p2"
+          },
+          {
+            "recordId": "order-05",
+            "customer": 42,
+            "day": 170,
+            "keyValue": 170,
+            "partitionId": "p2"
+          },
+          {
+            "recordId": "order-06",
+            "customer": 42,
+            "day": 215,
+            "keyValue": 215,
+            "partitionId": "p3"
+          },
+          {
+            "recordId": "order-07",
+            "customer": 58,
+            "day": 260,
+            "keyValue": 260,
+            "partitionId": "p3"
+          },
+          {
+            "recordId": "order-08",
+            "customer": 61,
+            "day": 300,
+            "keyValue": 300,
+            "partitionId": "p4"
+          },
+          {
+            "recordId": "order-09",
+            "customer": 77,
+            "day": 340,
+            "keyValue": 340,
+            "partitionId": "p4"
+          },
+          {
+            "recordId": "order-10",
+            "customer": 84,
+            "day": 360,
+            "keyValue": 360,
+            "partitionId": "p4"
+          },
+          {
+            "recordId": "order-11",
+            "customer": 90,
+            "day": 20,
+            "keyValue": 20,
+            "partitionId": "p1"
+          },
+          {
+            "recordId": "order-12",
+            "customer": 99,
+            "day": 150,
+            "keyValue": 150,
+            "partitionId": "p2"
+          }
+        ],
+        "keyLoads": [{ "keyValue": 50, "partitionId": "p1", "units": 5 }]
+      }
+    },
+    {
+      "sequence": 3,
+      "stepId": "middle",
+      "kind": "POINT",
+      "routing": "TARGETED",
+      "routedPartitionIds": ["p2"],
+      "fanOut": 1,
+      "crossPartition": false,
+      "requestCount": 5,
+      "partitionVisits": 5,
+      "matchedRecordIds": ["order-12"],
+      "moves": [],
+      "recordsConsidered": 12,
+      "explanation": "Equality on the partition key DAY routes to its owner only; 1 record(s) match.",
+      "postState": {
+        "epoch": 2,
+        "layout": {
+          "keyField": "DAY",
+          "strategy": "RANGE",
+          "partitions": [
+            { "id": "p1", "upperExclusive": 100 },
+            { "id": "p2", "upperExclusive": 200 },
+            { "id": "p3", "upperExclusive": 300 },
+            { "id": "p4" }
+          ]
+        },
+        "partitions": [
+          {
+            "id": "p1",
+            "lowestKey": 0,
+            "highestKey": 99,
+            "recordIds": ["order-01", "order-02", "order-03", "order-11"],
+            "visits": 5
+          },
+          {
+            "id": "p2",
+            "lowestKey": 100,
+            "highestKey": 199,
+            "recordIds": ["order-04", "order-05", "order-12"],
+            "visits": 5
+          },
+          {
+            "id": "p3",
+            "lowestKey": 200,
+            "highestKey": 299,
+            "recordIds": ["order-06", "order-07"],
+            "visits": 0
+          },
+          {
+            "id": "p4",
+            "lowestKey": 300,
+            "highestKey": 999,
+            "recordIds": ["order-08", "order-09", "order-10"],
+            "visits": 0
+          }
+        ],
+        "records": [
+          {
+            "recordId": "order-01",
+            "customer": 7,
+            "day": 12,
+            "keyValue": 12,
+            "partitionId": "p1"
+          },
+          {
+            "recordId": "order-02",
+            "customer": 7,
+            "day": 48,
+            "keyValue": 48,
+            "partitionId": "p1"
+          },
+          {
+            "recordId": "order-03",
+            "customer": 15,
+            "day": 95,
+            "keyValue": 95,
+            "partitionId": "p1"
+          },
+          {
+            "recordId": "order-04",
+            "customer": 23,
+            "day": 130,
+            "keyValue": 130,
+            "partitionId": "p2"
+          },
+          {
+            "recordId": "order-05",
+            "customer": 42,
+            "day": 170,
+            "keyValue": 170,
+            "partitionId": "p2"
+          },
+          {
+            "recordId": "order-06",
+            "customer": 42,
+            "day": 215,
+            "keyValue": 215,
+            "partitionId": "p3"
+          },
+          {
+            "recordId": "order-07",
+            "customer": 58,
+            "day": 260,
+            "keyValue": 260,
+            "partitionId": "p3"
+          },
+          {
+            "recordId": "order-08",
+            "customer": 61,
+            "day": 300,
+            "keyValue": 300,
+            "partitionId": "p4"
+          },
+          {
+            "recordId": "order-09",
+            "customer": 77,
+            "day": 340,
+            "keyValue": 340,
+            "partitionId": "p4"
+          },
+          {
+            "recordId": "order-10",
+            "customer": 84,
+            "day": 360,
+            "keyValue": 360,
+            "partitionId": "p4"
+          },
+          {
+            "recordId": "order-11",
+            "customer": 90,
+            "day": 20,
+            "keyValue": 20,
+            "partitionId": "p1"
+          },
+          {
+            "recordId": "order-12",
+            "customer": 99,
+            "day": 150,
+            "keyValue": 150,
+            "partitionId": "p2"
+          }
+        ],
+        "keyLoads": [
+          { "keyValue": 50, "partitionId": "p1", "units": 5 },
+          { "keyValue": 150, "partitionId": "p2", "units": 5 }
+        ]
+      }
+    }
+  ],
+  "finalState": {
+    "epoch": 2,
+    "layout": {
+      "keyField": "DAY",
+      "strategy": "RANGE",
+      "partitions": [
+        { "id": "p1", "upperExclusive": 100 },
+        { "id": "p2", "upperExclusive": 200 },
+        { "id": "p3", "upperExclusive": 300 },
+        { "id": "p4" }
+      ]
+    },
+    "partitions": [
+      {
+        "id": "p1",
+        "lowestKey": 0,
+        "highestKey": 99,
+        "recordIds": ["order-01", "order-02", "order-03", "order-11"],
+        "visits": 5
+      },
+      {
+        "id": "p2",
+        "lowestKey": 100,
+        "highestKey": 199,
+        "recordIds": ["order-04", "order-05", "order-12"],
+        "visits": 5
+      },
+      {
+        "id": "p3",
+        "lowestKey": 200,
+        "highestKey": 299,
+        "recordIds": ["order-06", "order-07"],
+        "visits": 0
+      },
+      {
+        "id": "p4",
+        "lowestKey": 300,
+        "highestKey": 999,
+        "recordIds": ["order-08", "order-09", "order-10"],
+        "visits": 0
+      }
+    ],
+    "records": [
+      {
+        "recordId": "order-01",
+        "customer": 7,
+        "day": 12,
+        "keyValue": 12,
+        "partitionId": "p1"
+      },
+      {
+        "recordId": "order-02",
+        "customer": 7,
+        "day": 48,
+        "keyValue": 48,
+        "partitionId": "p1"
+      },
+      {
+        "recordId": "order-03",
+        "customer": 15,
+        "day": 95,
+        "keyValue": 95,
+        "partitionId": "p1"
+      },
+      {
+        "recordId": "order-04",
+        "customer": 23,
+        "day": 130,
+        "keyValue": 130,
+        "partitionId": "p2"
+      },
+      {
+        "recordId": "order-05",
+        "customer": 42,
+        "day": 170,
+        "keyValue": 170,
+        "partitionId": "p2"
+      },
+      {
+        "recordId": "order-06",
+        "customer": 42,
+        "day": 215,
+        "keyValue": 215,
+        "partitionId": "p3"
+      },
+      {
+        "recordId": "order-07",
+        "customer": 58,
+        "day": 260,
+        "keyValue": 260,
+        "partitionId": "p3"
+      },
+      {
+        "recordId": "order-08",
+        "customer": 61,
+        "day": 300,
+        "keyValue": 300,
+        "partitionId": "p4"
+      },
+      {
+        "recordId": "order-09",
+        "customer": 77,
+        "day": 340,
+        "keyValue": 340,
+        "partitionId": "p4"
+      },
+      {
+        "recordId": "order-10",
+        "customer": 84,
+        "day": 360,
+        "keyValue": 360,
+        "partitionId": "p4"
+      },
+      {
+        "recordId": "order-11",
+        "customer": 90,
+        "day": 20,
+        "keyValue": 20,
+        "partitionId": "p1"
+      },
+      {
+        "recordId": "order-12",
+        "customer": 99,
+        "day": 150,
+        "keyValue": 150,
+        "partitionId": "p2"
+      }
+    ],
+    "keyLoads": [
+      { "keyValue": 50, "partitionId": "p1", "units": 5 },
+      { "keyValue": 150, "partitionId": "p2", "units": 5 }
+    ]
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "layout": {
+        "keyField": "DAY",
+        "strategy": "HASH",
+        "partitions": [
+          { "id": "p1" },
+          { "id": "p2" },
+          { "id": "p3" },
+          { "id": "p4" }
+        ]
+      },
+      "closedByStepId": "to-ranges",
+      "partitions": [
+        { "partitionId": "p1", "visits": 0, "records": 3 },
+        { "partitionId": "p2", "visits": 0, "records": 4 },
+        { "partitionId": "p3", "visits": 0, "records": 2 },
+        { "partitionId": "p4", "visits": 0, "records": 3 }
+      ],
+      "totalVisits": 0,
+      "hottestVisits": 0,
+      "hottestPartitionIds": [],
+      "keyLoads": []
+    },
+    {
+      "epoch": 2,
+      "layout": {
+        "keyField": "DAY",
+        "strategy": "RANGE",
+        "partitions": [
+          { "id": "p1", "upperExclusive": 100 },
+          { "id": "p2", "upperExclusive": 200 },
+          { "id": "p3", "upperExclusive": 300 },
+          { "id": "p4" }
+        ]
+      },
+      "partitions": [
+        { "partitionId": "p1", "visits": 5, "records": 4 },
+        { "partitionId": "p2", "visits": 5, "records": 3 },
+        { "partitionId": "p3", "visits": 0, "records": 2 },
+        { "partitionId": "p4", "visits": 0, "records": 3 }
+      ],
+      "totalVisits": 10,
+      "hottestVisits": 5,
+      "hottestPartitionIds": ["p1", "p2"],
+      "peakToEvenPermille": 2000,
+      "keyLoads": [
+        { "keyValue": 50, "partitionId": "p1", "units": 5 },
+        { "keyValue": 150, "partitionId": "p2", "units": 5 }
+      ]
+    }
+  ],
+  "metrics": {
+    "steps": 3,
+    "requestSteps": 2,
+    "reshardSteps": 1,
+    "requests": 10,
+    "singlePartitionRequests": 10,
+    "crossPartitionRequests": 0,
+    "partitionVisits": 10,
+    "insertedRecords": 0,
+    "movedRecords": 9,
+    "finalRecords": 12
+  }
+}

@@ -125,6 +125,30 @@ for (const scenario of [
   }
 }
 
+for (const scenario of [
+  "range-day-locality",
+  "hash-day-scatter",
+  "range-new-days",
+  "hash-new-days",
+  "hot-customer",
+  "hot-customer-more-partitions",
+  "range-split",
+  "hash-four-to-five",
+  "change-partition-key",
+  "missing-key-owner",
+  "single-partition",
+  "idle-epoch-tie",
+]) {
+  for (const kind of ["input", "result"]) {
+    const example = `partitioning-${scenario}-${kind}`;
+    validateSchema(
+      `contracts/partitioning.${kind}.schema.json`,
+      readJson(`contracts/examples/${example}.json`),
+      example,
+    );
+  }
+}
+
 for (const model of ["queue-capacity", "queue-delivery", "data-access"]) {
   for (const kind of ["input", "result"]) {
     const example = `${model}-baseline-${kind}`;

@@ -1,0 +1,1039 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hld-with-ui.dev/schemas/partitioning.result.schema.json",
+  "title": "Partitioning result",
+  "description": "Closed immutable evidence for the unregistered Java partitioning model. Structural, strategy and step-kind applicability checks are distinct from Java placement, routing, arithmetic, reference and moved-record verification. Illustrative counts only; no API registration, throughput, latency or production guarantee.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "modelVersion",
+    "simulationId",
+    "status",
+    "input",
+    "assumptions",
+    "initialState",
+    "events",
+    "finalState",
+    "epochs",
+    "metrics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "modelVersion": {
+      "const": "1.0.0"
+    },
+    "simulationId": {
+      "const": "partitioning"
+    },
+    "status": {
+      "const": "completed"
+    },
+    "input": {
+      "$ref": "#/$defs/input"
+    },
+    "assumptions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      }
+    },
+    "initialState": {
+      "$ref": "#/$defs/State"
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "$ref": "#/$defs/Event"
+      }
+    },
+    "finalState": {
+      "$ref": "#/$defs/State"
+    },
+    "epochs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/EpochSummary"
+      }
+    },
+    "metrics": {
+      "$ref": "#/$defs/Metrics"
+    }
+  },
+  "$defs": {
+    "input": {
+      "title": "Partitioning input",
+      "description": "Closed parsed shape and finite bounds for the unregistered Java partitioning model. Inapplicable step fields may be absent or null. Java additionally checks unique record, step and partition identities, the shared record namespace for inserts, ascending range bounds with an unbounded last partition, from <= to, at most 32 records and four reshards. JSON Schema does not prove execution, duplicate JSON-key rejection or integer token spelling.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "modelVersion",
+        "records",
+        "layout",
+        "steps"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0"
+        },
+        "modelVersion": {
+          "const": "1.0.0"
+        },
+        "records": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 24,
+          "items": {
+            "$ref": "#/$defs/input/$defs/record"
+          }
+        },
+        "layout": {
+          "$ref": "#/$defs/input/$defs/layout"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 24,
+          "items": {
+            "$ref": "#/$defs/input/$defs/step"
+          }
+        }
+      },
+      "$defs": {
+        "identifier": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        },
+        "key": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "KeyField": {
+          "enum": ["CUSTOMER", "DAY"]
+        },
+        "Strategy": {
+          "enum": ["HASH", "RANGE"]
+        },
+        "StepKind": {
+          "enum": ["POINT", "RANGE_SCAN", "INSERT", "RESHARD"]
+        },
+        "record": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "customer", "day"],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/input/$defs/identifier"
+            },
+            "customer": {
+              "$ref": "#/$defs/input/$defs/key"
+            },
+            "day": {
+              "$ref": "#/$defs/input/$defs/key"
+            }
+          }
+        },
+        "partition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id"],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/input/$defs/identifier"
+            },
+            "upperExclusive": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "layout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["keyField", "strategy", "partitions"],
+          "properties": {
+            "keyField": {
+              "$ref": "#/$defs/input/$defs/KeyField"
+            },
+            "strategy": {
+              "$ref": "#/$defs/input/$defs/Strategy"
+            },
+            "partitions": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "$ref": "#/$defs/input/$defs/partition"
+              }
+            }
+          },
+          "if": {
+            "type": "object",
+            "required": ["strategy"],
+            "properties": {
+              "strategy": {
+                "const": "HASH"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "partitions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "upperExclusive": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "step": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind"],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/input/$defs/identifier"
+            },
+            "kind": {
+              "$ref": "#/$defs/input/$defs/StepKind"
+            },
+            "field": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/input/$defs/KeyField"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/input/$defs/key"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "from": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/input/$defs/key"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "to": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/input/$defs/key"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "count": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/input/$defs/count"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "record": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/input/$defs/record"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "layout": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/input/$defs/layout"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "required": ["kind"],
+                "properties": {
+                  "kind": {
+                    "const": "POINT"
+                  }
+                }
+              },
+              "then": {
+                "type": "object",
+                "required": ["field", "value", "count"],
+                "properties": {
+                  "field": {
+                    "$ref": "#/$defs/input/$defs/KeyField"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/input/$defs/key"
+                  },
+                  "from": {
+                    "type": "null"
+                  },
+                  "to": {
+                    "type": "null"
+                  },
+                  "count": {
+                    "$ref": "#/$defs/input/$defs/count"
+                  },
+                  "record": {
+                    "type": "null"
+                  },
+                  "layout": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "type": "object",
+                "required": ["kind"],
+                "properties": {
+                  "kind": {
+                    "const": "RANGE_SCAN"
+                  }
+                }
+              },
+              "then": {
+                "type": "object",
+                "required": ["field", "from", "to", "count"],
+                "properties": {
+                  "field": {
+                    "$ref": "#/$defs/input/$defs/KeyField"
+                  },
+                  "value": {
+                    "type": "null"
+                  },
+                  "from": {
+                    "$ref": "#/$defs/input/$defs/key"
+                  },
+                  "to": {
+                    "$ref": "#/$defs/input/$defs/key"
+                  },
+                  "count": {
+                    "$ref": "#/$defs/input/$defs/count"
+                  },
+                  "record": {
+                    "type": "null"
+                  },
+                  "layout": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "type": "object",
+                "required": ["kind"],
+                "properties": {
+                  "kind": {
+                    "const": "INSERT"
+                  }
+                }
+              },
+              "then": {
+                "type": "object",
+                "required": ["record"],
+                "properties": {
+                  "field": {
+                    "type": "null"
+                  },
+                  "value": {
+                    "type": "null"
+                  },
+                  "from": {
+                    "type": "null"
+                  },
+                  "to": {
+                    "type": "null"
+                  },
+                  "count": {
+                    "type": "null"
+                  },
+                  "record": {
+                    "$ref": "#/$defs/input/$defs/record"
+                  },
+                  "layout": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "type": "object",
+                "required": ["kind"],
+                "properties": {
+                  "kind": {
+                    "const": "RESHARD"
+                  }
+                }
+              },
+              "then": {
+                "type": "object",
+                "required": ["layout"],
+                "properties": {
+                  "field": {
+                    "type": "null"
+                  },
+                  "value": {
+                    "type": "null"
+                  },
+                  "from": {
+                    "type": "null"
+                  },
+                  "to": {
+                    "type": "null"
+                  },
+                  "count": {
+                    "type": "null"
+                  },
+                  "record": {
+                    "type": "null"
+                  },
+                  "layout": {
+                    "$ref": "#/$defs/input/$defs/layout"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Routing": {
+      "enum": ["TARGETED", "BROADCAST", "NOT_A_REQUEST"]
+    },
+    "Partition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "recordIds", "visits"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/input/$defs/identifier"
+        },
+        "lowestKey": {
+          "$ref": "#/$defs/input/$defs/key"
+        },
+        "highestKey": {
+          "$ref": "#/$defs/input/$defs/key"
+        },
+        "hashBucket": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "recordIds": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/input/$defs/identifier"
+          }
+        },
+        "visits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 144000
+        }
+      }
+    },
+    "Placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recordId", "customer", "day", "keyValue", "partitionId"],
+      "properties": {
+        "recordId": {
+          "$ref": "#/$defs/input/$defs/identifier"
+        },
+        "customer": {
+          "$ref": "#/$defs/input/$defs/key"
+        },
+        "day": {
+          "$ref": "#/$defs/input/$defs/key"
+        },
+        "keyValue": {
+          "$ref": "#/$defs/input/$defs/key"
+        },
+        "keyHash": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "partitionId": {
+          "$ref": "#/$defs/input/$defs/identifier"
+        }
+      }
+    },
+    "KeyLoad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["keyValue", "partitionId", "units"],
+      "properties": {
+        "keyValue": {
+          "$ref": "#/$defs/input/$defs/key"
+        },
+        "partitionId": {
+          "$ref": "#/$defs/input/$defs/identifier"
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24000
+        }
+      }
+    },
+    "State": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["epoch", "layout", "partitions", "records", "keyLoads"],
+      "properties": {
+        "epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "layout": {
+          "$ref": "#/$defs/input/$defs/layout"
+        },
+        "partitions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/Partition"
+          }
+        },
+        "records": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Placement"
+          }
+        },
+        "keyLoads": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 24,
+          "items": {
+            "$ref": "#/$defs/KeyLoad"
+          }
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": ["layout"],
+        "properties": {
+          "layout": {
+            "type": "object",
+            "required": ["strategy"],
+            "properties": {
+              "strategy": {
+                "const": "HASH"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "partitions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["hashBucket"],
+              "properties": {
+                "lowestKey": false,
+                "highestKey": false
+              }
+            }
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["keyHash"]
+            }
+          }
+        }
+      },
+      "else": {
+        "type": "object",
+        "properties": {
+          "partitions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["lowestKey", "highestKey"],
+              "properties": {
+                "hashBucket": false
+              }
+            }
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "keyHash": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "Move": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recordId", "fromPartitionId", "toPartitionId"],
+      "properties": {
+        "recordId": {
+          "$ref": "#/$defs/input/$defs/identifier"
+        },
+        "fromPartitionId": {
+          "$ref": "#/$defs/input/$defs/identifier"
+        },
+        "toPartitionId": {
+          "$ref": "#/$defs/input/$defs/identifier"
+        }
+      }
+    },
+    "Event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "stepId",
+        "kind",
+        "routing",
+        "routedPartitionIds",
+        "fanOut",
+        "crossPartition",
+        "requestCount",
+        "partitionVisits",
+        "matchedRecordIds",
+        "moves",
+        "recordsConsidered",
+        "explanation",
+        "postState"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        },
+        "stepId": {
+          "$ref": "#/$defs/input/$defs/identifier"
+        },
+        "kind": {
+          "$ref": "#/$defs/input/$defs/StepKind"
+        },
+        "routing": {
+          "$ref": "#/$defs/Routing"
+        },
+        "routedPartitionIds": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/input/$defs/identifier"
+          }
+        },
+        "fanOut": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "crossPartition": {
+          "type": "boolean"
+        },
+        "requestCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "partitionVisits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "matchedRecordIds": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/input/$defs/identifier"
+          }
+        },
+        "moves": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Move"
+          }
+        },
+        "recordsConsidered": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "postState": {
+          "$ref": "#/$defs/State"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "RESHARD"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "routing": {
+                "const": "NOT_A_REQUEST"
+              },
+              "routedPartitionIds": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "fanOut": {
+                "const": 0
+              },
+              "crossPartition": {
+                "const": false
+              },
+              "requestCount": {
+                "const": 0
+              },
+              "partitionVisits": {
+                "const": 0
+              },
+              "matchedRecordIds": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "routing": {
+                "enum": ["TARGETED", "BROADCAST"]
+              },
+              "routedPartitionIds": {
+                "type": "array",
+                "minItems": 1
+              },
+              "fanOut": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "requestCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "partitionVisits": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "moves": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "INSERT"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "routing": {
+                "const": "TARGETED"
+              },
+              "fanOut": {
+                "const": 1
+              },
+              "requestCount": {
+                "const": 1
+              },
+              "matchedRecordIds": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "PartitionLoad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["partitionId", "visits", "records"],
+      "properties": {
+        "partitionId": {
+          "$ref": "#/$defs/input/$defs/identifier"
+        },
+        "visits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 144000
+        },
+        "records": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        }
+      }
+    },
+    "EpochSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "epoch",
+        "layout",
+        "partitions",
+        "totalVisits",
+        "hottestVisits",
+        "hottestPartitionIds",
+        "keyLoads"
+      ],
+      "properties": {
+        "epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "layout": {
+          "$ref": "#/$defs/input/$defs/layout"
+        },
+        "closedByStepId": {
+          "$ref": "#/$defs/input/$defs/identifier"
+        },
+        "partitions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/PartitionLoad"
+          }
+        },
+        "totalVisits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 144000
+        },
+        "hottestVisits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 144000
+        },
+        "hottestPartitionIds": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/input/$defs/identifier"
+          }
+        },
+        "peakToEvenPermille": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 6000
+        },
+        "keyLoads": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 24,
+          "items": {
+            "$ref": "#/$defs/KeyLoad"
+          }
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": ["totalVisits"],
+        "properties": {
+          "totalVisits": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "hottestVisits": {
+            "const": 0
+          },
+          "hottestPartitionIds": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "peakToEvenPermille": false
+        }
+      },
+      "else": {
+        "type": "object",
+        "required": ["peakToEvenPermille"],
+        "properties": {
+          "hottestVisits": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "hottestPartitionIds": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "Metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "steps",
+        "requestSteps",
+        "reshardSteps",
+        "requests",
+        "singlePartitionRequests",
+        "crossPartitionRequests",
+        "partitionVisits",
+        "insertedRecords",
+        "movedRecords",
+        "finalRecords"
+      ],
+      "properties": {
+        "steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        },
+        "requestSteps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "reshardSteps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "requests": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24000
+        },
+        "singlePartitionRequests": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24000
+        },
+        "crossPartitionRequests": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24000
+        },
+        "partitionVisits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 144000
+        },
+        "insertedRecords": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "movedRecords": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "finalRecords": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        }
+      }
+    }
+  }
+}

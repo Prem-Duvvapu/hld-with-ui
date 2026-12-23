@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "records": [
+    { "id": "order-01", "customer": 7, "day": 12 },
+    { "id": "order-02", "customer": 7, "day": 48 },
+    { "id": "order-03", "customer": 15, "day": 95 },
+    { "id": "order-04", "customer": 23, "day": 130 },
+    { "id": "order-05", "customer": 42, "day": 170 },
+    { "id": "order-06", "customer": 42, "day": 215 },
+    { "id": "order-07", "customer": 58, "day": 260 },
+    { "id": "order-08", "customer": 61, "day": 300 },
+    { "id": "order-09", "customer": 77, "day": 340 },
+    { "id": "order-10", "customer": 84, "day": 360 },
+    { "id": "order-11", "customer": 90, "day": 20 },
+    { "id": "order-12", "customer": 99, "day": 150 }
+  ],
+  "layout": {
+    "keyField": "DAY",
+    "strategy": "HASH",
+    "partitions": [
+      { "id": "p1" },
+      { "id": "p2" },
+      { "id": "p3" },
+      { "id": "p4" }
+    ]
+  },
+  "steps": [
+    {
+      "id": "recent-orders",
+      "kind": "RANGE_SCAN",
+      "field": "DAY",
+      "from": 120,
+      "to": 180,
+      "count": 50
+    },
+    {
+      "id": "customer-orders",
+      "kind": "POINT",
+      "field": "CUSTOMER",
+      "value": 42,
+      "count": 20
+    },
+    {
+      "id": "one-day",
+      "kind": "POINT",
+      "field": "DAY",
+      "value": 215,
+      "count": 10
+    }
+  ]
+}

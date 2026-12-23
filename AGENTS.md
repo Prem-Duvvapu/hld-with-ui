@@ -129,7 +129,9 @@ Java verification compares without rewriting; no HTTP, catalog or UI capability 
 foundation: nine original presets compare hash/range placement over stable partition IDs,
 targeted versus broadcast fan-out, per-epoch skew, hot-key units and moved records on reshard.
 Consistent hashing and virtual nodes remain the next topic. No catalog/API/frontend capability
-or publication is introduced. Follow [the handoff](docs/PARTITIONING_IMPLEMENTATION_PLAN.md).
+or publication is introduced. [HLD-23B](docs/work-items/HLD-23B.md) adds closed standalone schemas,
+12 configured-Java pairs and strict fixtures; ordinary verification compares without rewriting.
+Follow [the handoff](docs/PARTITIONING_IMPLEMENTATION_PLAN.md).
 
 [HLD-24-PREP](docs/work-items/HLD-24-PREP.md) adds a planning-only handoff for the integrated
 `rate-limiter-workshop` case: ten stages guided by Alex Xu Volume 1 chapter 4, experiment
