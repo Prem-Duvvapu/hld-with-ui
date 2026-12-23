@@ -72,5 +72,12 @@ gate is claimed: this contribution changes only docs.
 
 No new simulator is proposed. Leases, regional reconciliation, hot-key sharding and races are
 taught as authored reasoning with explicit bounds, linked to analogous experiments that do not
-execute them. Next work is HLD-24A, blocked until replication reaches the cut-off in the
-plan's Blockers section.
+execute them. Next work is HLD-24A; HLD-22C merged in PR #100 on 2026-12-23, so it may start.
+
+## Owner decisions (2026-12-23)
+
+The owner answered this item's open questions; the plan's "Owner decisions" section records
+them: (a) HLD-24A starts after HLD-22C, not HLD-22D; (b) the workshop is authored now against
+existing experiments with their limits named, and a dedicated multi-identity / hot-key /
+multi-region Java model is a later separate contribution; (c) draft topics may be linked as
+optional references, not prerequisites. No open questions remain from this item.

@@ -217,7 +217,7 @@ Run per contribution the commands in [CONTRIBUTING](../CONTRIBUTING.md):
 
 | Gate | Required evidence | Current state |
 | --- | --- | --- |
-| Development (decision 0022) | Prerequisite behavior implemented and reviewed; catalog/validators accept the entry | **Blocked** on replication (below) |
+| Development (decision 0022) | Prerequisite behavior implemented and reviewed; catalog/validators accept the entry | Unblocked by owner decision (a) once HLD-22C merged (PR #100, 2026-12-23) |
 | Technical per contribution | Checks above plus final-head CI | Not started |
 | Human | Newcomer teach-back and real screen-reader walkthrough, recorded with reviewer/date | Open |
 | Hosted | Content-bearing backend freshness verified (see [incidents](INCIDENTS.md)) | Open |
@@ -226,23 +226,40 @@ Run per contribution the commands in [CONTRIBUTING](../CONTRIBUTING.md):
 
 ## Blockers
 
+HLD-22C merged in PR #100 on 2026-12-23, registering `replication` as a draft topic. Items 1–3
+are therefore satisfied on current `main`; item 4 must still be checked at HLD-24A start.
+
 1. **Validator.** The content validator rejects a catalog entry whose prerequisite is not
    a catalog entry (`unknown prerequisite`). `replication` has no catalog entry until HLD-22C.
 2. **Links.** Workshop destinations reject a topic that is not an implemented draft or
    published simulation/estimator. A `replication` link is impossible before HLD-22C registers
    it with a working route.
-3. **Teaching completeness.** "Technical completion" of replication means HLD-22B
-   contracts, HLD-22C strict API and draft Playground/Study/Practice, and HLD-22D Guided/
-   Architecture/sequence views merged with passing CI. HLD-24A starts after HLD-22D unless the
-   owner accepts starting after HLD-22C (open question).
+3. **Start point (owner decision a).** HLD-24A starts once HLD-22C is merged with passing
+   CI: `replication` registered in the catalog with an interactive draft (strict API and
+   Playground/Study/Practice). HLD-22D Guided/design views are not required to start.
 4. **Preset IDs.** Recheck the replication preset IDs above against the registered descriptor.
    If they changed, update this table before authoring.
 
 No blocker comes from `distributed-rate-limiter` (published) or `scaling-state` (draft).
 
-## First step after replication completes
+## Owner decisions (2026-12-23)
 
-Fetch `origin/main`, confirm HLD-22D (or the owner-accepted cut-off) is merged and that the
+These answer the open questions raised by HLD-24-PREP and replace them:
+
+- **(a) Start point.** HLD-24A starts after HLD-22C (replication registered with an
+  interactive draft), not after HLD-22D.
+- **(b) No new model now.** The workshop is authored now, linking to existing experiments and
+  naming what each cannot show. A dedicated multi-identity / hot-key / multi-region Java
+  model is planned later as a separate contribution with its own model version, contracts and
+  gates; HLD-24A–E do not wait for it or claim its evidence.
+- **(c) Optional links.** As a draft workshop, it may link draft topics
+  (`transactions-isolation`, `queues-tail-latency`, `timeouts-retries`) as optional
+  references. They are not prerequisites and are not added to the catalog row. Publication
+  still requires every linked target to be published, under decision 0043.
+
+## First step after HLD-22C
+
+Fetch `origin/main`, confirm HLD-22C is merged (owner decision a) and that the
 catalog lists `replication` as a draft topic with `simulation`. Branch
 `feat/rate-limiter-workshop-foundation`, add the `rate-limiter-workshop` catalog row and the
 Requirements-only workshop/resources, run `npm run contracts:check` and `./mvnw -B verify`, and

@@ -41,7 +41,7 @@ script-derived expected values, HLD-25A–D, separate gates, blockers and the fi
 | Check actually run | Result |
 | --- | --- |
 | Independent Python script of the proposed rules (scratch only, not committed) | Produced the nine-preset table values; also confirmed all token and key positions used are distinct |
-| `node scripts/validate-plan.mjs` | Passed on 2026-12-23 after rebasing onto Replication contracts (#99): 163 docs, 882 local links, 59 curriculum IDs, 13 catalog identities |
+| `node scripts/validate-plan.mjs` | Passed on 2026-12-23 after rebasing onto the Replication draft (#100): 165 docs, 889 local links, 59 curriculum IDs, 14 catalog identities |
 | `git diff --cached --check` | Passed |
 
 The bijection argument (distinct `fmix32` inputs give distinct positions) is reasoned from the
