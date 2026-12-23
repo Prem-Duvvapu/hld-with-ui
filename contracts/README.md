@@ -349,3 +349,37 @@ retry and Scaling kinds; model-aware validation preserves retry's prior capabili
 and requires Scaling occurrence1 and preset-owned request/schedule IDs. The Guided adapter
 requires exactly one actual event before revealing explanations. Java model/schema versions
 and prior serialized model examples remain unchanged.
+
+## Standalone Replication contracts
+
+`replication.input.schema.json` and `.result.schema.json` describe the bounded logical
+leader/follower model (schema `1.0`, model `1.0.0`). The 13 `examples/replication-*-{input,result}.json`
+pairs come from the configured Java mapper: nine canonical presets plus `equal-time-loss-copy`
+(reversed equal-time order), `early-rejections` (copy/apply/promotion before their precondition
+and unchanged repeats), `no-leader-reads` (no-reference and unavailable reads, rejected
+no-leader write, repeated loss/promotion, post-promotion transfer/apply) and
+`promoted-wait-then-loss` (an epoch 2 write waiting under follower application, then loss of the
+promoted leader). These are contract fixtures, not public presets. There is no HTTP endpoint,
+OpenAPI component, catalog capability or frontend renderer yet.
+
+The content gate validates every pair. Strict Node fixtures check closed nested objects,
+versions, enums, coercions and bounds (at most 32 actions and 12 WRITE actions); per-kind
+action fields; caller-status placement/acknowledgment facts; read value/reference
+availability by freshness; epoch/promotion/active-leader agreement; and which actions may
+acknowledge, create uncertainty or be unchanged. Input permits absent/null inapplicable
+fields; result serialization omits absent facts, so an explicit null result fact is invalid.
+Schemas do not prove unique identities, write references, nondecreasing time, prefix
+contents, acknowledgment timing, arithmetic, duplicate JSON-key rejection or integer token
+spelling. Java owns those; raw transport is a later API gate.
+
+Ordinary `ReplicationGoldenTest` compares parsed JSON with actual Java serialization,
+round-trips records and checks repeat replay; it never repairs examples. Intentional authoring:
+
+```bash
+(cd backend && ./mvnw -B -Dtest=ReplicationGoldenTest -Dhld.writeReplicationGoldens=true test)
+(cd frontend && npx prettier --write '../contracts/examples/replication-*.json')
+```
+
+Review those diffs before ordinary verification. This flag touches only replication examples.
+Production Java, other goldens, versions and generated API types are unchanged. See
+[HLD-22B](../docs/work-items/HLD-22B.md) and [the handoff](../docs/REPLICATION_IMPLEMENTATION_PLAN.md).

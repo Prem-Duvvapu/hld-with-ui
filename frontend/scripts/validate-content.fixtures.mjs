@@ -21,6 +21,7 @@ import "./validate-content-atomicity.fixtures.mjs";
 import "./validate-retries-contract.fixtures.mjs";
 import "./validate-idempotency-contract.fixtures.mjs";
 import "./validate-scaling-state-contract.fixtures.mjs";
+import "./validate-replication-contract.fixtures.mjs";
 import "./validate-retry-http-contract.fixtures.mjs";
 import "./validate-idempotency-http-contract.fixtures.mjs";
 import "./validate-scaling-http-contract.fixtures.mjs";
@@ -93,6 +94,24 @@ function checkChange(
 function rejectChange(...args) {
   checkChange(...args);
 }
+
+for (const kind of ["input", "result"])
+  test(`canonical checker rejects malformed Replication ${kind} evidence`, () => {
+    rejectChange(
+      () => {},
+      new RegExp(`replication-no-leader-reads-${kind}.*additional properties`),
+      () => {},
+      (fixture) => {
+        const path = join(
+          fixture,
+          `contracts/examples/replication-no-leader-reads-${kind}.json`,
+        );
+        const example = JSON.parse(readFileSync(path, "utf8"));
+        example.unmodeled = true;
+        writeFileSync(path, JSON.stringify(example));
+      },
+    );
+  });
 
 for (const kind of ["input", "result"])
   test(`canonical checker rejects malformed Scaling & State ${kind} evidence`, () => {

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "ackPolicy": "LOCAL",
+  "initialValue": 0,
+  "actions": [
+    {
+      "id": "write-w1",
+      "timeMs": 0,
+      "kind": "WRITE",
+      "writeId": "w1",
+      "value": 7
+    },
+    { "id": "loss", "timeMs": 5, "kind": "LOSE_LEADER" },
+    { "id": "promote", "timeMs": 10, "kind": "PROMOTE" },
+    {
+      "id": "write-w2",
+      "timeMs": 15,
+      "kind": "WRITE",
+      "writeId": "w2",
+      "value": 9
+    },
+    { "id": "read-new", "timeMs": 20, "kind": "READ", "target": "REPLICA" }
+  ]
+}

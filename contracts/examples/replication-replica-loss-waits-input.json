@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "ackPolicy": "REPLICA_RECEIVED",
+  "initialValue": 0,
+  "actions": [
+    { "id": "replica-loss", "timeMs": 0, "kind": "LOSE_REPLICA" },
+    {
+      "id": "write-w1",
+      "timeMs": 5,
+      "kind": "WRITE",
+      "writeId": "w1",
+      "value": 7
+    },
+    { "id": "copy", "timeMs": 10, "kind": "TRANSFER", "throughWriteId": "w1" },
+    { "id": "read-leader", "timeMs": 15, "kind": "READ", "target": "LEADER" }
+  ]
+}

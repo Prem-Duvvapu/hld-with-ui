@@ -1,0 +1,1006 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hld-with-ui.dev/schemas/replication.result.schema.json",
+  "title": "Replication result",
+  "description": "Closed completed result for the logical leader/follower model. Configured serialization omits absent facts, so explicit null facts are invalid. The schema checks local applicability only; Java owns prefix contents, acknowledgment timing, references, accounting and replay.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "modelVersion",
+    "simulationId",
+    "status",
+    "input",
+    "assumptions",
+    "initialState",
+    "events",
+    "finalState",
+    "metrics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "modelVersion": {
+      "const": "1.0.0"
+    },
+    "simulationId": {
+      "const": "replication"
+    },
+    "status": {
+      "const": "completed"
+    },
+    "input": {
+      "$ref": "#/$defs/input"
+    },
+    "assumptions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "initialState": {
+      "$ref": "#/$defs/State"
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/Event"
+      }
+    },
+    "finalState": {
+      "$ref": "#/$defs/State"
+    },
+    "metrics": {
+      "$ref": "#/$defs/Metrics"
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$",
+      "description": "Authored action or write identity; Java checks uniqueness and references."
+    },
+    "Kind": {
+      "enum": [
+        "WRITE",
+        "TRANSFER",
+        "APPLY",
+        "READ",
+        "LOSE_LEADER",
+        "LOSE_REPLICA",
+        "PROMOTE"
+      ]
+    },
+    "NodeId": {
+      "enum": ["LEADER", "REPLICA"]
+    },
+    "AckPolicy": {
+      "enum": ["LOCAL", "REPLICA_RECEIVED", "REPLICA_APPLIED"]
+    },
+    "timeMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "value": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "timeMs", "kind"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "timeMs": {
+          "$ref": "#/$defs/timeMs"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "writeId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/value"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "throughWriteId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NodeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "WRITE uses writeId/value, TRANSFER and APPLY use throughWriteId and READ uses target. Inapplicable fields may be omitted or null.",
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "WRITE"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": ["writeId", "value"],
+            "properties": {
+              "writeId": {
+                "$ref": "#/$defs/identifier"
+              },
+              "value": {
+                "$ref": "#/$defs/value"
+              }
+            }
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "writeId": {
+                "type": "null"
+              },
+              "value": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "enum": ["TRANSFER", "APPLY"]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": ["throughWriteId"],
+            "properties": {
+              "throughWriteId": {
+                "$ref": "#/$defs/identifier"
+              }
+            }
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "throughWriteId": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "READ"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": ["target"],
+            "properties": {
+              "target": {
+                "$ref": "#/$defs/NodeId"
+              }
+            }
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "modelVersion",
+        "ackPolicy",
+        "initialValue",
+        "actions"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0"
+        },
+        "modelVersion": {
+          "const": "1.0.0"
+        },
+        "ackPolicy": {
+          "$ref": "#/$defs/AckPolicy"
+        },
+        "initialValue": {
+          "$ref": "#/$defs/value"
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/action"
+          },
+          "contains": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "const": "WRITE"
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 12,
+          "description": "1–32 authored actions with at most 12 WRITE actions. Java checks nondecreasing time, unique IDs and write references."
+        }
+      }
+    },
+    "CallerStatus": {
+      "enum": [
+        "NOT_STARTED",
+        "REJECTED",
+        "WAITING",
+        "ACKNOWLEDGED",
+        "UNCERTAIN"
+      ]
+    },
+    "Outcome": {
+      "enum": ["EXECUTED", "NO_CHANGE", "REJECTED"]
+    },
+    "Freshness": {
+      "enum": [
+        "CURRENT_LEADER_PREFIX",
+        "BEHIND_LEADER_PREFIX",
+        "NO_LEADER_REFERENCE",
+        "UNAVAILABLE"
+      ]
+    },
+    "Entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["writeId", "epoch", "position", "value"],
+      "properties": {
+        "writeId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "epoch": {
+          "enum": [1, 2]
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "value": {
+          "$ref": "#/$defs/value"
+        }
+      }
+    },
+    "Node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "available", "received", "applied", "visibleValue"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "received": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/Entry"
+          }
+        },
+        "applied": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/Entry"
+          }
+        },
+        "visibleValue": {
+          "$ref": "#/$defs/value"
+        }
+      }
+    },
+    "Write": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "value", "callerStatus"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "value": {
+          "$ref": "#/$defs/value"
+        },
+        "callerStatus": {
+          "$ref": "#/$defs/CallerStatus"
+        },
+        "acceptedAtMs": {
+          "$ref": "#/$defs/timeMs"
+        },
+        "acknowledgedAtMs": {
+          "$ref": "#/$defs/timeMs"
+        },
+        "acceptingNode": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "epoch": {
+          "enum": [1, 2]
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        }
+      },
+      "description": "Original caller knowledge. Accepted writes keep their accepting node, epoch and position; only acknowledged writes carry acknowledgedAtMs. Unstarted and rejected writes have no placement.",
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["callerStatus"],
+            "properties": {
+              "callerStatus": {
+                "enum": ["NOT_STARTED", "REJECTED"]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["acceptedAtMs"]
+                },
+                {
+                  "required": ["acceptingNode"]
+                },
+                {
+                  "required": ["epoch"]
+                },
+                {
+                  "required": ["position"]
+                },
+                {
+                  "required": ["acknowledgedAtMs"]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["callerStatus"],
+            "properties": {
+              "callerStatus": {
+                "enum": ["WAITING", "UNCERTAIN"]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": ["acceptedAtMs", "acceptingNode", "epoch", "position"],
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["acknowledgedAtMs"]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["callerStatus"],
+            "properties": {
+              "callerStatus": {
+                "const": "ACKNOWLEDGED"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "acceptedAtMs",
+              "acceptingNode",
+              "epoch",
+              "position",
+              "acknowledgedAtMs"
+            ]
+          }
+        }
+      ]
+    },
+    "Read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actionId", "timeMs", "node", "freshness"],
+      "properties": {
+        "actionId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "timeMs": {
+          "$ref": "#/$defs/timeMs"
+        },
+        "node": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "value": {
+          "$ref": "#/$defs/value"
+        },
+        "observedWriteId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "referenceWriteId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "freshness": {
+          "$ref": "#/$defs/Freshness"
+        }
+      },
+      "description": "An unavailable node returns no value. With no active leader there is no comparable reference write, so the read is not labeled fresh. A behind read names the active leader's newer applied write.",
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["freshness"],
+            "properties": {
+              "freshness": {
+                "const": "UNAVAILABLE"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["value"]
+                },
+                {
+                  "required": ["observedWriteId"]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["freshness"],
+            "properties": {
+              "freshness": {
+                "enum": [
+                  "CURRENT_LEADER_PREFIX",
+                  "BEHIND_LEADER_PREFIX",
+                  "NO_LEADER_REFERENCE"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": ["value"]
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["freshness"],
+            "properties": {
+              "freshness": {
+                "const": "NO_LEADER_REFERENCE"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["referenceWriteId"]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["freshness"],
+            "properties": {
+              "freshness": {
+                "const": "BEHIND_LEADER_PREFIX"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": ["referenceWriteId"]
+          }
+        }
+      ]
+    },
+    "State": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timeMs",
+        "epoch",
+        "promoted",
+        "leader",
+        "replica",
+        "writes",
+        "reads",
+        "acknowledgedMissingOnPromotion"
+      ],
+      "properties": {
+        "timeMs": {
+          "$ref": "#/$defs/timeMs"
+        },
+        "activeLeader": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "epoch": {
+          "enum": [1, 2]
+        },
+        "promoted": {
+          "type": "boolean"
+        },
+        "leader": {
+          "type": "object",
+          "allOf": [
+            {
+              "$ref": "#/$defs/Node"
+            }
+          ],
+          "properties": {
+            "id": {
+              "const": "LEADER"
+            }
+          }
+        },
+        "replica": {
+          "type": "object",
+          "allOf": [
+            {
+              "$ref": "#/$defs/Node"
+            }
+          ],
+          "properties": {
+            "id": {
+              "const": "REPLICA"
+            }
+          }
+        },
+        "writes": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/Write"
+          }
+        },
+        "reads": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Read"
+          }
+        },
+        "acknowledgedMissingOnPromotion": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      },
+      "description": "A complete logical snapshot. Before promotion the epoch is 1, any active leader is the original leader and no missing-on-promotion identity exists. After the one supported promotion the epoch is 2 and any active leader is the promoted follower. An absent activeLeader means no node currently accepts writes.",
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["promoted"],
+            "properties": {
+              "promoted": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "epoch": {
+                "const": 1
+              },
+              "activeLeader": {
+                "const": "LEADER"
+              },
+              "acknowledgedMissingOnPromotion": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "epoch": {
+                "const": 2
+              },
+              "activeLeader": {
+                "const": "REPLICA"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["activeLeader"],
+            "properties": {
+              "activeLeader": {
+                "const": "LEADER"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "leader": {
+                "type": "object",
+                "properties": {
+                  "available": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["activeLeader"],
+            "properties": {
+              "activeLeader": {
+                "const": "REPLICA"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "replica": {
+                "type": "object",
+                "properties": {
+                  "available": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "actionId",
+        "timeMs",
+        "kind",
+        "outcome",
+        "explanation",
+        "newlyAcknowledgedWriteIds",
+        "newlyUncertainWriteIds",
+        "postState"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "actionId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "timeMs": {
+          "$ref": "#/$defs/timeMs"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "newlyAcknowledgedWriteIds": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "newlyUncertainWriteIds": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "postState": {
+          "$ref": "#/$defs/State"
+        }
+      },
+      "description": "Rejected and unchanged actions create no new caller knowledge. Only WRITE, TRANSFER and APPLY can acknowledge; only node loss can create uncertainty. Only TRANSFER, APPLY and repeated loss can be unchanged.",
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["outcome"],
+            "properties": {
+              "outcome": {
+                "enum": ["REJECTED", "NO_CHANGE"]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "newlyAcknowledgedWriteIds": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "newlyUncertainWriteIds": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["outcome"],
+            "properties": {
+              "outcome": {
+                "const": "NO_CHANGE"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": ["TRANSFER", "APPLY", "LOSE_LEADER", "LOSE_REPLICA"]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "enum": ["READ", "PROMOTE", "LOSE_LEADER", "LOSE_REPLICA"]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "newlyAcknowledgedWriteIds": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "enum": ["WRITE", "TRANSFER", "APPLY", "READ", "PROMOTE"]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "newlyUncertainWriteIds": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "enum": ["LOSE_LEADER", "LOSE_REPLICA"]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "outcome": {
+                "enum": ["EXECUTED", "NO_CHANGE"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authoredActions",
+        "executedActions",
+        "rejectedActions",
+        "noChangeActions",
+        "authoredWrites",
+        "acknowledgedWrites",
+        "waitingWrites",
+        "uncertainWrites",
+        "rejectedWrites",
+        "successfulReads",
+        "unavailableReads",
+        "behindLeaderReads",
+        "acknowledgedMissingOnPromotion"
+      ],
+      "properties": {
+        "authoredActions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "executedActions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "rejectedActions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "noChangeActions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "authoredWrites": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "acknowledgedWrites": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "waitingWrites": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "uncertainWrites": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "rejectedWrites": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "successfulReads": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "unavailableReads": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "behindLeaderReads": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "acknowledgedMissingOnPromotion": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      },
+      "description": "Java-owned counts. Action counts use the authored action population, caller counts use the authored write population and read counts use READ actions. Java checks the arithmetic."
+    }
+  }
+}

@@ -443,3 +443,5 @@ promotion evidence remain distinct. At most one explicit promotion replays the r
 prefix after original leader loss. Earlier snapshots and inputs own their collections.
 No catalog/API/UI capability is registered. See [decision0049](decisions/0049-replication-prefix-and-caller-evidence.md)
 and [the handoff](REPLICATION_IMPLEMENTATION_PLAN.md); actual verification is recorded in its work item.
+[HLD-22B](work-items/HLD-22B.md) adds closed standalone schemas and 13 configured-Java pairs
+without HTTP/OpenAPI registration; the content gate checks every pair.

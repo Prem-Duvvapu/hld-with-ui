@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "ackPolicy": "LOCAL",
+  "initialValue": 0,
+  "actions": [
+    {
+      "id": "write-w1",
+      "timeMs": 0,
+      "kind": "WRITE",
+      "writeId": "w1",
+      "value": 7
+    },
+    { "id": "copy", "timeMs": 5, "kind": "TRANSFER", "throughWriteId": "w1" },
+    { "id": "loss", "timeMs": 10, "kind": "LOSE_LEADER" },
+    {
+      "id": "read-follower",
+      "timeMs": 15,
+      "kind": "READ",
+      "target": "REPLICA"
+    },
+    {
+      "id": "read-old-leader",
+      "timeMs": 15,
+      "kind": "READ",
+      "target": "LEADER"
+    },
+    { "id": "loss-again", "timeMs": 20, "kind": "LOSE_LEADER" },
+    {
+      "id": "write-w2",
+      "timeMs": 25,
+      "kind": "WRITE",
+      "writeId": "w2",
+      "value": 9
+    },
+    { "id": "promote", "timeMs": 30, "kind": "PROMOTE" },
+    { "id": "promote-again", "timeMs": 35, "kind": "PROMOTE" },
+    {
+      "id": "copy-after",
+      "timeMs": 40,
+      "kind": "TRANSFER",
+      "throughWriteId": "w1"
+    },
+    {
+      "id": "apply-after",
+      "timeMs": 40,
+      "kind": "APPLY",
+      "throughWriteId": "w1"
+    },
+    { "id": "read-promoted", "timeMs": 45, "kind": "READ", "target": "REPLICA" }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0",
+  "modelVersion": "1.0.0",
+  "ackPolicy": "LOCAL",
+  "initialValue": 0,
+  "actions": [
+    {
+      "id": "copy-early",
+      "timeMs": 0,
+      "kind": "TRANSFER",
+      "throughWriteId": "w1"
+    },
+    {
+      "id": "apply-early",
+      "timeMs": 0,
+      "kind": "APPLY",
+      "throughWriteId": "w1"
+    },
+    { "id": "promote-early", "timeMs": 0, "kind": "PROMOTE" },
+    {
+      "id": "write-w1",
+      "timeMs": 5,
+      "kind": "WRITE",
+      "writeId": "w1",
+      "value": 7
+    },
+    { "id": "copy", "timeMs": 10, "kind": "TRANSFER", "throughWriteId": "w1" },
+    {
+      "id": "copy-again",
+      "timeMs": 10,
+      "kind": "TRANSFER",
+      "throughWriteId": "w1"
+    },
+    { "id": "apply", "timeMs": 15, "kind": "APPLY", "throughWriteId": "w1" },
+    {
+      "id": "apply-again",
+      "timeMs": 15,
+      "kind": "APPLY",
+      "throughWriteId": "w1"
+    },
+    { "id": "read-leader", "timeMs": 20, "kind": "READ", "target": "LEADER" }
+  ]
+}

@@ -550,3 +550,7 @@ Program exhaustion is `completed` even when a response condition remains waiting
 retry or fallback runs. No RNG or wall-clock timing is used. This core registers no API,
 catalog or React capability. See [the handoff](REPLICATION_IMPLEMENTATION_PLAN.md) and
 [HLD-22A](work-items/HLD-22A.md) for actual checks and remaining contract/UI/release gates.
+[HLD-22B](work-items/HLD-22B.md) adds closed standalone input/result schemas and 13 actual
+configured-Java pairs. Ordinary golden verification does not write. Schemas enforce parsed
+shape, bounds, per-kind field applicability and omitted null result facts; Java still owns
+identities, references, temporal order, prefix contents and accounting. No HTTP is registered.
